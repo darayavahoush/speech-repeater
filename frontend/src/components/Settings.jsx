@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { getTheme, getSurface } from "../utils/themes";
+import PasswordInput from "./PasswordInput";
 import { API_BASE } from "../utils/config";
 
 const BACKEND_URL = API_BASE;
@@ -150,7 +151,7 @@ export default function Settings({ childId, childName, childEmail, trialStatus, 
           <input value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="you@example.com" type="email" style={inputStyle} />
 
           <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.75rem", color: labelColor, marginBottom: "6px" }}>Current password</label>
-          <input value={emailPassword} onChange={(e) => setEmailPassword(e.target.value)} type="password" style={{ ...inputStyle, marginBottom: "8px" }} />
+          <PasswordInput value={emailPassword} onChange={(e) => setEmailPassword(e.target.value)} darkMode={darkMode} style={{ ...inputStyle, marginBottom: "8px" }} />
 
           {emailError && (
             <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, margin: "6px 0 0 0" }}>{emailError}</p>
@@ -216,7 +217,7 @@ export default function Settings({ childId, childName, childEmail, trialStatus, 
               <input value={deleteConfirmText} onChange={(e) => setDeleteConfirmText(e.target.value)} placeholder="DELETE" style={inputStyle} />
 
               <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.75rem", color: labelColor, marginBottom: "6px" }}>Password</label>
-              <input value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} type="password" style={{ ...inputStyle, marginBottom: "8px" }} />
+              <PasswordInput value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} darkMode={darkMode} style={{ ...inputStyle, marginBottom: "8px" }} />
 
               {deleteError && (
                 <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, margin: "6px 0 0 0" }}>{deleteError}</p>

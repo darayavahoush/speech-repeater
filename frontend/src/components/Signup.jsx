@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { LIGHT_THEMES, DARK_THEMES, getSurface } from "../utils/themes";
 import logo from "../assets/images/logo.png";
 import GoogleAuthButton from "./GoogleAuthButton";
+import PasswordInput from "./PasswordInput";
 import { API_BASE } from "../utils/config";
 
 const BACKEND_URL = API_BASE;
@@ -170,12 +171,13 @@ export default function Signup({ onSignup, onGoToLogin, onGoToPhoneAuth, onSeePl
           <input value={mobile} onChange={(e) => setMobile(e.target.value.replace(/[^\d+\s]/g, ""))} placeholder="+91 98765 43210" type="tel" style={inputStyle} />
 
           <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>Password</label>
-          <input
+          <PasswordInput
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSubmit(false)}
             placeholder="At least 6 characters"
-            type="password"
+            autoComplete="new-password"
+            darkMode={darkMode}
             style={{ ...inputStyle, marginBottom: "8px" }}
           />
 

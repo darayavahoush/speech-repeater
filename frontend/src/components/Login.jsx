@@ -2,6 +2,7 @@ import { useState } from "react";
 import { LIGHT_THEMES, DARK_THEMES, getSurface } from "../utils/themes";
 import logo from "../assets/images/logo.png";
 import GoogleAuthButton from "./GoogleAuthButton";
+import PasswordInput from "./PasswordInput";
 import { API_BASE } from "../utils/config";
 
 const BACKEND_URL = API_BASE;
@@ -145,8 +146,8 @@ export default function Login({ onLogin, onNeedsVerification, onGoToSignup, onGo
                   placeholder="123456" inputMode="numeric" autoComplete="one-time-code" autoFocus
                   style={{ ...inputStyle, letterSpacing: "0.3em", textAlign: "center", fontWeight: 800 }} />
                 <label style={labelStyle}>New password</label>
-                <input value={newPassword} onChange={(e) => setNewPassword(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submitReset()}
-                  placeholder="At least 6 characters" type="password" autoComplete="new-password" style={inputStyle} />
+                <PasswordInput value={newPassword} onChange={(e) => setNewPassword(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submitReset()}
+                  placeholder="At least 6 characters" autoComplete="new-password" darkMode={darkMode} style={inputStyle} />
               </>
             )}
 
@@ -209,13 +210,14 @@ export default function Login({ onLogin, onNeedsVerification, onGoToSignup, onGo
           <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: darkMode ? "#B08F7A" : "#9A7A6A", marginBottom: "6px" }}>
             Password
           </label>
-          <input
+          <PasswordInput
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
             placeholder="••••••••"
             autoFocus={!!prefillEmail}
-            type="password"
+            autoComplete="current-password"
+            darkMode={darkMode}
             style={{
               width: "100%", padding: "14px 16px", borderRadius: "14px",
               border: "2px solid rgba(0,0,0,0.08)", fontSize: "1rem",
