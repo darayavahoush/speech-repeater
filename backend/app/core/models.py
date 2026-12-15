@@ -34,6 +34,10 @@ class Child(Base):
 
     trial_started_at = Column(DateTime(timezone=True), default=_now)
     subscription_status = Column(String, default="trial")
+    subscription_plan = Column(String, nullable=True)
+    subscription_expires_at = Column(DateTime(timezone=True), nullable=True)
+    razorpay_order_id = Column(String, nullable=True)
+    razorpay_payment_id = Column(String, nullable=True)
 
     email_verified = Column(Boolean, default=False)
     email_otp = Column(String, nullable=True)
@@ -54,6 +58,8 @@ class Child(Base):
             "language": self.language,
             "trial_started_at": self.trial_started_at.isoformat() if self.trial_started_at else None,
             "subscription_status": self.subscription_status,
+            "subscription_plan": self.subscription_plan,
+            "subscription_expires_at": self.subscription_expires_at.isoformat() if self.subscription_expires_at else None,
             "email_verified": self.email_verified,
             "email_otp": self.email_otp,
             "email_otp_expires_at": self.email_otp_expires_at.isoformat() if self.email_otp_expires_at else None,

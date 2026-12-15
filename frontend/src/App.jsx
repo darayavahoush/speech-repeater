@@ -498,7 +498,14 @@ export default function App() {
       <Paywall
         name={childName}
         darkMode={darkMode}
+        sessionToken={childId ? getSession(childId) : null}
         onBack={forced ? null : () => setScreen(childId ? SCREENS.THERAPIST_INPUT : SCREENS.HOMEPAGE)}
+        onNeedLogin={() => setScreen(SCREENS.LOGIN)}
+        onSubscribed={(data) => {
+          setTrialStatus(data.trial_status || "active");
+          setTrialDaysRemaining(data.trial_days_remaining ?? null);
+          setScreen(character && language ? SCREENS.THERAPIST_INPUT : SCREENS.LANGUAGE_SELECT);
+        }}
       />
     );
   }

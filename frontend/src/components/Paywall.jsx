@@ -1,6 +1,18 @@
 import { useState } from "react";
 import { LIGHT_THEMES, DARK_THEMES, getSurface } from "../utils/themes";
+import { API_BASE } from "../utils/config";
 import logo from "../assets/images/logo.png";
+
+function loadRazorpayCheckout() {
+  if (window.Razorpay) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 const PLANS = [
   {
@@ -23,24 +35,95 @@ const PLANS = [
   },
 ];
 
-export default function Paywall({ name, darkMode, onBack }) {
+export default function Paywall({ name, darkMode, sessionToken, onBack, onNeedLogin, onSubscribed }) {
   const [selectedPlan, setSelectedPlan] = useState("annual");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const bgGradient = darkMode ? DARK_THEMES.DEFAULT.bgGradient : LIGHT_THEMES.DEFAULT.bgGradient;
   const textColor = darkMode ? "#F0DCCF" : "#3A2E2C";
   const labelColor = darkMode ? "#B08F7A" : "#9A7A6A";
 
   const handleSubscribe = async (planId) => {
+    setError("");
+    if (!sessionToken) {
+      if (onNeedLogin) {
+        onNeedLogin();
+      } else {
+        setError("Please sign in first to choose a plan.");
+      }
+      return;
+    }
+
     setLoading(true);
-    // TODO: wire in real payment gateway here (Razorpay/Stripe/etc).
-    // This is the single integration point — call the gateway's checkout
-    // for `planId`, then on success hit your backend to mark the account
-    // as subscribed (e.g. POST /billing/confirm with planId + payment ref).
-    console.log("Subscribe clicked for plan:", planId);
-    await new Promise((r) => setTimeout(r, 600)); // placeholder delay
-    alert(`Payment integration coming soon! Selected plan: ${PLANS.find(p => p.id === planId).label}`);
-    setLoading(false);
+    try {
+      const sdkLoaded = await loadRazorpayCheckout();
+      if (!sdkLoaded || !window.Razorpay) {
+        setError("Could not load Razorpay checkout. Check your internet connection and try again.");
+        setLoading(false);
+        return;
+      }
+
+      const orderRes = await fetch(`${API_BASE}/billing/create-order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: sessionToken, plan_id: planId }),
+      });
+      const orderData = await orderRes.json();
+      if (!orderData.success) {
+        setError(orderData.error || "Could not start payment. Please try again.");
+        setLoading(false);
+        return;
+      }
+
+      const rzp = new window.Razorpay({
+        key: orderData.key_id,
+        amount: orderData.amount,
+        currency: orderData.currency || "INR",
+        name: "Vaakify",
+        description: orderData.plan_label || "Vaakify Subscription",
+        order_id: orderData.order_id,
+        prefill: orderData.prefill || {},
+        theme: { color: "#E8825A" },
+        modal: {
+          ondismiss: () => setLoading(false),
+        },
+        handler: async (rzpRes) => {
+          try {
+            const verifyRes = await fetch(`${API_BASE}/billing/verify`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                token: sessionToken,
+                plan_id: planId,
+                razorpay_order_id: rzpRes.razorpay_order_id,
+                razorpay_payment_id: rzpRes.razorpay_payment_id,
+                razorpay_signature: rzpRes.razorpay_signature,
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            if (!verifyData.success) {
+              setError(verifyData.error || "Payment verification failed. Contact support if charged.");
+              setLoading(false);
+              return;
+            }
+            setLoading(false);
+            if (onSubscribed) onSubscribed(verifyData);
+          } catch {
+            setError("Could not confirm your payment right now. Refresh in a moment.");
+            setLoading(false);
+          }
+        },
+      });
+      rzp.on("payment.failed", (resp) => {
+        setError(resp?.error?.description || "Payment was not completed. You can try again.");
+        setLoading(false);
+      });
+      rzp.open();
+    } catch {
+      setError("Network error while starting checkout. Please try again.");
+      setLoading(false);
+    }
   };
 
   return (
@@ -153,8 +236,14 @@ export default function Paywall({ name, darkMode, onBack }) {
           })}
         </div>
 
+        {error && (
+          <p style={{ textAlign: "center", color: "#E85A5A", fontSize: "0.85rem", fontWeight: 700, marginTop: "20px", fontFamily: "Nunito, sans-serif" }}>
+            {error}
+          </p>
+        )}
+
         <p style={{ textAlign: "center", color: labelColor, fontSize: "0.75rem", marginTop: "28px", fontFamily: "Nunito, sans-serif" }}>
-          Cancel anytime. Secure payment powered by [gateway coming soon].
+          One-time pass, no surprise auto-charges. Secure payment powered by Razorpay.
         </p>
       </div>
     </div>

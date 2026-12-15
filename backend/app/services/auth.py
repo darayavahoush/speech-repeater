@@ -4,8 +4,9 @@ Mobile number is collected but NOT verified (no SMS/OTP provider configured
 yet) — it's a placeholder field for future OTP integration.
 """
 import re
+import uuid
 import bcrypt
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from sqlalchemy import func
 from app.core.database import get_session
 from app.core.models import Child, PracticeAttempt
@@ -231,6 +232,13 @@ def update_account_profile(account_id: str, character: str = None, language: str
 def get_trial_status(account: dict) -> dict:
     status = account.get("subscription_status", "trial")
     if status == "active":
+        expires_raw = account.get("subscription_expires_at")
+        if expires_raw:
+            expires_at = datetime.fromisoformat(expires_raw.replace("Z", "+00:00"))
+            if expires_at.tzinfo is None:
+                expires_at = expires_at.replace(tzinfo=timezone.utc)
+            if expires_at <= datetime.now(timezone.utc):
+                return {"status": "expired", "days_remaining": 0}
         return {"status": "active", "days_remaining": None}
 
     trial_started_at = account.get("trial_started_at")
@@ -244,6 +252,39 @@ def get_trial_status(account: dict) -> dict:
     if remaining_days <= 0:
         return {"status": "expired", "days_remaining": 0}
     return {"status": "trial", "days_remaining": remaining_days}
+
+
+def activate_subscription(account_id: str, plan_id: str, duration_days: int, order_id: str, payment_id: str):
+    """Idempotently activate or extend a Child's paid subscription."""
+    now = datetime.now(timezone.utc)
+    try:
+        target_id = uuid.UUID(str(account_id))
+    except ValueError:
+        return None
+    with get_session() as session:
+        child = session.query(Child).filter(Child.id == target_id).first()
+        if not child:
+            return None
+        # Repeated webhook/callback for the same payment must not stack extra days.
+        if child.razorpay_payment_id == payment_id and child.subscription_status == "active":
+            return child.to_dict()
+
+        base = now
+        if child.subscription_expires_at:
+            existing_exp = child.subscription_expires_at
+            if existing_exp.tzinfo is None:
+                existing_exp = existing_exp.replace(tzinfo=timezone.utc)
+            if existing_exp > now:
+                base = existing_exp
+
+        child.subscription_status = "active"
+        child.subscription_plan = plan_id
+        child.subscription_expires_at = base + timedelta(days=duration_days)
+        child.razorpay_order_id = order_id
+        child.razorpay_payment_id = payment_id
+        session.commit()
+        session.refresh(child)
+        return child.to_dict()
 
 
 def change_email(account_id: str, new_email: str, password: str):
