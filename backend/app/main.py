@@ -1,3 +1,4 @@
+import threading
 import re
 import nltk
 from typing import Optional
@@ -76,13 +77,6 @@ g2p = G2p()
 epi_hindi = epitran.Epitran("hin-Deva")
 epi_kannada = epitran.Epitran("kan-Knda")
 
-from functools import lru_cache as _lru_cache
-
-@_lru_cache(maxsize=1)  # one translator at a time to bound memory
-def _get_translator(model_id):
-    from transformers import pipeline
-    return pipeline("translation", model=model_id)
-
 def _warmup():
     t0 = _time.perf_counter()
     try:
@@ -140,6 +134,22 @@ WORD_DICT = {
 # Translation cache to avoid repeated API calls
 _translation_cache = {}
 
+# Google allows 5 requests a second, and one result screen asks for several
+# phoneme cards at once, so space the calls out.
+_google_lock = threading.Lock()
+_google_last = 0.0
+GOOGLE_MIN_GAP = 0.25
+
+def _google_translate(text: str, lang_code: str) -> str:
+    global _google_last
+    from deep_translator import GoogleTranslator
+    with _google_lock:
+        wait = _google_last + GOOGLE_MIN_GAP - _time.monotonic()
+        if wait > 0:
+            _time.sleep(wait)
+        _google_last = _time.monotonic()
+    return GoogleTranslator(source="en", target=lang_code).translate(text)
+
 def translate_to_language(text: str, language: str) -> str:
     """Translate text to target language using Google Translate (deep-translator)."""
     if language == "english" or not text:
@@ -151,9 +161,8 @@ def translate_to_language(text: str, language: str) -> str:
     if cache_key in _translation_cache:
         return _translation_cache[cache_key]
     try:
-        from deep_translator import GoogleTranslator
         lang_code = "hi" if language == "hindi" else "kn"
-        translated = GoogleTranslator(source="en", target=lang_code).translate(text)
+        translated = _google_translate(text, lang_code)
         if translated and translated != text:
             _translation_cache[cache_key] = translated
             print(f"Translated: '{text}' -> '{translated}'")
@@ -287,23 +296,11 @@ def translate_word(
     text: str = Form(...),
     target_language: str = Form(default="hindi"),
 ):
-    """Translate English word to target language using Helsinki-NLP."""
-    try:
-        from transformers import pipeline
-        if target_language == "hindi":
-            model = "Helsinki-NLP/opus-mt-en-hi"
-        elif target_language == "kannada":
-            model = "Helsinki-NLP/opus-mt-en-dra"
-        else:
-            return {"translated": text}
-        
-        translator = _get_translator(model)
-        result = translator(text, max_length=100)
-        translated = result[0]["translation_text"]
-        return {"translated": translated, "original": text, "language": target_language}
-    except Exception as e:
-        print(f"Translation error: {e}")
-        return {"translated": text, "error": str(e)}
+    """Translate an English word to the target language."""
+    if target_language not in ("hindi", "kannada"):
+        return {"translated": text}
+    translated = translate_to_language(text, target_language)
+    return {"translated": translated, "original": text, "language": target_language}
 
 @app.get("/characters")
 def get_characters_endpoint():

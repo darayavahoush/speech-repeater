@@ -1,5 +1,5 @@
+import librosa
 import torch
-import torchaudio
 from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
 
 MODEL_IDS = {
@@ -98,12 +98,10 @@ CONFUSABLE_GROUPS_BY_LANGUAGE = {
 }
 
 def load_audio(path, target_sr=16000):
-    waveform, sr = torchaudio.load(path)
-    if sr != target_sr:
-        waveform = torchaudio.functional.resample(waveform, sr, target_sr)
-    if waveform.shape[0] > 1:
-        waveform = waveform.mean(dim=0, keepdim=True)
-    return waveform.squeeze(0)
+    # librosa, not torchaudio.load: torchaudio >= 2.9 needs the separate
+    # torchcodec package just to open a WAV, and fails on every call without it.
+    audio, _ = librosa.load(path, sr=target_sr, mono=True)
+    return audio
 
 def get_phoneme_probs(audio_path, language):
     model, processor = _get_model(language)
