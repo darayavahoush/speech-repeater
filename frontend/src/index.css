@@ -66,3 +66,6 @@ html { font-size: 125%; }
 :lang(hi) *, :lang(kn) * { letter-spacing: normal !important; }
 html:lang(hi) * { font-family: 'Nunito', 'Noto Sans Devanagari', sans-serif !important; }
 html:lang(kn) * { font-family: 'Nunito', 'Noto Sans Kannada', sans-serif !important; }
+
+/* Keyboard users need to see where they are, even on inputs with outline: none */
+:focus-visible { outline: 3px solid #2F80ED !important; outline-offset: 2px; }

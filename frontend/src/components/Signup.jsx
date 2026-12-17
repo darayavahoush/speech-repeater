@@ -84,7 +84,7 @@ export default function Signup({ onSignup, onGoToLogin, onGoToPhoneAuth, onSeePl
 
   if (step === "code") {
     const btn = {
-      width: "100%", padding: "16px", marginTop: "16px", background: "#E8825A", color: "#fff",
+      width: "100%", padding: "16px", marginTop: "16px", background: "#B4532D", color: "#fff",
       border: "none", borderRadius: "14px", fontFamily: "Nunito, sans-serif", fontSize: "1rem",
       fontWeight: 900, cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.7 : 1,
     };
@@ -152,7 +152,7 @@ export default function Signup({ onSignup, onGoToLogin, onGoToPhoneAuth, onSeePl
             7 days free — no card required
           </p>
           {onSeePlans && (
-            <button onClick={onSeePlans} style={{ background: "none", border: "none", color: labelColor, fontSize: "0.78rem", fontWeight: 700, textDecoration: "underline", cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>
+            <button onClick={onSeePlans} style={{ background: "none", border: "none", color: labelColor, fontSize: "0.8rem", fontWeight: 700, textDecoration: "underline", cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>
               View plans & pricing
             </button>
           )}
@@ -192,7 +192,7 @@ export default function Signup({ onSignup, onGoToLogin, onGoToPhoneAuth, onSeePl
             disabled={loading}
             style={{
               width: "100%", padding: "16px", marginTop: "20px",
-              background: "#E8825A", color: "#fff", border: "none",
+              background: "#B4532D", color: "#fff", border: "none",
               borderRadius: "14px", fontFamily: "Nunito, sans-serif",
               fontSize: "1rem", fontWeight: 900, cursor: loading ? "not-allowed" : "pointer",
               opacity: loading ? 0.7 : 1,
@@ -203,7 +203,7 @@ export default function Signup({ onSignup, onGoToLogin, onGoToPhoneAuth, onSeePl
 
           <div style={{ display: "flex", alignItems: "center", gap: "10px", margin: "20px 0" }}>
             <div style={{ flex: 1, height: "1px", background: darkMode ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)" }} />
-            <span style={{ fontSize: "0.75rem", fontWeight: 700, color: labelColor, fontFamily: "Nunito, sans-serif" }}>or</span>
+            <span style={{ fontSize: "0.8rem", fontWeight: 700, color: labelColor, fontFamily: "Nunito, sans-serif" }}>or</span>
             <div style={{ flex: 1, height: "1px", background: darkMode ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)" }} />
           </div>
 

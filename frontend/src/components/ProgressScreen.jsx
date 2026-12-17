@@ -71,7 +71,7 @@ export default function ProgressScreen({ childId, character, language = "english
               ].map((s) => (
                 <div key={s.label} style={{ flex: 1, background: getSurface(darkMode, 0.9), border: `1.5px solid ${theme.accent}33`, borderRadius: "16px", padding: "16px 10px", textAlign: "center" }}>
                   <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1.4rem", color: theme.accent, margin: "0 0 4px 0" }}>{s.value}</p>
-                  <p style={{ fontSize: "0.78rem", color: theme.sub, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em", margin: 0 }}>{s.label}</p>
+                  <p style={{ fontSize: "0.8rem", color: theme.sub, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em", margin: 0 }}>{s.label}</p>
                 </div>
               ))}
             </div>
@@ -94,7 +94,7 @@ export default function ProgressScreen({ childId, character, language = "english
                   </div>
                 ))}
               </div>
-              <p style={{ fontSize: "0.78rem", color: theme.sub, margin: "10px 0 0 0", textAlign: "center" }}>
+              <p style={{ fontSize: "0.8rem", color: theme.sub, margin: "10px 0 0 0", textAlign: "center" }}>
                 {t(language, "darkerBars")}
               </p>
             </div>

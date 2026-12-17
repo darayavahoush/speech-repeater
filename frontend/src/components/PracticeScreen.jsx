@@ -184,12 +184,12 @@ export default function PracticeScreen({ character, language = "english", wordDa
 
         {showSwitcher && (
           <div style={{ background: getSurface(darkMode, 0.9), border: `1.5px solid ${th.accent}33`, borderRadius: "16px", padding: "14px", boxShadow: `0 4px 20px ${th.accent}18` }}>
-            <p style={{ color: th.sub, fontSize: "0.78rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 10px 0" }}>{t(language, "switchCharTitle")}</p>
+            <p style={{ color: th.sub, fontSize: "0.8rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 10px 0" }}>{t(language, "switchCharTitle")}</p>
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
               {Object.values(CHARACTERS).map(c => (
                 <button key={c.id} onClick={() => { onSwitchCharacter(c.id); setShowSwitcher(false); }} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", background: c.id === character ? getTheme(c.id, darkMode).card : "transparent", border: `1.5px solid ${c.id === character ? getTheme(c.id, darkMode).accent : "rgba(0,0,0,0.08)"}`, borderRadius: "10px", padding: "8px 10px", cursor: "pointer" }}>
                   <img src={c.image} alt={c.name} style={{ width: "32px", height: "32px", objectFit: "cover" }} />
-                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: getTheme(c.id, darkMode).text, fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
+                  <span style={{ fontSize: "0.8rem", fontWeight: 700, color: getTheme(c.id, darkMode).text, fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
                 </button>
               ))}
             </div>
@@ -243,7 +243,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
           })()}
 
           <div style={{ textAlign: "center" }}>
-            <p style={{ color: th.sub, fontSize: "0.78rem", letterSpacing: "0.12em", margin: "0 0 6px 0", fontWeight: 700, textTransform: "uppercase" }}>{t(language, "targetWord")}</p>
+            <p style={{ color: th.sub, fontSize: "0.8rem", letterSpacing: "0.12em", margin: "0 0 6px 0", fontWeight: 700, textTransform: "uppercase" }}>{t(language, "targetWord")}</p>
             <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "2.4rem", fontWeight: 900, color: th.text, margin: 0 }}>{wordData?.word}</p>
           </div>
 
@@ -263,11 +263,11 @@ export default function PracticeScreen({ character, language = "english", wordDa
                 <span style={{ color: th.accent, fontFamily: "Nunito, sans-serif", fontSize: "0.95rem", fontWeight: 900, lineHeight: 1 }}>
                   {language === "english" ? friendlyPhoneme(p) : (displayPhoneme(p, language)?.label || p)}
                 </span>
-                <span style={{ color: th.sub, fontFamily: "JetBrains Mono, monospace", fontSize: "0.78rem", opacity: 0.6 }}>{p}</span>
+                <span style={{ color: th.sub, fontFamily: "JetBrains Mono, monospace", fontSize: "0.8rem", opacity: 0.6 }}>{p}</span>
               </div>
             ))}
           </div>
-          <p style={{ color: th.sub, fontSize: "0.78rem", textAlign: "center", margin: "4px 0 0 0", opacity: 0.7 }}>{t(language, "tapSound")}</p>
+          <p style={{ color: th.sub, fontSize: "0.8rem", textAlign: "center", margin: "4px 0 0 0", opacity: 0.7 }}>{t(language, "tapSound")}</p>
         </div>
 
         {selectedPhoneme && (
@@ -299,9 +299,9 @@ export default function PracticeScreen({ character, language = "english", wordDa
         <div style={{ width: "100%", maxWidth: "480px", display: "flex", flexDirection: "column", gap: "16px" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <span style={{ color: th.sub, fontSize: "0.78rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, opacity: 0.6 }}>{t(language, "slowLabel")}</span>
+            <span style={{ color: th.sub, fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, opacity: 0.6 }}>{t(language, "slowLabel")}</span>
             <span style={{ color: th.accent, fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 900 }}>{speed.toFixed(2)}x</span>
-            <span style={{ color: th.sub, fontSize: "0.78rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, opacity: 0.6 }}>{t(language, "fastLabel")}</span>
+            <span style={{ color: th.sub, fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, opacity: 0.6 }}>{t(language, "fastLabel")}</span>
           </div>
           <div style={{ position: "relative", padding: "0 2px" }}>
             <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: "2px", height: "10px", background: `${th.accent}88`, borderRadius: "1px", pointerEvents: "none" }} />

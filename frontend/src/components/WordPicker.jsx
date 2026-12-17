@@ -65,7 +65,7 @@ export default function WordPicker({ language = "english", value, onPick, th, da
 
   return (
     <div style={{ marginBottom: "16px" }}>
-      <p style={{ color: th.sub, fontSize: "0.78rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 8px 0" }}>
+      <p style={{ color: th.sub, fontSize: "0.8rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 8px 0" }}>
         {t(language, "suggestions")}
       </p>
 
@@ -102,7 +102,7 @@ export default function WordPicker({ language = "english", value, onPick, th, da
         )}
       </div>
 
-      <p style={{ color: th.sub, fontSize: "0.78rem", margin: "6px 2px 0", opacity: 0.8 }}>
+      <p style={{ color: th.sub, fontSize: "0.8rem", margin: "6px 2px 0", opacity: 0.8 }}>
         Pictograms: ARASAAC (<a href="https://arasaac.org" target="_blank" rel="noreferrer" style={{ color: "inherit" }}>arasaac.org</a>), Government of Aragón, author Sergio Palao. CC BY-NC-SA.
       </p>
     </div>

@@ -49,7 +49,7 @@ export default function Navigator({ character, language, onSwitchCharacter, onSw
                 borderRadius: "12px", padding: "8px 10px", cursor: "pointer", transition: "all 0.2s",
               }}>
                 <img src={c.image} alt={c.name} style={{ width: "40px", height: "40px", objectFit: "contain" }} />
-                <span style={{ fontSize: "0.65rem", fontWeight: 700, color: THEMES[c.id].text, fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
+                <span style={{ fontSize: "0.8rem", fontWeight: 700, color: THEMES[c.id].text, fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
               </button>
             ))}
           </div>
@@ -76,7 +76,7 @@ export default function Navigator({ character, language, onSwitchCharacter, onSw
                 <span style={{ fontSize: "1.4rem" }}>{lang.flag}</span>
                 <div style={{ textAlign: "left" }}>
                   <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.9rem", color: th.text, margin: 0 }}>{lang.native}</p>
-                  <p style={{ fontSize: "0.7rem", color: "#888", margin: 0 }}>{lang.label}</p>
+                  <p style={{ fontSize: "0.8rem", color: "#888", margin: 0 }}>{lang.label}</p>
                 </div>
                 {lang.code === language && (
                   <div style={{ marginLeft: "auto", width: "20px", height: "20px", borderRadius: "50%", background: th.accent, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -104,7 +104,7 @@ export default function Navigator({ character, language, onSwitchCharacter, onSw
         {/* Home */}
         <button onClick={onHome} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "3px", background: "transparent", border: "none", cursor: "pointer", padding: "4px 8px" }}>
           <span style={{ fontSize: "1.3rem" }}>🏠</span>
-          <span style={{ fontSize: "0.58rem", color: "#888", fontFamily: "Nunito, sans-serif", fontWeight: 700 }}>Home</span>
+          <span style={{ fontSize: "0.8rem", color: "#888", fontFamily: "Nunito, sans-serif", fontWeight: 700 }}>Home</span>
         </button>
 
         {/* Character */}
@@ -115,7 +115,7 @@ export default function Navigator({ character, language, onSwitchCharacter, onSw
           borderRadius: "12px", cursor: "pointer", padding: "4px 12px",
         }}>
           <img src={char?.image} alt={character} style={{ width: "28px", height: "28px", objectFit: "contain" }} />
-          <span style={{ fontSize: "0.58rem", color: showCharPicker ? th.accent : "#888", fontFamily: "Nunito, sans-serif", fontWeight: 700 }}>{character}</span>
+          <span style={{ fontSize: "0.8rem", color: showCharPicker ? th.accent : "#888", fontFamily: "Nunito, sans-serif", fontWeight: 700 }}>{character}</span>
         </button>
 
         {/* Language */}
@@ -126,7 +126,7 @@ export default function Navigator({ character, language, onSwitchCharacter, onSw
           borderRadius: "12px", cursor: "pointer", padding: "4px 12px",
         }}>
           <span style={{ fontSize: "1.3rem" }}>{LANG_FLAGS[language]}</span>
-          <span style={{ fontSize: "0.58rem", color: showLangPicker ? th.accent : "#888", fontFamily: "Nunito, sans-serif", fontWeight: 700 }}>{LANG_NATIVE[language]}</span>
+          <span style={{ fontSize: "0.8rem", color: showLangPicker ? th.accent : "#888", fontFamily: "Nunito, sans-serif", fontWeight: 700 }}>{LANG_NATIVE[language]}</span>
         </button>
 
       </div>

@@ -117,7 +117,7 @@ export default function PhoneAuth({ onAuthed, onGoBack, darkMode }) {
   };
   const buttonStyle = (disabled) => ({
     width: "100%", padding: "16px", marginTop: "20px",
-    background: "#E8825A", color: "#fff", border: "none",
+    background: "#B4532D", color: "#fff", border: "none",
     borderRadius: "14px", fontFamily: "Nunito, sans-serif",
     fontSize: "1rem", fontWeight: 900, cursor: disabled ? "not-allowed" : "pointer",
     opacity: disabled ? 0.7 : 1,

@@ -147,10 +147,10 @@ export default function Settings({ childId, childName, childEmail, trialStatus, 
             Current: <strong style={{ color: textColor }}>{childEmail || "—"}</strong>
           </p>
 
-          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.75rem", color: labelColor, marginBottom: "6px" }}>New email</label>
+          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>New email</label>
           <input value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="you@example.com" type="email" style={inputStyle} />
 
-          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.75rem", color: labelColor, marginBottom: "6px" }}>Current password</label>
+          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>Current password</label>
           <PasswordInput value={emailPassword} onChange={(e) => setEmailPassword(e.target.value)} darkMode={darkMode} style={{ ...inputStyle, marginBottom: "8px" }} />
 
           {emailError && (
@@ -165,7 +165,7 @@ export default function Settings({ childId, childName, childEmail, trialStatus, 
             disabled={emailLoading}
             style={{
               width: "100%", padding: "13px", marginTop: "14px",
-              background: "#E8825A", color: "#fff", border: "none",
+              background: "#B4532D", color: "#fff", border: "none",
               borderRadius: "12px", fontFamily: "Nunito, sans-serif",
               fontSize: "0.9rem", fontWeight: 900, cursor: emailLoading ? "not-allowed" : "pointer",
               opacity: emailLoading ? 0.7 : 1,
@@ -211,12 +211,12 @@ export default function Settings({ childId, childName, childEmail, trialStatus, 
             </button>
           ) : (
             <>
-              <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.75rem", color: labelColor, marginBottom: "6px" }}>
+              <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>
                 Type DELETE to confirm
               </label>
               <input value={deleteConfirmText} onChange={(e) => setDeleteConfirmText(e.target.value)} placeholder="DELETE" style={inputStyle} />
 
-              <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.75rem", color: labelColor, marginBottom: "6px" }}>Password</label>
+              <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>Password</label>
               <PasswordInput value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} darkMode={darkMode} style={{ ...inputStyle, marginBottom: "8px" }} />
 
               {deleteError && (

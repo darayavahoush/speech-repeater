@@ -117,7 +117,7 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
                 border: "none",
                 borderRadius: "999px", padding: "8px 12px",
                 color: "#fff", fontWeight: 800,
-                fontSize: "0.72rem", cursor: "pointer", fontFamily: "Inter, sans-serif",
+                fontSize: "0.8rem", cursor: "pointer", fontFamily: "Inter, sans-serif",
                 boxShadow: "0 3px 14px rgba(232,130,90,0.35)",
                 transition: "transform 0.2s ease, box-shadow 0.2s ease",
               }}
@@ -127,14 +127,14 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
           )}
           <button onClick={onSignIn} style={{
             background: "none", border: "none", color: "#3A2E2C", fontWeight: 700,
-            fontSize: "0.78rem", cursor: "pointer", fontFamily: "Inter, sans-serif",
+            fontSize: "0.8rem", cursor: "pointer", fontFamily: "Inter, sans-serif",
             whiteSpace: "nowrap", flexShrink: 0,
           }}>
             Sign in
           </button>
           <button onClick={onGetStarted} style={{
-            background: "#E8825A", color: "#fff", border: "none", borderRadius: "12px",
-            padding: "8px 14px", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer",
+            background: "#B4532D", color: "#fff", border: "none", borderRadius: "12px",
+            padding: "8px 14px", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer",
             fontFamily: "Inter, sans-serif", boxShadow: "0 2px 10px #E8825A44",
             whiteSpace: "nowrap", flexShrink: 0,
           }}>
@@ -177,7 +177,7 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
           </p>
           <div style={{ display: "flex", gap: "14px", flexWrap: "wrap" }}>
             <button onClick={onGetStarted} style={{
-              background: "#E8825A", color: "#fff", border: "none", borderRadius: "14px",
+              background: "#B4532D", color: "#fff", border: "none", borderRadius: "14px",
               padding: "16px 28px", fontWeight: 800, fontSize: "1rem", cursor: "pointer",
               fontFamily: "Inter, sans-serif", boxShadow: "0 4px 20px #E8825A55",
             }}>
@@ -212,7 +212,7 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
               <img src={char.image} alt={char.name} style={{ width: "56px", height: "56px", objectFit: "contain", margin: "0 auto 8px" }} />
               <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "0.8rem", color: "#3A2E2C", margin: 0 }}>{char.name}</p>
               {hoveredChar === char.id && (
-                <p style={{ fontFamily: "Inter, sans-serif", fontSize: "0.65rem", color: "#777", margin: "4px 0 0 0", lineHeight: 1.3 }}>
+                <p style={{ fontFamily: "Inter, sans-serif", fontSize: "0.8rem", color: "#777", margin: "4px 0 0 0", lineHeight: 1.3 }}>
                   {char.tagline}
                 </p>
               )}
@@ -237,7 +237,7 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
             }}>
               <span style={{
                 display: "inline-block", background: `${f.tagColor}22`, color: f.tagColor,
-                fontFamily: "Inter, sans-serif", fontWeight: 800, fontSize: "0.65rem",
+                fontFamily: "Inter, sans-serif", fontWeight: 800, fontSize: "0.8rem",
                 letterSpacing: "0.08em", padding: "5px 12px", borderRadius: "20px", marginBottom: "16px",
               }}>
                 {f.tag}
@@ -273,7 +273,7 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
           borderRadius: "24px", padding: "32px 28px", border: "1.5px solid rgba(0,0,0,0.06)",
           boxShadow: "0 4px 24px rgba(0,0,0,0.06)",
         }}>
-          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.7rem", color: "#9A7A6A", letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 10px 0" }}>
+          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.8rem", color: "#9A7A6A", letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 10px 0" }}>
             Choose a friend
           </p>
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginBottom: "22px" }}>
@@ -289,12 +289,12 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
                 }}
               >
                 <img src={c.image} alt={c.name} style={{ width: "38px", height: "38px", objectFit: "contain" }} />
-                <span style={{ fontSize: "0.65rem", fontWeight: 800, color: "#3A2E2C", fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
+                <span style={{ fontSize: "0.8rem", fontWeight: 800, color: "#3A2E2C", fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
               </button>
             ))}
           </div>
 
-          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.7rem", color: "#9A7A6A", letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 10px 0" }}>
+          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.8rem", color: "#9A7A6A", letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 10px 0" }}>
             Choose a language
           </p>
           <div style={{ display: "flex", gap: "8px", marginBottom: "26px", flexWrap: "wrap" }}>
@@ -322,7 +322,7 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
               <img src={demoChar.image} alt={demoChar.name} style={{ width: "40px", height: "40px", objectFit: "contain" }} />
               <div>
-                <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.65rem", color: "#9A7A6A", letterSpacing: "0.08em", textTransform: "uppercase", margin: "0 0 2px 0" }}>Word</p>
+                <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: "#9A7A6A", letterSpacing: "0.08em", textTransform: "uppercase", margin: "0 0 2px 0" }}>Word</p>
                 <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1.4rem", color: "#2A211D", margin: 0 }}>{DEMO_WORDS[demoLanguage]}</p>
               </div>
             </div>
@@ -332,7 +332,7 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
             onClick={playDemoWord}
             disabled={demoPlaying}
             style={{
-              width: "100%", padding: "16px", background: "#E8825A", color: "#fff", border: "none",
+              width: "100%", padding: "16px", background: "#B4532D", color: "#fff", border: "none",
               borderRadius: "14px", fontFamily: "Nunito, sans-serif", fontSize: "1rem", fontWeight: 900,
               cursor: demoPlaying ? "not-allowed" : "pointer", opacity: demoPlaying ? 0.7 : 1,
               boxShadow: "0 4px 20px #E8825A44",
@@ -341,7 +341,7 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
             {demoPlaying ? "Playing..." : `🔊 Hear ${demoChar.name} say it`}
           </button>
           {demoError && (
-            <p style={{ color: "#E05555", fontSize: "0.78rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, textAlign: "center", margin: "10px 0 0 0" }}>
+            <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, textAlign: "center", margin: "10px 0 0 0" }}>
               Couldn't reach the demo right now — try again in a moment.
             </p>
           )}
@@ -403,7 +403,7 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
               <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1rem", color: "#2A211D", margin: "0 0 4px 0" }}>
                 {char.name}
               </p>
-              <p style={{ fontFamily: "Inter, sans-serif", fontSize: "0.78rem", color: "#888", lineHeight: 1.4, margin: 0 }}>
+              <p style={{ fontFamily: "Inter, sans-serif", fontSize: "0.8rem", color: "#888", lineHeight: 1.4, margin: 0 }}>
                 {char.tagline}
               </p>
             </div>
@@ -447,12 +447,12 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "18px", flexWrap: "wrap" }}>
           {onSeePrivacy && (
-            <a href="/privacy" onClick={(e) => { e.preventDefault(); onSeePrivacy(); }} style={{ color: "#999", fontFamily: "Inter, sans-serif", fontSize: "0.78rem", textDecoration: "underline" }}>Privacy Policy</a>
+            <a href="/privacy" onClick={(e) => { e.preventDefault(); onSeePrivacy(); }} style={{ color: "#999", fontFamily: "Inter, sans-serif", fontSize: "0.8rem", textDecoration: "underline" }}>Privacy Policy</a>
           )}
           {onSeeTerms && (
-            <a href="/terms" onClick={(e) => { e.preventDefault(); onSeeTerms(); }} style={{ color: "#999", fontFamily: "Inter, sans-serif", fontSize: "0.78rem", textDecoration: "underline" }}>Terms of Service</a>
+            <a href="/terms" onClick={(e) => { e.preventDefault(); onSeeTerms(); }} style={{ color: "#999", fontFamily: "Inter, sans-serif", fontSize: "0.8rem", textDecoration: "underline" }}>Terms of Service</a>
           )}
-          <p style={{ fontFamily: "Inter, sans-serif", fontSize: "0.78rem", color: "#999", margin: 0 }}>
+          <p style={{ fontFamily: "Inter, sans-serif", fontSize: "0.8rem", color: "#999", margin: 0 }}>
             © {new Date().getFullYear()} Vaakify. All rights reserved.
           </p>
         </div>

@@ -43,7 +43,7 @@ export function PhonemeSelect({ character, onSelect, onBack }) {
 
         {Object.entries(PHONEME_GROUPS).map(([group, phonemes]) => (
           <div key={group}>
-            <p style={{ color: "#4A5548", fontSize: "0.65rem", letterSpacing: "0.1em", margin: "0 0 8px 0" }}>{group.toUpperCase()}</p>
+            <p style={{ color: "#4A5548", fontSize: "0.8rem", letterSpacing: "0.1em", margin: "0 0 8px 0" }}>{group.toUpperCase()}</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
               {phonemes.map(ph => (
                 <button key={ph}
@@ -69,7 +69,7 @@ export function PhonemeSelect({ character, onSelect, onBack }) {
               <span style={{ fontFamily: "JetBrains Mono, monospace", fontSize: "1.8rem", color: char.color, fontWeight: 700 }}>/{selected}/</span>
               <div>
                 <p style={{ color: "#F0EFE8", fontWeight: 700, margin: 0, fontSize: "0.9rem" }}>{cards[selected].name}</p>
-                <p style={{ color: "#4A5548", margin: 0, fontSize: "0.75rem" }}>Example: <strong style={{ color: "#F0EFE8" }}>{cards[selected].example_word}</strong></p>
+                <p style={{ color: "#4A5548", margin: 0, fontSize: "0.8rem" }}>Example: <strong style={{ color: "#F0EFE8" }}>{cards[selected].example_word}</strong></p>
               </div>
             </div>
             <p style={{ color: "#C8E8B8", fontSize: "0.85rem", margin: "0 0 12px 0", lineHeight: 1.6, borderLeft: `2px solid ${char.color}`, paddingLeft: "10px" }}>
@@ -157,7 +157,7 @@ export function PhonemeScreen({ character, phoneme, phonemeCard, onBack, onCompl
         <div style={{ background: "#0D1117", border: `1px solid ${char.color}33`, borderRadius: "20px", padding: "24px", display: "flex", flexDirection: "column", gap: "14px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
-              <p style={{ color: "#4A5548", fontSize: "0.65rem", letterSpacing: "0.1em", margin: "0 0 4px 0" }}>SOUND</p>
+              <p style={{ color: "#4A5548", fontSize: "0.8rem", letterSpacing: "0.1em", margin: "0 0 4px 0" }}>SOUND</p>
               <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 800, color: "#F0EFE8", margin: 0 }}>{phonemeCard?.name}</p>
             </div>
             <button onClick={playExample} disabled={playingChar}

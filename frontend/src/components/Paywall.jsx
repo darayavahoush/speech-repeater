@@ -183,7 +183,7 @@ export default function Paywall({ name, darkMode, sessionToken, expired, backLab
                 {plan.highlight && (
                   <div style={{
                     position: "absolute", top: "-12px", left: "50%", transform: "translateX(-50%)",
-                    background: "#E8825A", color: "#fff", fontSize: "0.7rem", fontWeight: 900,
+                    background: "#B4532D", color: "#fff", fontSize: "0.8rem", fontWeight: 900,
                     padding: "4px 14px", borderRadius: "999px", fontFamily: "Nunito, sans-serif",
                     letterSpacing: "0.03em",
                   }}>
@@ -242,7 +242,7 @@ export default function Paywall({ name, darkMode, sessionToken, expired, backLab
           </p>
         )}
 
-        <p style={{ textAlign: "center", color: labelColor, fontSize: "0.75rem", marginTop: "28px", fontFamily: "Nunito, sans-serif" }}>
+        <p style={{ textAlign: "center", color: labelColor, fontSize: "0.8rem", marginTop: "28px", fontFamily: "Nunito, sans-serif" }}>
           One-time pass, no surprise auto-charges. Secure payment powered by Razorpay.
         </p>
       </div>

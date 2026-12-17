@@ -108,7 +108,7 @@ export default function Tutorial({ onClose, onSkip, darkMode, language = "englis
           <button
             onClick={() => (isLast ? onClose() : setStep((s) => s + 1))}
             style={{
-              flex: 2, padding: "14px", background: "#E8825A", color: "#fff",
+              flex: 2, padding: "14px", background: "#B4532D", color: "#fff",
               border: "none", borderRadius: "14px", fontFamily: "Nunito, sans-serif",
               fontWeight: 900, fontSize: "0.9rem", cursor: "pointer",
             }}

@@ -52,7 +52,7 @@ export default function CompleteProfile({ name, token, needsMobile, needsEmail, 
     caretColor: "#E8825A", color: darkMode ? "#F0DCCF" : "#2C2C2A", background: getSurface(darkMode, 1),
   };
   const primary = {
-    width: "100%", padding: "16px", marginTop: "8px", background: "#E8825A", color: "#fff", border: "none",
+    width: "100%", padding: "16px", marginTop: "8px", background: "#B4532D", color: "#fff", border: "none",
     borderRadius: "14px", fontFamily: font, fontSize: "1rem", fontWeight: 900,
     cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.7 : 1,
   };
@@ -115,7 +115,7 @@ export default function CompleteProfile({ name, token, needsMobile, needsEmail, 
             {name ? `Hi ${name}! ` : ""}{blurb}
           </p>
           {needsMobile && needsEmail && (
-            <p style={{ fontFamily: font, fontSize: "0.75rem", color: labelColor, margin: "8px 0 0 0" }}>Step 1 of 2</p>
+            <p style={{ fontFamily: font, fontSize: "0.8rem", color: labelColor, margin: "8px 0 0 0" }}>Step 1 of 2</p>
           )}
         </div>
 

@@ -85,7 +85,7 @@ export default function CharacterSelect({ onSelect, language = "english", darkMo
                     <span style={{
                       background: `${ct.accent}22`, border: `1px solid ${ct.accent}55`,
                       borderRadius: "20px", padding: "3px 10px",
-                      fontSize: "0.78rem", color: ct.sub, fontWeight: 700,
+                      fontSize: "0.8rem", color: ct.sub, fontWeight: 700,
                       textTransform: "uppercase", letterSpacing: "0.06em",
                     }}>{t(language, char.type)}</span>
                     <button

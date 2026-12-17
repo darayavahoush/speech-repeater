@@ -76,12 +76,12 @@ export default function TherapistInput({ character, language = "english", onWord
         {/* Character switcher */}
         {showSwitcher && (
           <div style={{ background: getSurface(darkMode, 0.9), border: `1.5px solid ${th.accent}33`, borderRadius: "18px", padding: "16px", marginBottom: "16px" }}>
-            <p style={{ color: th.sub, fontSize: "0.78rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 12px 0" }}>{t(language, "switchFriend")}</p>
+            <p style={{ color: th.sub, fontSize: "0.8rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 12px 0" }}>{t(language, "switchFriend")}</p>
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
               {Object.values(CHARACTERS).map(c => (
                 <button key={c.id} onClick={() => { onSwitchCharacter(c.id); setShowSwitcher(false); }} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", background: c.id === character ? getTheme(c.id, darkMode).card : "transparent", border: `1.5px solid ${c.id === character ? getTheme(c.id, darkMode).accent : "rgba(0,0,0,0.08)"}`, borderRadius: "12px", padding: "8px 12px", cursor: "pointer" }}>
                   <img src={c.image} alt={c.name} style={{ width: "36px", height: "36px", objectFit: "cover" }} />
-                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: getTheme(c.id, darkMode).text, fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
+                  <span style={{ fontSize: "0.8rem", fontWeight: 700, color: getTheme(c.id, darkMode).text, fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
                 </button>
               ))}
             </div>
@@ -156,7 +156,7 @@ export default function TherapistInput({ character, language = "english", onWord
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "20px", marginBottom: "16px", padding: "28px", background: getSurface(darkMode, 0.7), border: `1.5px solid ${th.accent}33`, borderRadius: "18px" }}>
             {!audioBlob ? (
               <>
-                <div onClick={isRecording ? stopRecording : startRecording} style={{ width: "90px", height: "90px", borderRadius: "50%", background: isRecording ? "#FF6B6B" : th.accent, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", boxShadow: isRecording ? "0 0 30px #FF6B6B44" : `0 4px 20px ${th.accent}44` }}>
+                <div role="button" tabIndex={0} aria-label={isRecording ? t(language, "recordStop") : t(language, "recordTap")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); (isRecording ? stopRecording : startRecording)(); } }} onClick={isRecording ? stopRecording : startRecording} style={{ width: "90px", height: "90px", borderRadius: "50%", background: isRecording ? "#FF6B6B" : th.accent, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", boxShadow: isRecording ? "0 0 30px #FF6B6B44" : `0 4px 20px ${th.accent}44` }}>
                   <svg width="36" height="36" viewBox="0 0 24 24" fill="white">
                     <path d="M12 1a4 4 0 0 1 4 4v7a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4z"/>
                     <path d="M19 10v2a7 7 0 0 1-14 0v-2" fill="none" stroke="white" strokeWidth="2"/>

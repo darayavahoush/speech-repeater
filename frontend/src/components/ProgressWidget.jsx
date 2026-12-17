@@ -33,7 +33,7 @@ export default function ProgressWidget({ childId, theme, darkMode, onOpenFull })
           <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1.3rem", color: theme.accent, margin: 0 }}>
             🔥 {progress.streak}
           </p>
-          <p style={{ fontSize: "0.6rem", color: theme.sub, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", margin: 0 }}>
+          <p style={{ fontSize: "0.8rem", color: theme.sub, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", margin: 0 }}>
             day streak
           </p>
         </div>
@@ -41,7 +41,7 @@ export default function ProgressWidget({ childId, theme, darkMode, onOpenFull })
           <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1.3rem", color: theme.text, margin: 0 }}>
             {progress.accuracy}%
           </p>
-          <p style={{ fontSize: "0.6rem", color: theme.sub, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", margin: 0 }}>
+          <p style={{ fontSize: "0.8rem", color: theme.sub, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", margin: 0 }}>
             accuracy (7d)
           </p>
         </div>
@@ -49,7 +49,7 @@ export default function ProgressWidget({ childId, theme, darkMode, onOpenFull })
           <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1.3rem", color: theme.text, margin: 0 }}>
             {progress.total_words}
           </p>
-          <p style={{ fontSize: "0.6rem", color: theme.sub, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", margin: 0 }}>
+          <p style={{ fontSize: "0.8rem", color: theme.sub, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", margin: 0 }}>
             words (7d)
           </p>
         </div>
