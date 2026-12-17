@@ -157,7 +157,7 @@ def find_all_confusable_groups(word: str, language: str):
                 break
     return matches
 
-def _check_confusable_phonemes_impl(audio_path: str, target_word: str, language: str):
+def _check_confusable_phonemes_impl(probs, tokenizer, target_word: str, language: str):
     """
     Checks EVERY known confusable character in target_word (not just the first),
     scoring the audio against each one vs its confusables. This gives a full
@@ -169,15 +169,10 @@ def _check_confusable_phonemes_impl(audio_path: str, target_word: str, language:
     supported or no confusable chars are present. Model is loaded once and
     reused across all checks in the word (no repeated eviction/reload).
     """
-    if language not in MODEL_IDS:
-        return None
     matches = find_all_confusable_groups(target_word, language)
     if not matches:
         return None
 
-    # The forward pass is the expensive part and doesn't depend on which
-    # character we're asking about, so run it once per recording.
-    probs, tokenizer = get_phoneme_probs(audio_path, language)
     vocab = tokenizer.get_vocab()
 
     results = []
@@ -193,6 +188,16 @@ def _check_confusable_phonemes_impl(audio_path: str, target_word: str, language:
     return results
 
 
-def check_confusable_phonemes(*args, **kwargs):
+def decode_transcript(probs, processor):
+    """What the model heard, sound by sound. No language model, so it doesn't
+    "correct" a child's mistake into a likelier word."""
+    return processor.batch_decode(probs.argmax(dim=-1)[None])[0].strip()
+
+
+def hear_and_check(audio_path: str, target_word: str, language: str):
+    """One forward pass gives both the transcript and the confusable checks."""
     with _lock:
-        return _check_confusable_phonemes_impl(*args, **kwargs)
+        probs, tokenizer = get_phoneme_probs(audio_path, language)
+        _, processor = _get_model(language)
+        return (decode_transcript(probs, processor),
+                _check_confusable_phonemes_impl(probs, tokenizer, target_word, language))

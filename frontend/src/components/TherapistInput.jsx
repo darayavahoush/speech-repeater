@@ -7,6 +7,12 @@ import { t } from "../utils/i18n";
 import WordPicker from "./WordPicker";
 import { getTheme, getSurface } from "../utils/themes";
 
+const SENTENCE_UI = {
+  english: { tab: "Sentence", hint: "Type a short sentence", examples: ["I want water", "This is my ball", "The dog is running"] },
+  hindi: { tab: "वाक्य", hint: "एक छोटा वाक्य लिखें", examples: ["मुझे पानी चाहिए", "यह मेरी गेंद है", "कुत्ता भाग रहा है"] },
+  kannada: { tab: "ವಾಕ್ಯ", hint: "ಒಂದು ಚಿಕ್ಕ ವಾಕ್ಯ ಬರೆಯಿರಿ", examples: ["ನನಗೆ ನೀರು ಬೇಕು", "ಇದು ನನ್ನ ಚೆಂಡು", "ನಾಯಿ ಓಡುತ್ತಿದೆ"] },
+};
+
 export default function TherapistInput({ character, language = "english", onWordReady, onSwitchCharacter, darkMode, childId, onOpenProgress }) {
   const [mode, setMode] = useState("text");
   const [text, setText] = useState("");
@@ -17,6 +23,8 @@ export default function TherapistInput({ character, language = "english", onWord
   const [translating, setTranslating] = useState(false);
   const { isRecording, audioBlob, startRecording, stopRecording, reset } = useAudio();
   const char = CHARACTERS[character];
+  const sentenceUi = SENTENCE_UI[language] || SENTENCE_UI.english;
+  const canSubmit = mode === "voice" ? !!audioBlob : mode === "sentence" ? text.trim().split(/\s+/).length > 1 : !!text.trim();
   const th = getTheme(character, darkMode);
 
   useEffect(() => { document.body.style.background = th.bg; document.body.style.transition = "background 0.5s ease"; }, [th.bg]);
@@ -25,7 +33,7 @@ export default function TherapistInput({ character, language = "english", onWord
     setLoading(true);
     try {
       const result = await inputWord({
-        text: mode === "text" ? text : null,
+        text: mode !== "voice" ? text : null,
         audio: mode === "voice" ? audioBlob : null,
         character, language, mood: "instruction",
       });
@@ -91,8 +99,8 @@ export default function TherapistInput({ character, language = "english", onWord
 
         {/* Mode toggle */}
         <div style={{ display: "flex", gap: "8px", marginBottom: "16px", background: th.card, borderRadius: "14px", padding: "4px" }}>
-          {[["text", t(language, "typeWord")], ["voice", t(language, "sayWord")]].map(([m, label]) => (
-            <button key={m} onClick={() => { setMode(m); reset(); }} style={{ flex: 1, background: mode === m ? getSurface(darkMode, 0.9) : "transparent", color: mode === m ? th.text : th.sub, border: "none", borderRadius: "10px", padding: "10px", fontSize: "0.85rem", fontWeight: 700, cursor: "pointer", transition: "all 0.2s", fontFamily: "Nunito, sans-serif" }}>
+          {[["text", t(language, "typeWord")], ["voice", t(language, "sayWord")], ["sentence", sentenceUi.tab]].map(([m, label]) => (
+            <button key={m} onClick={() => { setMode(m); setText(""); reset(); }} style={{ flex: 1, background: mode === m ? getSurface(darkMode, 0.9) : "transparent", color: mode === m ? th.text : th.sub, border: "none", borderRadius: "10px", padding: "10px", fontSize: "0.85rem", fontWeight: 700, cursor: "pointer", transition: "all 0.2s", fontFamily: "Nunito, sans-serif" }}>
               {label}
             </button>
           ))}
@@ -129,6 +137,20 @@ export default function TherapistInput({ character, language = "english", onWord
           </>
         )}
 
+        {/* Sentence input */}
+        {mode === "sentence" && (
+          <div style={{ marginBottom: "16px" }}>
+            <input value={text} onChange={(e) => setText(e.target.value)} placeholder={sentenceUi.hint} maxLength={200}
+              onKeyDown={(e) => e.key === "Enter" && canSubmit && handleSubmit()}
+              style={{ width: "100%", background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}44`, borderRadius: "14px", padding: "16px", color: th.text, fontSize: "1.1rem", outline: "none", fontFamily: "Nunito, sans-serif", fontWeight: 700, marginBottom: "10px", boxSizing: "border-box" }} />
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+              {sentenceUi.examples.map(ex => (
+                <button key={ex} onClick={() => setText(ex)} style={{ background: th.card, border: `1.5px solid ${th.accent}44`, borderRadius: "999px", padding: "8px 14px", color: th.text, fontSize: "0.9rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>{ex}</button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Voice input */}
         {mode === "voice" && (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "20px", marginBottom: "16px", padding: "28px", background: getSurface(darkMode, 0.7), border: `1.5px solid ${th.accent}33`, borderRadius: "18px" }}>
@@ -155,7 +177,7 @@ export default function TherapistInput({ character, language = "english", onWord
         )}
 
         {/* Submit */}
-        <button id="hint-word-submit" onClick={handleSubmit} disabled={loading || (mode === "text" ? !text.trim() : !audioBlob)} style={{ width: "100%", padding: "18px", background: loading || (mode === "text" ? !text.trim() : !audioBlob) ? "rgba(0,0,0,0.08)" : th.accent, color: loading || (mode === "text" ? !text.trim() : !audioBlob) ? th.sub : "#fff", border: "none", borderRadius: "16px", fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 900, cursor: "pointer", transition: "all 0.2s", boxShadow: loading || (mode === "text" ? !text.trim() : !audioBlob) ? "none" : `0 4px 20px ${th.accent}44` }}>
+        <button id="hint-word-submit" onClick={handleSubmit} disabled={loading || !canSubmit} style={{ width: "100%", padding: "18px", background: loading || !canSubmit ? "rgba(0,0,0,0.08)" : th.accent, color: loading || !canSubmit ? th.sub : "#fff", border: "none", borderRadius: "16px", fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 900, cursor: "pointer", transition: "all 0.2s", boxShadow: loading || !canSubmit ? "none" : `0 4px 20px ${th.accent}44` }}>
           {loading ? t(language, "preparing") : t(language, "letTeach", char.name)}
         </button>
       </div>

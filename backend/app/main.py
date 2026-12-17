@@ -450,9 +450,11 @@ def compare(
 
         confusable_phoneme_check = None
         if language in ("hindi", "kannada"):
-            from app.phoneme_eval import check_confusable_phonemes
+            from app.phoneme_eval import hear_and_check
             try:
-                confusable_phoneme_check = check_confusable_phonemes(tmp_path, target_word, language)
+                transcript_heard, confusable_phoneme_check = hear_and_check(tmp_path, target_word, language)
+                transcript = transcript_heard or transcript
+                detected_phonemes = get_phonemes(transcript, language) if transcript else []
             except Exception as e:
                 print(f"Confusable phoneme check error: {e}")
         result = build_attempt_result(
@@ -618,25 +620,28 @@ def evaluate(
     raw.close()
     tmp_wav = tempfile.NamedTemporaryFile(delete=False, suffix=".wav")
     tmp_wav.close()
-    subprocess.run(["ffmpeg", "-y", "-i", raw.name, "-ar", "16000", "-ac", "1", "-af", "volume=3.0,highpass=f=100,lowpass=f=3000", tmp_wav.name], capture_output=True)
+    subprocess.run(["ffmpeg", "-y", "-i", raw.name, "-ar", "16000", "-ac", "1", "-af", "highpass=f=100,volume=3.0,alimiter=limit=0.95", tmp_wav.name], capture_output=True)
     os.unlink(raw.name)
     tmp_path = tmp_wav.name
 
     try:
-        whisper_lang = "hi" if language == "hindi" else "kn" if language == "kannada" else "en"
-        segments, _ = whisper.transcribe(tmp_path, language=whisper_lang, condition_on_previous_text=False, beam_size=1, temperature=0.0)
-        transcript = " ".join([s.text.strip() for s in segments]).strip().lower()
+        # Hindi/Kannada: transcribe with the language's acoustic model. Whisper
+        # guesses badly on a single short word (कुत्ता came out as घट्टा).
+        transcript, confusable_phoneme_check = "", None
+        if language in ("hindi", "kannada"):
+            from app.phoneme_eval import hear_and_check
+            try:
+                transcript, confusable_phoneme_check = hear_and_check(tmp_path, target_word, language)
+            except Exception as e:
+                print(f"Confusable phoneme check error: {e}")
+        if not transcript:  # English, or the model failed
+            whisper_lang = "hi" if language == "hindi" else "kn" if language == "kannada" else "en"
+            segments, _ = whisper.transcribe(tmp_path, language=whisper_lang, condition_on_previous_text=False, beam_size=1, temperature=0.0)
+            transcript = " ".join([s.text.strip() for s in segments]).strip().lower()
+        print(f"Heard '{transcript}' for target '{target_word}'")
         target_phonemes = get_phonemes(target_word, language)
         detected_phonemes = get_phonemes(transcript, language) if transcript else []
         acoustic_raw = analyse_audio(tmp_path, transcript)
-
-        confusable_phoneme_check = None
-        if language in ("hindi", "kannada"):
-            from app.phoneme_eval import check_confusable_phonemes
-            try:
-                confusable_phoneme_check = check_confusable_phonemes(tmp_path, target_word, language)
-            except Exception as e:
-                print(f"Confusable phoneme check error: {e}")
 
         result = build_attempt_result(
             session_id=session_id,

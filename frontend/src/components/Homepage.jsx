@@ -95,8 +95,8 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
 
       {/* Nav */}
       <nav style={{
-        display: "flex", alignItems: "center", justifyContent: "center",
-        padding: "16px 16px", maxWidth: "1100px", margin: "0 auto", gap: "8px",
+        display: "flex", alignItems: "center", justifyContent: "space-between",
+        padding: "16px clamp(18px, 5vw, 32px)", maxWidth: "1100px", margin: "0 auto", gap: "8px",
         flexWrap: "wrap", rowGap: "10px",
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
