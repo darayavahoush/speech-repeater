@@ -4,7 +4,7 @@ SQLAlchemy models mirroring the previous Supabase tables:
 """
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import Column, String, Boolean, DateTime, Float, ForeignKey
+from sqlalchemy import Column, String, Boolean, DateTime, Float, ForeignKey, LargeBinary
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from app.core.database import Base
@@ -100,3 +100,13 @@ class PracticeAttempt(Base):
             "success": self.success,
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }
+
+
+class GeneratedImage(Base):
+    __tablename__ = "generated_images"
+
+    key = Column(String(64), primary_key=True)
+    text = Column(String, nullable=False)
+    language = Column(String, nullable=False)
+    png = Column(LargeBinary, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now)

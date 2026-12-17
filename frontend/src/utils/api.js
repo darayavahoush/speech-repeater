@@ -86,3 +86,15 @@ export function playBase64Audio(base64) {
   audio.play();
   return audio;
 }
+
+export async function evaluateSentence({ audio, targetWord, character, language, childId }) {
+  const form = new FormData();
+  form.append("audio", audio, "attempt.webm");
+  form.append("target_word", targetWord);
+  form.append("character", character || "BOLT");
+  form.append("language", language || "english");
+  if (childId) form.append("child_id", childId);
+  const res = await fetch(`${BASE_URL}/evaluate-sentence`, { method: "POST", body: form });
+  if (!res.ok) throw new Error(`evaluate failed: ${res.status}`);
+  return res.json();
+}

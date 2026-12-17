@@ -1,3 +1,4 @@
+from fastapi.responses import JSONResponse
 import threading
 import re
 import nltk
@@ -33,6 +34,11 @@ from app.services.phoneme.translations import STATIC_TRANSLATIONS
 from pydantic import BaseModel
 from app.services.session import make_session_token
 from app.services import ratelimit
+from app.services import azure_speech
+from app.services.image.generator import card_for
+
+# Library fallbacks that are often unrelated to what was typed.
+UNTRUSTED_MATCHES = {"semantic", "web", "pixabay", "wikimedia", "pixabay_vector", "generated"}
 
 app = FastAPI(title="VaakSiddhi Autism", version="1.0.0")
 
@@ -202,6 +208,20 @@ def get_phonemes(word: str, language: str) -> list:
         return list(epi_kannada.trans_list(word))
     phones = g2p(word)
     return [p.rstrip("012") for p in phones if p.strip() and p not in [" ", ""]]
+
+def apply_azure_english(result, audio_bytes, word, target_phonemes, acoustic_raw, condition):
+    """Only applied when Azure's phonemes line up one-to-one with ours."""
+    scores = azure_speech.english_phoneme_scores(azure_speech.to_wav(audio_bytes), word)
+    if not scores or [p for p, _ in scores] != [p.upper() for p in target_phonemes]:
+        print("Azure English check skipped: no matching phonemes")
+        return
+    matches = result.phoneme_scores.matches
+    for m, (_, score) in zip(matches, scores):
+        m.correct = score >= azure_speech.WEAK_BELOW
+        m.detected = m.expected if m.correct else None
+    accuracy = round(100 * sum(m.correct for m in matches) / max(len(matches), 1), 2)
+    result.phoneme_scores.accuracy = accuracy
+    result.composite_score = compute_composite(accuracy, acoustic_raw, condition)
 
 def apply_confusable_checks(result, checks, target_phonemes, language, acoustic_raw, condition):
     """Fold the acoustic model's per-character verdicts into the phoneme matches.
@@ -458,8 +478,40 @@ def compare(
         os.unlink(tmp_path)
 
 
+@app.post("/evaluate-sentence")
+def evaluate_sentence(
+    request: Request,
+    audio: UploadFile = File(...),
+    target_word: str = Form(...),
+    language: str = Form(default="english"),
+    child_id: str = Form(default=None),
+    character: str = Form(default="BOLT"),
+):
+    blocked = ratelimit.enforce(request, "sentence", per_ip=(120, 3600))
+    if blocked:
+        return blocked
+    if not azure_speech.configured():
+        return JSONResponse(status_code=503, content={"error": "Sentence scoring is not set up yet."})
+    try:
+        locale = azure_speech.LOCALES.get(language, "en-IN")
+        best = azure_speech.assess(azure_speech.to_wav(audio.file.read()), target_word[:200], locale)
+    except Exception as e:
+        print(f"Sentence evaluation error: {e}")
+        return JSONResponse(status_code=502, content={"error": "Could not score that. Please try again."})
+    if not best:
+        return {"no_speech": True}
+    result = azure_speech.sentence_result(best)
+    try:
+        from app.services.progress import log_attempt
+        log_attempt(child_id or "anonymous", target_word[:200], language, character, result["composite_score"])
+    except Exception as e:
+        print(f"Progress log error: {e}")
+    return result
+
+
 @app.post("/input-word")
 def input_word(
+    request: Request,
     text: str = Form(default=None),
     audio: UploadFile = File(default=None),
     language: str = Form(default="english"),
@@ -485,16 +537,29 @@ def input_word(
     else:
         return {"error": "Provide either text or audio"}
 
-    # Step 2: get phonemes
-    phonemes = get_phonemes(word, language)
+    word = word[:200]
+    is_sentence = len(word.split()) > 1
+
+    # Step 2: get phonemes (sentences are scored word by word instead)
+    phonemes = [] if is_sentence else get_phonemes(word, language)
 
     # Step 3: generate character audio
-    prompt = f"The word is. {word}. {word}."
+    prompt = word if is_sentence else f"The word is. {word}. {word}."
     audio_bytes = speak(prompt, character, mood, language=language)
 
     # Step 4: get image
     english_word = word_to_english(word, language)
-    image_result = get_image_for_phrase(english_word)
+    image_result = {"found": False, "image_bytes": None, "images": []}
+    if not is_sentence:
+        image_result = get_image_for_phrase(english_word)
+    trusted = any(img.get("match_type") not in UNTRUSTED_MATCHES for img in image_result.get("images", []))
+    if not trusted:
+        # Image models cost money, so new cards are limited per visitor.
+        allow_new = ratelimit.enforce(request, "image-gen", per_ip=(30, 3600)) is None
+        png = card_for(word, language, english_word, allow_new)
+        if png:
+            card = {"label": word, "image_bytes": png, "match_type": "ai_generated", "pair": False}
+            image_result = {"found": True, "image_bytes": png, "matched_word": word, "images": [card]}
 
     images = []
     for img in image_result.get("images", []):
@@ -502,6 +567,7 @@ def input_word(
             images.append({**img, "image_base64": __import__("base64").b64encode(img["image_bytes"]).decode(), "image_bytes": None, "image_base64_2": __import__("base64").b64encode(img["image_bytes_2"]).decode() if img.get("image_bytes_2") else None, "image_bytes_2": None})
     return {
         "word": word,
+        "is_sentence": is_sentence,
         "english_word": english_word,
         "phonemes": phonemes,
         "language": language,
@@ -547,7 +613,8 @@ def evaluate(
 
     import subprocess
     raw = tempfile.NamedTemporaryFile(delete=False, suffix=".webm")
-    raw.write(audio.file.read())
+    audio_bytes = audio.file.read()
+    raw.write(audio_bytes)
     raw.close()
     tmp_wav = tempfile.NamedTemporaryFile(delete=False, suffix=".wav")
     tmp_wav.close()
@@ -589,6 +656,11 @@ def evaluate(
         # reliable for these known-tricky sound pairs than open transcription.
         if confusable_phoneme_check:
             apply_confusable_checks(result, confusable_phoneme_check, target_phonemes, language, acoustic_raw, condition)
+        elif language == "english" and azure_speech.configured():
+            try:
+                apply_azure_english(result, audio_bytes, target_word, target_phonemes, acoustic_raw, condition)
+            except Exception as e:
+                print(f"Azure English check error: {e}")
 
         result_dict = result.dict()
         history.append(result_dict)

@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { CHARACTERS } from "../assets/characters";
 import CharacterBackdrop from "./CharacterBackdrop";
 import { useAudio } from "../hooks/useAudio";
-import { evaluateAttempt } from "../utils/api";
+import { evaluateAttempt, evaluateSentence } from "../utils/api";
 import { friendlyPhoneme, phonemeExample } from "../utils/phonemeMap";
 import { displayPhoneme } from "../utils/phonemeMapIndic";
 import { t, uiLang } from "../utils/i18n";
@@ -137,7 +137,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
     setSubmitError(false);
     setNoSpeech(false);
     try {
-      const result = await evaluateAttempt({
+      const result = await (wordData.is_sentence ? evaluateSentence : evaluateAttempt)({
         audio: audioBlob,
         targetWord: wordData.word,
         character,

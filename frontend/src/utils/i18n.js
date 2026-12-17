@@ -24,7 +24,7 @@ export const UI = {
     // Therapist input
     teachingWith: "Teaching with",
     whatWord: (name) => `What word should ${name} teach?`,
-    typeOrSay: "Type or say the word you want to practise",
+    typeOrSay: "Type a word or a short sentence, or say a word",
     typeWord: "✏️ Type word",
     sayWord: "🎙️ Say word",
     wordPlaceholder: "e.g. ball, apple, yellow...",
@@ -108,7 +108,7 @@ export const UI = {
 
     teachingWith: "इनके साथ सीख रहे हैं",
     whatWord: (name) => `${name} कौन सा शब्द सिखाएगा?`,
-    typeOrSay: "वह शब्द टाइप करें या बोलें जिसका आप अभ्यास करना चाहते हैं",
+    typeOrSay: "कोई शब्द या छोटा वाक्य टाइप करें, या शब्द बोलें",
     typeWord: "✏️ शब्द टाइप करें",
     sayWord: "🎙️ शब्द बोलें",
     wordPlaceholder: "जैसे: गेंद, सेब, पीला...",
@@ -188,7 +188,7 @@ export const UI = {
 
     teachingWith: "ಇವರೊಂದಿಗೆ ಕಲಿಯುತ್ತಿದ್ದಾರೆ",
     whatWord: (name) => `${name} ಯಾವ ಪದ ಕಲಿಸಬೇಕು?`,
-    typeOrSay: "ನೀವು ಅಭ್ಯಾಸ ಮಾಡಲು ಬಯಸುವ ಪದವನ್ನು ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಹೇಳಿ",
+    typeOrSay: "ಒಂದು ಪದ ಅಥವಾ ಚಿಕ್ಕ ವಾಕ್ಯ ಟೈಪ್ ಮಾಡಿ, ಅಥವಾ ಪದ ಹೇಳಿ",
     typeWord: "✏️ ಪದ ಟೈಪ್ ಮಾಡಿ",
     sayWord: "🎙️ ಪದ ಹೇಳಿ",
     wordPlaceholder: "ಉದಾ: ಚೆಂಡು, ಸೇಬು, ಹಳದಿ...",

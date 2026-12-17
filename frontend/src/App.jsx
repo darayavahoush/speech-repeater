@@ -15,6 +15,7 @@ import { getStoredDarkMode, setStoredDarkMode } from "./utils/themes";
 import TherapistInput from "./components/TherapistInput";
 import PracticeScreen from "./components/PracticeScreen";
 import ResultScreen from "./components/ResultScreen";
+import SentenceResult from "./components/SentenceResult";
 import DrillScreen from "./components/DrillScreen";
 import ProgressScreen from "./components/ProgressScreen";
 import Settings from "./components/Settings";
@@ -549,7 +550,23 @@ export default function App() {
           darkMode={darkMode}
         />
       )}
-      {screen === SCREENS.RESULT && (
+      {screen === SCREENS.RESULT && result?.sentence_words && (
+        <SentenceResult
+          result={result}
+          character={character}
+          language={language}
+          darkMode={darkMode}
+          onRetry={handleRetry}
+          onNext={handleNextWord}
+          onPractise={async (word) => {
+            try {
+              const data = await inputWord({ text: word, character, language });
+              if (data?.word) handleWordReady(data);
+            } catch (err) { console.error(err); }
+          }}
+        />
+      )}
+      {screen === SCREENS.RESULT && !result?.sentence_words && (
         <ResultScreen
           character={character}
           language={language}
