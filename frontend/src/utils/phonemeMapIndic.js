@@ -63,7 +63,9 @@ export const INDIC_PHONEME_MAP = {
 
 export function displayPhoneme(p, language) {
   if (language === "english") return null;
-  const entry = INDIC_PHONEME_MAP[p] || INDIC_PHONEME_MAP[p.replace(/\u032a/g, "")];
+  // epitran writes breathy voice as a combining mark (d̤) and dentals with a bridge (t̪)
+  const key = p.replace(/\u0324/g, "ʱ").replace(/\u032a/g, "");
+  const entry = INDIC_PHONEME_MAP[p] || INDIC_PHONEME_MAP[key];
   if (!entry) return { label: p, hint: p };
   // Show only relevant script
   const parts = entry.label.split("/");

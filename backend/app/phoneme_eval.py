@@ -76,6 +76,22 @@ KANNADA_CONFUSABLE_GROUPS = [
     {"ಇ", "ಈ"}, {"ಉ", "ಊ"}, {"ಎ", "ಏ"}, {"ಒ", "ಓ"}, {"ಅ", "ಆ"},
 ]
 
+# Dental and retroflex stops differ on two axes: place (त/ट, above) and
+# aspiration (त/थ, here). Each one has to be compared against both neighbours.
+ASPIRATION_PAIRS_BY_LANGUAGE = {
+    "hindi": ["तथ", "टठ", "दध", "डढ"],
+    "kannada": ["ತಥ", "ಟಠ", "ದಧ", "ಡಢ"],
+}
+
+def confusables_for(target_char: str, group, target_word: str, language: str):
+    others = {c for c in group if c != target_char}
+    for pair in ASPIRATION_PAIRS_BY_LANGUAGE.get(language, []):
+        if target_char in pair:
+            others.update(c for c in pair if c != target_char)
+    # Scores are the max over the whole recording, so a sound that is
+    # legitimately elsewhere in the word (थ in तथा) can't count against this one.
+    return sorted(c for c in others if c not in target_word)
+
 CONFUSABLE_GROUPS_BY_LANGUAGE = {
     "hindi": HINDI_CONFUSABLE_GROUPS,
     "kannada": KANNADA_CONFUSABLE_GROUPS,
@@ -172,7 +188,7 @@ def _check_confusable_phonemes_impl(audio_path: str, target_word: str, language:
         # called wrong. No evidence either way, so leave it to the transcript.
         if target_char not in vocab:
             continue
-        confusables = [c for c in group if c != target_char]
+        confusables = confusables_for(target_char, group, target_word, language)
         result = score_target_char(probs, tokenizer, target_char, confusables)
         result["character"] = target_char
         results.append(result)
