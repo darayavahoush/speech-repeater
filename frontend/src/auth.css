@@ -1,0 +1,67 @@
+/* Night + gold look for the homepage hero and the sign-in screen.
+   Colours come from the logo: gold line-art on deep espresso. */
+:root {
+  --ink: #1D1411;
+  --ink-2: #2D1D18;
+  --gold: #D9B26A;
+  --gold-soft: #F0DDB0;
+  --cream: #FBF1DF;
+  --cream-dim: #D9C6B2;
+}
+
+/* ── Sound wave (draws once on load) ── */
+.sw-line { stroke-dasharray: 1; stroke-dashoffset: 0; animation: swDraw 2.4s 0.3s ease-out both; }
+@keyframes swDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .sw-line { animation: none; } }
+
+/* ── Characters standing on a lit plinth ── */
+.cast { --c: clamp(170px, 26vw, 320px); --s: clamp(118px, 17vw, 220px); position: relative; display: flex; align-items: flex-end; justify-content: center; }
+.cast::before { content: ""; position: absolute; left: 10%; right: 10%; bottom: -8px; height: 36px; background: radial-gradient(ellipse at center, rgba(217,178,106,0.45), transparent 70%); filter: blur(6px); }
+.cast img { position: relative; width: auto; flex: none; filter: drop-shadow(0 14px 16px rgba(0,0,0,0.45)); }
+.cast .cast-c { height: var(--c); margin: 0 calc(var(--c) * -0.5); z-index: 2; }
+.cast .cast-s { height: var(--s); margin: 0 calc(var(--s) * -0.5); z-index: 1; }
+
+/* ── Buttons on dark ── */
+.btn-gold { display: inline-block; background: linear-gradient(180deg, #EBCB85, #D9B26A); color: #2A1A12; border: none; border-radius: 14px; padding: 15px 28px; font: 800 1rem Inter, sans-serif; cursor: pointer; text-decoration: none; box-shadow: 0 6px 24px rgba(217,178,106,0.28); white-space: nowrap; }
+.btn-gold.sm { padding: 8px 14px; font-size: 0.8rem; border-radius: 12px; }
+.btn-ghost { display: inline-block; border: 1.5px solid rgba(240,221,176,0.45); color: var(--cream); border-radius: 14px; padding: 14px 26px; font: 700 1rem Inter, sans-serif; text-decoration: none; background: rgba(255,255,255,0.04); }
+
+/* ── Homepage hero ── */
+.hp-hero { position: relative; color: var(--cream); padding-bottom: clamp(48px, 8vw, 96px); clip-path: ellipse(140% 100% at 50% 0); background: radial-gradient(800px 480px at 78% 42%, rgba(217,178,106,0.2), transparent 62%), linear-gradient(170deg, #2D1D18 0%, #1D1411 100%); }
+.hp-hero-grid { max-width: 1100px; margin: 0 auto; padding: clamp(20px, 5vw, 52px) clamp(18px, 5vw, 32px) 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: center; }
+.hp-h1 { font: 600 clamp(2.3rem, 5.6vw, 4rem)/1.08 Fraunces, serif; letter-spacing: -0.01em; color: var(--cream); margin: 0 0 20px; }
+.hp-sub { font: 400 clamp(1rem, 2.4vw, 1.15rem)/1.6 Inter, sans-serif; color: var(--cream-dim); margin: 0 0 30px; max-width: 34em; }
+.hp-langs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 26px; }
+.hp-langs span { border: 1px solid rgba(240,221,176,0.3); border-radius: 999px; padding: 4px 14px; font: 600 0.8rem Nunito, sans-serif; color: #E9D9BE; }
+.hp-stage { position: relative; display: flex; align-items: flex-end; justify-content: center; min-height: clamp(220px, 34vw, 380px); padding-bottom: 14px; }
+.hp-ring { position: absolute; left: 50%; top: 48%; width: min(86%, 420px); aspect-ratio: 1; transform: translate(-50%, -50%); border: 1.5px solid rgba(217,178,106,0.35); border-radius: 50%; }
+.hp-wave { position: absolute; left: 0; right: 0; top: 38%; width: 100%; height: auto; }
+@media (min-width: 900px) { .hp-hero-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 24px; } }
+
+/* ── Sign-in split layout ── */
+.auth-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.auth-aside { position: relative; overflow: hidden; text-align: center; color: var(--cream); padding: 16px 18px 40px; clip-path: ellipse(140% 100% at 50% 0); background: radial-gradient(520px 320px at 70% 80%, rgba(217,178,106,0.2), transparent 65%), linear-gradient(170deg, #2D1D18 0%, #1D1411 100%); }
+.auth-brand { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 10px; font: 600 1.5rem Fraunces, serif; color: var(--gold-soft); }
+.auth-brand img { width: 44px; height: 44px; object-fit: contain; }
+.auth-aside-body { display: none; }
+.auth-main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px 14px 18px; }
+.auth-form-wrap { width: 100%; max-width: 400px; position: relative; z-index: 1; }
+.auth-card { border: 1px solid rgba(217,178,106,0.4); box-shadow: 0 24px 48px -24px rgba(45,29,24,0.45); }
+@media (min-width: 900px) {
+  .auth-shell { flex-direction: row; }
+  .auth-aside { flex: 0 0 46%; clip-path: none; text-align: left; padding: 40px 48px 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .auth-brand img { width: 52px; height: 52px; }
+  .auth-aside-body { display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 1; margin-top: 8vh; }
+  .auth-quote { font: 600 clamp(2rem, 3.2vw, 2.9rem)/1.1 Fraunces, serif; color: var(--cream); margin: 0; max-width: 11em; }
+  .auth-quote-sub { font: 400 1.05rem/1.6 Inter, sans-serif; color: var(--cream-dim); margin: 0; max-width: 24em; }
+  .auth-aside .cast { --c: clamp(200px, 22vw, 300px); --s: clamp(140px, 15vw, 210px); margin-top: auto; padding-bottom: 28px; }
+  .auth-aside .hp-wave { top: auto; bottom: 22%; }
+  .auth-main { padding: 32px; }
+}
+@media (max-width: 899px) { .auth-aside .cast, .auth-aside .hp-wave { display: none; } }
+@media (max-width: 899px) {
+  .auth-welcome { display: none; }
+  .auth-aside { padding-bottom: 30px; }
+  .auth-main { padding: 0 14px 14px; align-items: flex-start; }
+  .auth-card { padding: 22px 20px !important; }
+}

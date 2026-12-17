@@ -3,10 +3,11 @@ import { CHARACTERS } from "../assets/characters";
 import { LANGUAGES } from "../utils/i18n";
 import logo from "../assets/images/logo.png";
 import AboutSection from "./AboutSection";
+import { SoundWave } from "./AuthAside";
+import "../auth.css";
 import { API_BASE } from "../utils/config";
 
 const RAINBOW_GRADIENT = "linear-gradient(160deg, #FDEDEA 0%, #FDF3DD 30%, #FBFAE0 55%, #E9F6EA 75%, #E2F5F2 100%)";
-const RAINBOW_GRADIENT_BAND = "linear-gradient(100deg, #E8825A 0%, #E8B84B 30%, #6BBF7A 60%, #4ABFBF 100%)";
 const BACKEND_URL = API_BASE;
 
 // Injected once for the Plans & pricing nav button hover state (inline styles can't do :hover)
@@ -60,7 +61,6 @@ const STEPS = [
 ];
 
 export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePrivacy, onSeeTerms }) {
-  const [hoveredChar, setHoveredChar] = useState(null);
   const [demoCharacter, setDemoCharacter] = useState("BOLT");
   const [demoLanguage, setDemoLanguage] = useState("english");
   const [demoPlaying, setDemoPlaying] = useState(false);
@@ -93,138 +93,73 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
   return (
     <div style={{ minHeight: "100vh", background: RAINBOW_GRADIENT, fontFamily: "Inter, sans-serif" }}>
 
-      {/* Nav */}
-      <nav style={{
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        padding: "16px clamp(18px, 5vw, 32px)", maxWidth: "1100px", margin: "0 auto", gap: "8px",
-        flexWrap: "wrap", rowGap: "10px",
-      }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <div style={{ width: "38px", height: "38px", borderRadius: "50%", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-            <img src={logo} alt="Vaakify" style={{ width: "160%", height: "160%", objectFit: "contain" }} />
+      <header className="hp-hero">
+        <nav style={{
+          display: "flex", alignItems: "center", justifyContent: "space-between",
+          padding: "16px clamp(18px, 5vw, 32px)", maxWidth: "1100px", margin: "0 auto", gap: "8px",
+          flexWrap: "wrap", rowGap: "10px",
+        }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <img src={logo} alt="" style={{ width: "44px", height: "44px", objectFit: "contain", flexShrink: 0 }} />
+            <span style={{ fontFamily: "Fraunces, serif", fontWeight: 600, fontSize: "1.45rem", color: "#F0DDB0" }}>Vaakify</span>
           </div>
-          <span style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1.3rem", color: "#3A2E2C" }}>Vaakify</span>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "nowrap", minWidth: 0 }}>
-          {onSeePlans && (
-            <button
-              onClick={onSeePlans}
-              className="plans-pricing-btn"
-              style={{
-                display: "flex", alignItems: "center", gap: "5px", flexShrink: 0,
-                whiteSpace: "nowrap",
-                background: "linear-gradient(100deg, #E8825A 0%, #E8B84B 40%, #4ABFBF 100%)",
-                border: "none",
-                borderRadius: "999px", padding: "8px 12px",
-                color: "#fff", fontWeight: 800,
-                fontSize: "0.8rem", cursor: "pointer", fontFamily: "Inter, sans-serif",
-                boxShadow: "0 3px 14px rgba(232,130,90,0.35)",
-                transition: "transform 0.2s ease, box-shadow 0.2s ease",
-              }}
-            >
-              <span className="plans-pricing-sparkle" style={{ fontSize: "0.85rem", display: "inline-block", flexShrink: 0 }}>✨</span> Plans & pricing
-            </button>
-          )}
-          <button onClick={onSignIn} style={{
-            background: "none", border: "none", color: "#3A2E2C", fontWeight: 700,
-            fontSize: "0.8rem", cursor: "pointer", fontFamily: "Inter, sans-serif",
-            whiteSpace: "nowrap", flexShrink: 0,
-          }}>
-            Sign in
-          </button>
-          <button onClick={onGetStarted} style={{
-            background: "#B4532D", color: "#fff", border: "none", borderRadius: "12px",
-            padding: "8px 14px", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer",
-            fontFamily: "Inter, sans-serif", boxShadow: "0 2px 10px #E8825A44",
-            whiteSpace: "nowrap", flexShrink: 0,
-          }}>
-            Start free trial
-          </button>
-        </div>
-      </nav>
-
-      {/* Hero */}
-      <section style={{
-        maxWidth: "1100px", margin: "0 auto",
-        padding: "clamp(32px, 8vw, 60px) clamp(18px, 5vw, 32px) 40px",
-        position: "relative", overflow: "hidden",
-      }}>
-        {/* Large translucent logo watermark */}
-        <img src={logo} alt="" aria-hidden="true" style={{
-          position: "absolute", top: "20px", right: "-100px",
-          width: "clamp(240px, 60vw, 480px)", height: "clamp(240px, 60vw, 480px)",
-          objectFit: "contain", opacity: 0.08, pointerEvents: "none",
-        }} />
-
-        <div style={{ position: "relative", maxWidth: "620px" }}>
-          <p style={{
-            fontFamily: "Inter, sans-serif", fontWeight: 700, fontSize: "0.8rem",
-            letterSpacing: "0.12em", color: "#E8825A", marginBottom: "16px", textTransform: "uppercase",
-          }}>
-            Speech practice, with a friend
-          </p>
-          <h1 style={{
-            fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "clamp(2.1rem, 8vw, 3.4rem)",
-            lineHeight: 1.1, color: "#2A211D", margin: "0 0 20px 0",
-          }}>
-            Say it again — with someone in your corner.
-          </h1>
-          <p style={{
-            fontFamily: "Fraunces, serif", fontStyle: "italic", fontWeight: 500,
-            fontSize: "clamp(1rem, 4vw, 1.25rem)", lineHeight: 1.5, color: "#5A4A42", margin: "0 0 32px 0",
-          }}>
-            An animated practice buddy, real speech-therapy science underneath, and a little companion who never runs out of patience.
-          </p>
-          <div style={{ display: "flex", gap: "14px", flexWrap: "wrap" }}>
-            <button onClick={onGetStarted} style={{
-              background: "#B4532D", color: "#fff", border: "none", borderRadius: "14px",
-              padding: "16px 28px", fontWeight: 800, fontSize: "1rem", cursor: "pointer",
-              fontFamily: "Inter, sans-serif", boxShadow: "0 4px 20px #E8825A55",
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "nowrap", minWidth: 0 }}>
+            {onSeePlans && (
+              <button
+                onClick={onSeePlans}
+                className="plans-pricing-btn"
+                style={{
+                  display: "flex", alignItems: "center", gap: "5px", flexShrink: 0, whiteSpace: "nowrap",
+                  background: "transparent", border: "1.5px solid rgba(240,221,176,0.45)",
+                  borderRadius: "999px", padding: "7px 12px", color: "#FBF1DF", fontWeight: 700,
+                  fontSize: "0.8rem", cursor: "pointer", fontFamily: "Inter, sans-serif",
+                  transition: "transform 0.2s ease, box-shadow 0.2s ease",
+                }}
+              >
+                Plans & pricing
+              </button>
+            )}
+            <button onClick={onSignIn} style={{
+              background: "none", border: "none", color: "#FBF1DF", fontWeight: 700,
+              fontSize: "0.85rem", cursor: "pointer", fontFamily: "Inter, sans-serif",
+              whiteSpace: "nowrap", flexShrink: 0,
             }}>
-              Start free trial →
+              Sign in
             </button>
-            <a href="#try-it" style={{
-              background: "rgba(255,255,255,0.7)", color: "#3A2E2C", border: "1.5px solid rgba(0,0,0,0.1)",
-              borderRadius: "14px", padding: "16px 28px", fontWeight: 700, fontSize: "1rem",
-              cursor: "pointer", fontFamily: "Inter, sans-serif", textDecoration: "none",
-              display: "inline-block",
-            }}>
-              Try it live
-            </a>
+            <button onClick={onGetStarted} className="btn-gold sm">Start free trial</button>
           </div>
-        </div>
+        </nav>
 
-        {/* Character strip */}
-        <div style={{ display: "flex", gap: "14px", marginTop: "56px", flexWrap: "wrap", position: "relative" }}>
-          {Object.values(CHARACTERS).map((char) => (
-            <div
-              key={char.id}
-              onMouseEnter={() => setHoveredChar(char.id)}
-              onMouseLeave={() => setHoveredChar(null)}
-              style={{
-                background: "rgba(255,255,255,0.85)", borderRadius: "20px", padding: "14px",
-                width: "120px", textAlign: "center", cursor: "pointer",
-                border: `2px solid ${hoveredChar === char.id ? char.color : "transparent"}`,
-                transform: hoveredChar === char.id ? "translateY(-6px)" : "none",
-                transition: "all 0.25s ease", boxShadow: hoveredChar === char.id ? `0 8px 24px ${char.color}44` : "0 2px 10px rgba(0,0,0,0.06)",
-              }}
-            >
-              <img src={char.image} alt={char.name} style={{ width: "56px", height: "56px", objectFit: "contain", margin: "0 auto 8px" }} />
-              <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "0.8rem", color: "#3A2E2C", margin: 0 }}>{char.name}</p>
-              {hoveredChar === char.id && (
-                <p style={{ fontFamily: "Inter, sans-serif", fontSize: "0.8rem", color: "#777", margin: "4px 0 0 0", lineHeight: 1.3 }}>
-                  {char.tagline}
-                </p>
-              )}
+        <div className="hp-hero-grid">
+          <div>
+            <h1 className="hp-h1">Say it again, with someone in your corner.</h1>
+            <p className="hp-sub">
+              An animated practice buddy, real speech-therapy science underneath, and a little companion who never runs out of patience.
+            </p>
+            <div style={{ display: "flex", gap: "14px", flexWrap: "wrap" }}>
+              <button onClick={onGetStarted} className="btn-gold">Start free trial</button>
+              <a href="#try-it" className="btn-ghost">Try it live</a>
             </div>
-          ))}
+            <div className="hp-langs" aria-label="Available languages">
+              {LANGUAGES.map((l) => <span key={l.code}>{l.native}</span>)}
+            </div>
+          </div>
+          <div className="hp-stage">
+            <span className="hp-ring" aria-hidden="true" />
+            <SoundWave className="hp-wave" />
+            <div className="cast">
+              <img className="cast-s" src={CHARACTERS.ZARA.image} alt={CHARACTERS.ZARA.name} />
+              <img className="cast-c" src={CHARACTERS.BOLT.image} alt={CHARACTERS.BOLT.name} />
+              <img className="cast-s" src={CHARACTERS.BEEP.image} alt={CHARACTERS.BEEP.name} />
+            </div>
+          </div>
         </div>
-      </section>
+      </header>
 
       {/* Features */}
       <section style={{ maxWidth: "1100px", margin: "0 auto", padding: "clamp(48px, 10vw, 80px) clamp(18px, 5vw, 32px)" }}>
         <h2 style={{
-          fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "2rem", color: "#2A211D",
+          fontFamily: "Fraunces, serif", fontWeight: 600, fontSize: "clamp(1.7rem, 4.5vw, 2.4rem)", color: "#2A211D",
           textAlign: "center", margin: "0 0 48px 0",
         }}>
           Practice that actually listens
@@ -256,7 +191,7 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
       {/* Live demo */}
       <section id="try-it" style={{ maxWidth: "1100px", margin: "0 auto", padding: "0 32px 80px" }}>
         <h2 style={{
-          fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "2rem", color: "#2A211D",
+          fontFamily: "Fraunces, serif", fontWeight: 600, fontSize: "clamp(1.7rem, 4.5vw, 2.4rem)", color: "#2A211D",
           textAlign: "center", margin: "0 0 12px 0",
         }}>
           Hear it for yourself
@@ -351,7 +286,7 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
       {/* How it works */}
       <section id="how-it-works" style={{ maxWidth: "1100px", margin: "0 auto", padding: "clamp(24px, 6vw, 40px) clamp(18px, 5vw, 32px) clamp(48px, 10vw, 80px)" }}>
         <h2 style={{
-          fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "2rem", color: "#2A211D",
+          fontFamily: "Fraunces, serif", fontWeight: 600, fontSize: "clamp(1.7rem, 4.5vw, 2.4rem)", color: "#2A211D",
           textAlign: "center", margin: "0 0 48px 0",
         }}>
           How it works
@@ -381,7 +316,7 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
       {/* Meet the characters */}
       <section style={{ maxWidth: "1100px", margin: "0 auto", padding: "clamp(24px, 6vw, 40px) clamp(18px, 5vw, 32px) clamp(48px, 10vw, 80px)" }}>
         <h2 style={{
-          fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "2rem", color: "#2A211D",
+          fontFamily: "Fraunces, serif", fontWeight: 600, fontSize: "clamp(1.7rem, 4.5vw, 2.4rem)", color: "#2A211D",
           textAlign: "center", margin: "0 0 12px 0",
         }}>
           Meet the practice buddies
@@ -414,23 +349,14 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
       <AboutSection />
 
       {/* CTA band */}
-      <section style={{ background: RAINBOW_GRADIENT_BAND, padding: "clamp(44px, 9vw, 70px) clamp(18px, 5vw, 32px)", textAlign: "center" }}>
-        <h2 style={{
-          fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "2rem", color: "#fff",
-          margin: "0 0 12px 0", textShadow: "0 2px 12px rgba(0,0,0,0.15)",
-        }}>
+      <section style={{ background: "radial-gradient(600px 300px at 50% 0%, rgba(217,178,106,0.18), transparent 70%), linear-gradient(170deg, #2D1D18, #1D1411)", padding: "clamp(48px, 9vw, 80px) clamp(18px, 5vw, 32px)", textAlign: "center" }}>
+        <h2 style={{ fontFamily: "Fraunces, serif", fontWeight: 600, fontSize: "clamp(1.7rem, 4.5vw, 2.4rem)", color: "#FBF1DF", margin: "0 0 12px 0" }}>
           Ready to help your child find their voice?
         </h2>
-        <p style={{ fontFamily: "Fraunces, serif", fontStyle: "italic", color: "#fff", fontSize: "1.05rem", margin: "0 0 28px 0", opacity: 0.95 }}>
-          Start a free 7-day trial — no card required to try it out.
+        <p style={{ fontFamily: "Inter, sans-serif", color: "#D9C6B2", fontSize: "1.05rem", margin: "0 0 28px 0" }}>
+          Start a free 7-day trial. No card required to try it out.
         </p>
-        <button onClick={onGetStarted} style={{
-          background: "#fff", color: "#E8825A", border: "none", borderRadius: "14px",
-          padding: "16px 32px", fontWeight: 900, fontSize: "1rem", cursor: "pointer",
-          fontFamily: "Inter, sans-serif", boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
-        }}>
-          Start free trial →
-        </button>
+        <button onClick={onGetStarted} className="btn-gold">Start free trial</button>
       </section>
 
       {/* Footer */}

@@ -3,6 +3,7 @@ import { LIGHT_THEMES, DARK_THEMES, getSurface } from "../utils/themes";
 import logo from "../assets/images/logo.png";
 import GoogleAuthButton from "./GoogleAuthButton";
 import PasswordInput from "./PasswordInput";
+import AuthAside from "./AuthAside";
 import { API_BASE } from "../utils/config";
 
 const BACKEND_URL = API_BASE;
@@ -170,25 +171,26 @@ export default function Login({ onLogin, onNeedsVerification, onGoToSignup, onGo
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: bgGradient, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px", position: "relative" }}>
-      <div style={{ width: "100%", maxWidth: "380px", position: "relative", zIndex: 1 }}>
+    <div className="auth-shell" style={{ background: bgGradient }}>
+      <AuthAside />
+      <div className="auth-main">
+      <div className="auth-form-wrap">
 
         {onBack && (
           <button onClick={onBack} style={{ background: "none", border: "none", color: "#E8825A", fontWeight: 800, cursor: "pointer", fontFamily: "Nunito, sans-serif", fontSize: "0.9rem", padding: 0, marginBottom: "16px" }}>
             ← Switch account
           </button>
         )}
-        <div style={{ textAlign: "center", marginBottom: "36px" }}>
-          <img src={logo} alt="Vaakify" style={{ width: "72px", height: "72px", objectFit: "contain", marginBottom: "12px", display: "block", marginLeft: "auto", marginRight: "auto" }} />
-          <h1 style={{ fontFamily: "Nunito, sans-serif", fontSize: "2.2rem", fontWeight: 900, color: textColor, margin: "0 0 8px 0" }}>
-            Vaakify
+        <div style={{ marginBottom: "18px" }}>
+          <h1 style={{ fontFamily: "Fraunces, serif", fontSize: "clamp(1.9rem, 4vw, 2.4rem)", fontWeight: 600, color: textColor, margin: "0 0 4px 0" }}>
+            Sign in
           </h1>
-          <p style={{ color: "#E8825A", fontSize: "0.9rem", fontWeight: 700, margin: 0 }}>
+          <p className="auth-welcome" style={{ color: darkMode ? "#B08F7A" : "#75584A", fontSize: "0.95rem", fontWeight: 600, margin: 0 }}>
             Welcome back
           </p>
         </div>
 
-        <div style={{ background: getSurface(darkMode, 0.9), borderRadius: "22px", padding: "28px 24px", boxShadow: "0 4px 24px rgba(0,0,0,0.08)" }}>
+        <div className="auth-card" style={{ background: getSurface(darkMode, 0.95), borderRadius: "22px", padding: "28px 24px" }}>
           <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: darkMode ? "#B08F7A" : "#9A7A6A", marginBottom: "6px" }}>
             Email
           </label>
@@ -290,6 +292,7 @@ export default function Login({ onLogin, onNeedsVerification, onGoToSignup, onGo
             </button>
           </p>
         </div>
+      </div>
       </div>
       <style>{`
         input:-webkit-autofill,
