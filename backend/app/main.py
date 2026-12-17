@@ -534,6 +534,7 @@ def evaluate(
     child_id: str = Form(default=None),
     character: str = Form(default="BOLT"),
     attempt_history: str = Form(default="[]"),
+    ui_language: str = Form(default=None),  # language of feedback; `language` is what is practised
 ):
     """
     Full evaluation endpoint with drill mode detection,
@@ -603,7 +604,7 @@ def evaluate(
 
         # Encouragement + next action
         encouragement = get_encouragement_message(
-            result.composite_score, attempt_number, condition, language=language
+            result.composite_score, attempt_number, condition, language=ui_language or language
         )
 
         # Drill mode detection
@@ -614,13 +615,13 @@ def evaluate(
             drill_sequence = build_drill_sequence(struggling, condition)
 
         # Generate character response audio
-        response_audio = speak(encouragement["message"], character, encouragement["mood"], language=language)
+        response_audio = speak(encouragement["message"], character, encouragement["mood"], language=ui_language or language)
 
         # Translate feedback and tips
         if result_dict.get("feedback"):
-            result_dict["feedback"] = translate_to_language(result_dict["feedback"], language)
+            result_dict["feedback"] = translate_to_language(result_dict["feedback"], ui_language or language)
         acoustic_tips = [
-            {**tip, "tip": translate_to_language(tip.get("tip", ""), language)}
+            {**tip, "tip": translate_to_language(tip.get("tip", ""), ui_language or language)}
             for tip in acoustic_tips
         ]
 

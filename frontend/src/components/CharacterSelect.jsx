@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { CHARACTERS } from "../assets/characters";
-import { t } from "../utils/i18n";
+import { t, uiLang } from "../utils/i18n";
 import CharacterBackdrop from "./CharacterBackdrop";
 import { getTheme, getSurface } from "../utils/themes";
 import { API_BASE } from "../utils/config";
@@ -35,7 +35,7 @@ export default function CharacterSelect({ onSelect, language = "english", darkMo
             {t(language, "chooseCharacter")}
           </h1>
           <p style={{ color: theme.sub, fontSize: "0.9rem", transition: "color 0.5s ease" }}>
-            {selected ? `${CHARACTERS[selected][language === "hindi" ? "tagline_hindi" : language === "kannada" ? "tagline_kannada" : "tagline"] || CHARACTERS[selected].tagline} ✨` : t(language, "chooseCharacterSub")}
+            {selected ? `${CHARACTERS[selected][uiLang(language) === "hindi" ? "tagline_hindi" : uiLang(language) === "kannada" ? "tagline_kannada" : "tagline"] || CHARACTERS[selected].tagline} ✨` : t(language, "chooseCharacterSub")}
           </p>
         </div>
 
@@ -67,7 +67,7 @@ export default function CharacterSelect({ onSelect, language = "english", darkMo
                 )}
 
                 <img src={char.image} alt={char.name} style={{
-                  width: "130px", height: "130px", objectFit: "contain", flexShrink: 0,
+                  width: "160px", height: "160px", objectFit: "cover", flexShrink: 0,
                   animation: isSelected ? "float 3s ease-in-out infinite" : "none",
                   filter: isSelected ? "none" : "grayscale(30%) brightness(0.85)",
                   transition: "filter 0.35s ease, transform 0.35s ease",
@@ -79,7 +79,7 @@ export default function CharacterSelect({ onSelect, language = "english", darkMo
                     {char.name}
                   </p>
                   <p style={{ color: isSelected ? ct.sub : (darkMode ? "#B08F7A" : "#888"), fontSize: "0.84rem", margin: "0 0 10px 0", lineHeight: 1.4, transition: "color 0.35s" }}>
-                    {char[language === "hindi" ? "tagline_hindi" : language === "kannada" ? "tagline_kannada" : "tagline"] || char.tagline}
+                    {char[uiLang(language) === "hindi" ? "tagline_hindi" : uiLang(language) === "kannada" ? "tagline_kannada" : "tagline"] || char.tagline}
                   </p>
                   <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
                     <span style={{
@@ -139,7 +139,7 @@ export default function CharacterSelect({ onSelect, language = "english", darkMo
       <style>{`
         @keyframes float {
           0%, 100% { transform: translateY(0px) scale(1.05); }
-          50% { transform: translateY(-10px) scale(1.05); }
+          50% { transform: translateY(-22px) scale(1.12); }
         }
       `}</style>
     </div>

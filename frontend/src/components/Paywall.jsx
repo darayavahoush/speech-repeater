@@ -35,7 +35,7 @@ const PLANS = [
   },
 ];
 
-export default function Paywall({ name, darkMode, sessionToken, onBack, onNeedLogin, onSubscribed }) {
+export default function Paywall({ name, darkMode, sessionToken, expired, backLabel = "Back", onBack, onNeedLogin, onSubscribed }) {
   const [selectedPlan, setSelectedPlan] = useState("annual");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -132,14 +132,14 @@ export default function Paywall({ name, darkMode, sessionToken, onBack, onNeedLo
         <button
           onClick={onBack}
           style={{
-            position: "absolute", top: "24px", left: "24px",
-            background: "none", border: "none", cursor: "pointer",
+            position: "fixed", top: "16px", left: "16px", zIndex: 10, padding: "10px 20px", borderRadius: "999px",
+            background: darkMode ? "#2A1F1C" : "#fff", border: "2px solid #E8825A", cursor: "pointer",
             display: "flex", alignItems: "center", gap: "6px",
-            fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.85rem",
-            color: labelColor,
+            fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "1rem",
+            color: textColor,
           }}
         >
-          ← Back
+          ← {backLabel}
         </button>
       )}
 
@@ -150,7 +150,7 @@ export default function Paywall({ name, darkMode, sessionToken, onBack, onNeedLo
             <img src={logo} alt="Vaakify" style={{ width: "150%", height: "150%", objectFit: "contain" }} />
           </div>
           <h1 style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.9rem", fontWeight: 900, color: textColor, margin: "0 0 8px 0" }}>
-            {name ? `${name}'s free trial has ended` : "Choose your plan"}
+            {expired && name ? `${name}'s free trial has ended` : "Choose your plan"}
           </h1>
           <p style={{ color: labelColor, fontSize: "0.95rem", margin: 0, fontFamily: "Nunito, sans-serif" }}>
             Choose a plan to keep practicing

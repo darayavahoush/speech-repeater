@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { CHARACTERS } from "../assets/characters";
 import CharacterBackdrop from "./CharacterBackdrop";
 import { playBase64Audio } from "../utils/api";
-import { t } from "../utils/i18n";
+import { t, uiLang } from "../utils/i18n";
 import { friendlyPhoneme } from "../utils/phonemeMap";
 import { displayPhoneme } from "../utils/phonemeMapIndic";
 import { getTheme, getSurface } from "../utils/themes";
@@ -55,7 +55,7 @@ export default function ResultScreen({ character, language = "english", result, 
       <div style={{ width: "100%", maxWidth: "480px", display: "flex", flexDirection: "column", gap: "14px", position: "relative", zIndex: 1 }}>
 
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <img src={char.image} alt={char.name} style={{ width: "44px", height: "44px", objectFit: "contain" }} />
+          <img src={char.image} alt={char.name} style={{ width: "88px", height: "88px", objectFit: "cover", animation: "float 2.4s ease-in-out infinite" }} />
           <span style={{ color: th.text, fontWeight: 800, fontSize: "0.95rem", fontFamily: "Nunito, sans-serif" }}>{t(language, "characterSays", char.name)}</span>
         </div>
 
@@ -162,13 +162,13 @@ function PhonemeHelp({ matches, char, th, language = "english", darkMode }) {
     wrongPhonemes.forEach(async (ph) => {
       if (!cards[ph]) {
         try {
-          const res = await fetch(`${API_BASE}/phoneme-card/${ph}?language=${language}`);
+          const res = await fetch(`${API_BASE}/phoneme-card/${ph}?language=${uiLang(language)}`);
           const data = await res.json();
           setCards(prev => ({ ...prev, [ph]: data }));
         } catch {}
       }
     });
-  }, []);
+  }, [uiLang(language)]);
 
   if (wrongPhonemes.length === 0) return null;
 

@@ -5,7 +5,7 @@ import { useAudio } from "../hooks/useAudio";
 import { evaluateAttempt } from "../utils/api";
 import { friendlyPhoneme, phonemeExample } from "../utils/phonemeMap";
 import { displayPhoneme } from "../utils/phonemeMapIndic";
-import { t } from "../utils/i18n";
+import { t, uiLang } from "../utils/i18n";
 import { getTheme, getSurface } from "../utils/themes";
 import { API_BASE } from "../utils/config";
 
@@ -78,7 +78,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
   const fetchPhonemeCard = async (p, lang) => {
     setCardLoading(true);
     try {
-      const params = new URLSearchParams({ language: lang });
+      const params = new URLSearchParams({ language: uiLang(lang) });
       const res = await fetch(`${BASE}/phoneme-card/${p}?${params}`);
       const data = await res.json();
       setPhonemeCard(data.error ? null : data);
@@ -98,7 +98,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
   // Re-fetch instructions in the new language if a phoneme card is already open
   useEffect(() => {
     if (selectedPhoneme) fetchPhonemeCard(selectedPhoneme, language);
-  }, [language]);
+  }, [language, uiLang(language)]);
 
   const playInstructions = async () => {
     if (!phonemeCard?.tip) return;
@@ -173,7 +173,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <img src={char.image} alt={char.name} style={{ width: "40px", height: "40px", objectFit: "contain" }} />
+            <img src={char.image} alt={char.name} style={{ width: "84px", height: "84px", objectFit: "cover", animation: "float 2.4s ease-in-out infinite" }} />
             <span style={{ color: th.text, fontWeight: 800, fontSize: "0.95rem", fontFamily: "Nunito, sans-serif" }}>{char.name}</span>
           </div>
           <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
@@ -188,7 +188,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
               {Object.values(CHARACTERS).map(c => (
                 <button key={c.id} onClick={() => { onSwitchCharacter(c.id); setShowSwitcher(false); }} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", background: c.id === character ? getTheme(c.id, darkMode).card : "transparent", border: `1.5px solid ${c.id === character ? getTheme(c.id, darkMode).accent : "rgba(0,0,0,0.08)"}`, borderRadius: "10px", padding: "8px 10px", cursor: "pointer" }}>
-                  <img src={c.image} alt={c.name} style={{ width: "32px", height: "32px", objectFit: "contain" }} />
+                  <img src={c.image} alt={c.name} style={{ width: "32px", height: "32px", objectFit: "cover" }} />
                   <span style={{ fontSize: "0.78rem", fontWeight: 700, color: getTheme(c.id, darkMode).text, fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
                 </button>
               ))}
@@ -365,7 +365,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
             )}
             {noSpeech && (
               <p role="status" style={{ color: th.sub, fontSize: "0.85rem", fontWeight: 700, textAlign: "center", margin: 0 }}>
-                {NO_SPEECH_MESSAGES[language] || NO_SPEECH_MESSAGES.english}
+                {NO_SPEECH_MESSAGES[uiLang(language)] || NO_SPEECH_MESSAGES.english}
               </p>
             )}
             <button onClick={handleSubmit} style={{ background: th.accent, border: "none", borderRadius: "16px", padding: "20px", fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 900, color: "#fff", cursor: "pointer", boxShadow: `0 4px 20px ${th.accent}44` }}>
@@ -379,7 +379,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
 
         {phase === "loading" && (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "16px", padding: "32px" }}>
-            <img src={char.image} alt="" style={{ width: "72px", height: "72px", objectFit: "contain", animation: "bob 1.4s ease-in-out infinite" }} />
+            <img src={char.image} alt="" style={{ width: "150px", height: "150px", objectFit: "cover", animation: "bob 1.4s ease-in-out infinite" }} />
             <div style={{ width: "36px", height: "36px", border: `3px solid ${th.accent}33`, borderTop: `3px solid ${th.accent}`, borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
             <p role="status" aria-live="polite" style={{ color: th.sub, fontSize: "0.9rem", fontWeight: 700, textAlign: "center", margin: 0, fontFamily: "Nunito, sans-serif" }}>
               {waitStage === 0 ? t(language, "listening", char.name) : t(language, waitStage === 1 ? "waitLonger" : "waitLongest")}
@@ -392,7 +392,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
       <style>{`
         @keyframes spin { to { transform: rotate(360deg); } }
         @keyframes ping { 75%, 100% { transform: scale(2.2); opacity: 0; } }
-        @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-18px); } }
       `}</style>
     </div>
   );

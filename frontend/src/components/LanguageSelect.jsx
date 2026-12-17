@@ -1,3 +1,4 @@
+import InstructionToggle from "./InstructionToggle";
 import { useState, useEffect } from "react";
 import { LANGUAGES } from "../utils/i18n";
 import { LIGHT_THEMES, DARK_THEMES, getSurface } from "../utils/themes";
@@ -15,7 +16,7 @@ const LANG_THEMES_DARK = {
   kannada: { bg: "#10190F", accent: "#6BBF7A", text: "#C9F0CC", card: "#1D2E1B" },
 };
 
-export default function LanguageSelect({ onSelect, darkMode }) {
+export default function LanguageSelect({ onSelect, darkMode, englishUi, onInstructionsChange }) {
   const [selected, setSelected] = useState(null);
 
   const LANG_THEMES = darkMode ? LANG_THEMES_DARK : LANG_THEMES_LIGHT;
@@ -87,6 +88,10 @@ export default function LanguageSelect({ onSelect, darkMode }) {
           })}
         </div>
 
+        <div style={{ marginBottom: "16px" }}>
+          <InstructionToggle language={selected} english={englishUi} onChange={onInstructionsChange} color={darkMode ? "#F0DCCF" : "#3A2E2C"} />
+        </div>
+
         {/* Continue button */}
         <button onClick={() => selected && onSelect(selected)} disabled={!selected} style={{
           width: "100%", padding: "18px",
@@ -98,7 +103,7 @@ export default function LanguageSelect({ onSelect, darkMode }) {
           boxShadow: selected ? `0 4px 20px ${LANG_THEMES[selected]?.accent}55` : "none",
         }}>
           {selected
-            ? (selected === "hindi" ? "आगे बढ़ें →" : selected === "kannada" ? "ಮುಂದುವರಿಯಿರಿ →" : "Continue →")
+            ? (englishUi ? "Continue →" : selected === "hindi" ? "आगे बढ़ें →" : selected === "kannada" ? "ಮುಂದುವರಿಯಿರಿ →" : "Continue →")
             : "Select a language to continue"}
         </button>
       </div>

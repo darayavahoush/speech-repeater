@@ -20,7 +20,7 @@ import ProgressScreen from "./components/ProgressScreen";
 import Settings from "./components/Settings";
 import LegalPage from "./components/LegalPage";
 import { inputWord, translateWord } from "./utils/api";
-import { t as tr } from "./utils/i18n";
+import { t as tr, setEnglishInstructions } from "./utils/i18n";
 import { API_BASE } from "./utils/config";
 import WhoIsContinuing from "./components/WhoIsContinuing";
 import CompleteProfile from "./components/CompleteProfile";
@@ -61,6 +61,12 @@ export default function App() {
   const [childName, setChildName] = useState(null);
   const [language, setLanguage] = useState("english");
   const [character, setCharacter] = useState(null);
+  const [englishUi, setEnglishUi] = useState(() => localStorage.getItem("vaakify_english_instructions") === "true");
+  setEnglishInstructions(englishUi);
+  const changeInstructions = (on) => {
+    setEnglishUi(on);
+    localStorage.setItem("vaakify_english_instructions", String(on));
+  };
   const [wordData, setWordData] = useState(null);
   const [result, setResult] = useState(null);
   const [childAudioUrl, setChildAudioUrl] = useState(null);
@@ -505,7 +511,9 @@ export default function App() {
         name={childName}
         darkMode={darkMode}
         sessionToken={childId ? getSession(childId) : null}
-        onBack={forced ? null : () => setScreen(childId ? SCREENS.THERAPIST_INPUT : SCREENS.HOMEPAGE)}
+        expired={forced}
+        backLabel={forced ? "Log out" : "Back"}
+        onBack={forced ? handleLogout : () => setScreen(childId ? SCREENS.THERAPIST_INPUT : SCREENS.HOMEPAGE)}
         onNeedLogin={() => setScreen(SCREENS.LOGIN)}
         onSubscribed={(data) => {
           setTrialStatus(data.trial_status || "active");
@@ -519,7 +527,7 @@ export default function App() {
   return (
     <div key={screen} className="screen-transition" style={{ minHeight: "100vh", background: "transparent" }}>
       {screen === SCREENS.LANGUAGE_SELECT && (
-        <LanguageSelect onSelect={handleLanguageSelect} darkMode={darkMode} />
+        <LanguageSelect onSelect={handleLanguageSelect} englishUi={englishUi} onInstructionsChange={changeInstructions} darkMode={darkMode} />
       )}
       {screen === SCREENS.CHARACTER_SELECT && (
         <CharacterSelect onSelect={handleCharacterSelect} language={language} darkMode={darkMode} />
@@ -594,6 +602,8 @@ export default function App() {
         currentScreen={screen}
         onSwitchCharacter={handleSwitchCharacter}
         onSwitchLanguage={handleSwitchLanguage}
+        englishUi={englishUi}
+        onInstructionsChange={changeInstructions}
         onHome={handleHome}
         onShowTutorial={() => setShowTutorial(true)}
         darkMode={darkMode}

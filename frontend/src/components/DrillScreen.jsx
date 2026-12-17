@@ -4,7 +4,7 @@ import CharacterBackdrop from "./CharacterBackdrop";
 import { getPhonemeCard } from "../utils/api";
 import { useAudio } from "../hooks/useAudio";
 import { API_BASE } from "../utils/config";
-import { t } from "../utils/i18n";
+import { t, uiLang } from "../utils/i18n";
 
 const BASE = API_BASE;
 
@@ -23,11 +23,11 @@ export default function DrillScreen({ character, language = "english", drillSequ
 
   useEffect(() => {
     if (current?.phoneme) loadCard(current.phoneme);
-  }, [currentIndex]);
+  }, [currentIndex, uiLang(language)]);
 
   const loadCard = async (phoneme) => {
     try {
-      const res = await fetch(`${BASE}/phoneme-card/${phoneme}?language=${language}`);
+      const res = await fetch(`${BASE}/phoneme-card/${phoneme}?language=${uiLang(language)}`);
       const data = await res.json();
       setCardData(data);
     } catch {}

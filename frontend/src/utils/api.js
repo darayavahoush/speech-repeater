@@ -1,3 +1,4 @@
+import { uiLang } from "./i18n";
 import { API_BASE } from "./config";
 const BASE_URL = API_BASE;
 
@@ -23,6 +24,7 @@ export async function evaluateAttempt({ audio, targetWord, character, language, 
   form.append("target_word", targetWord);
   form.append("character", character || "BOLT");
   form.append("language", language || "english");
+  form.append("ui_language", uiLang(language || "english"));
   form.append("condition", condition || "autism");
   form.append("attempt_number", attemptNumber || 1);
   if (sessionId) form.append("session_id", sessionId);

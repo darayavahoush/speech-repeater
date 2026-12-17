@@ -474,8 +474,14 @@ const EXTRA = {
 };
 for (const lang in EXTRA) Object.assign(UI[lang], EXTRA[lang]);
 
+// Instructions can stay in English while the words practised are Hindi or Kannada.
+// App sets this on every render; `language` elsewhere still means the practice language.
+let englishInstructions = false;
+export function setEnglishInstructions(on) { englishInstructions = on; }
+export function uiLang(language) { return englishInstructions ? "english" : language; }
+
 export function t(language, key, ...args) {
-  const lang = UI[language] || UI.english;
+  const lang = UI[uiLang(language)] || UI.english;
   const val = lang[key] ?? UI.english[key];
   if (typeof val === "function") return val(...args);
   return val ?? key;

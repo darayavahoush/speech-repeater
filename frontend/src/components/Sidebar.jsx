@@ -1,3 +1,4 @@
+import InstructionToggle from "./InstructionToggle";
 import { useState, useEffect } from "react";
 import { CHARACTERS } from "../assets/characters";
 import { LANGUAGES, t } from "../utils/i18n";
@@ -17,7 +18,7 @@ const THEMES = {
 
 const LANG_NATIVE = { english: "English", hindi: "हिन्दी", kannada: "ಕನ್ನಡ" };
 
-export default function Sidebar({ character, language, currentScreen, onSwitchCharacter, onSwitchLanguage, onHome, onShowTutorial, darkMode, onToggleDarkMode, childId, onOpenProgress, onOpenSettings, onOpenPaywall, onLogout }) {
+export default function Sidebar({ character, language, currentScreen, onSwitchCharacter, onSwitchLanguage, englishUi, onInstructionsChange, onHome, onShowTutorial, darkMode, onToggleDarkMode, childId, onOpenProgress, onOpenSettings, onOpenPaywall, onLogout }) {
   const [open, setOpen] = useState(false);
   const [streak, setStreak] = useState(0);
   const th = getTheme(character, darkMode);
@@ -189,6 +190,9 @@ export default function Sidebar({ character, language, currentScreen, onSwitchCh
                 )}
               </button>
             ))}
+          </div>
+          <div style={{ marginTop: "12px" }}>
+            <InstructionToggle language={language} english={englishUi} onChange={onInstructionsChange} color={th.text} />
           </div>
         </div>
       </div>

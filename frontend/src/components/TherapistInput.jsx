@@ -54,7 +54,7 @@ export default function TherapistInput({ character, language = "english", onWord
         {/* Header */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "24px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <img src={char.image} alt={char.name} style={{ width: "44px", height: "44px", objectFit: "contain" }} />
+            <img src={char.image} alt={char.name} style={{ width: "88px", height: "88px", objectFit: "cover", animation: "float 2.4s ease-in-out infinite" }} />
             <div>
               <p style={{ color: th.sub, fontSize: "0.84rem", fontWeight: 700, letterSpacing: "0.1em", margin: 0, textTransform: "uppercase" }}>{t(language, "teachingWith")}</p>
               <h2 style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.2rem", fontWeight: 900, color: th.text, margin: 0 }}>{char.name}</h2>
@@ -72,7 +72,7 @@ export default function TherapistInput({ character, language = "english", onWord
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
               {Object.values(CHARACTERS).map(c => (
                 <button key={c.id} onClick={() => { onSwitchCharacter(c.id); setShowSwitcher(false); }} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", background: c.id === character ? getTheme(c.id, darkMode).card : "transparent", border: `1.5px solid ${c.id === character ? getTheme(c.id, darkMode).accent : "rgba(0,0,0,0.08)"}`, borderRadius: "12px", padding: "8px 12px", cursor: "pointer" }}>
-                  <img src={c.image} alt={c.name} style={{ width: "36px", height: "36px", objectFit: "contain" }} />
+                  <img src={c.image} alt={c.name} style={{ width: "36px", height: "36px", objectFit: "cover" }} />
                   <span style={{ fontSize: "0.78rem", fontWeight: 700, color: getTheme(c.id, darkMode).text, fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
                 </button>
               ))}

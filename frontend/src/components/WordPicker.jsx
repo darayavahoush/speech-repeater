@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { t } from "../utils/i18n";
+import { t, uiLang } from "../utils/i18n";
 import { getSurface } from "../utils/themes";
 import { CATEGORIES, wordsFor } from "../utils/wordBank";
 import pictogramMap from "../utils/pictogramMap.json";
@@ -72,7 +72,7 @@ export default function WordPicker({ language = "english", value, onPick, th, da
       <input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder={SEARCH_PLACEHOLDER[language] || SEARCH_PLACEHOLDER.english}
+        placeholder={SEARCH_PLACEHOLDER[uiLang(language)] || SEARCH_PLACEHOLDER.english}
         style={{ width: "100%", boxSizing: "border-box", background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}33`, borderRadius: "12px", padding: "9px 12px", color: th.text, fontSize: "0.85rem", outline: "none", fontFamily: "Nunito, sans-serif", marginBottom: "10px" }}
       />
 
@@ -97,7 +97,7 @@ export default function WordPicker({ language = "english", value, onPick, th, da
           </div>
         ) : (
           <p style={{ color: th.sub, fontSize: "0.8rem", textAlign: "center", margin: "18px 8px" }}>
-            {NO_MATCH[language] || NO_MATCH.english}
+            {NO_MATCH[uiLang(language)] || NO_MATCH.english}
           </p>
         )}
       </div>
