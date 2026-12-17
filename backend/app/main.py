@@ -34,7 +34,7 @@ from app.services.phoneme.translations import STATIC_TRANSLATIONS
 from pydantic import BaseModel
 from app.services.session import make_session_token
 from app.services import ratelimit
-from app.services.access import require_access
+from app.services.access import require_access, has_consent, CONSENT_VERSION
 from app.services import azure_speech
 from app.services.image.generator import card_for
 
@@ -794,7 +794,30 @@ def _profile_gaps(account: dict) -> dict:
         "mobile": account.get("mobile"),
         "needs_mobile": not has_mobile,
         "needs_email": not account.get("email"),
+        "needs_consent": not has_consent(account),
+        "consent_version": CONSENT_VERSION,
     }
+
+
+class ConsentRequest(BaseModel):
+    token: str
+    version: str
+
+
+@app.post("/auth/consent")
+def auth_consent(req: ConsentRequest):
+    """A parent/guardian agrees to recording processing and the privacy policy."""
+    from app.services.auth import record_consent
+
+    account = _authed_account(req.token)
+    if not account:
+        return _SESSION_EXPIRED
+    if req.version != CONSENT_VERSION:
+        return {"success": False, "error": "The consent text has changed. Please refresh the page and try again."}
+    updated = record_consent(account["id"], CONSENT_VERSION)
+    if not updated:
+        return {"success": False, "error": "Account not found."}
+    return _account_auth_response(updated)
 
 
 @app.post("/auth/signup")

@@ -43,6 +43,11 @@ class Child(Base):
     email_otp = Column(String, nullable=True)
     email_otp_expires_at = Column(DateTime(timezone=True), nullable=True)
 
+    # Parent/guardian consent to recording processing; consent_version is the
+    # policy text they agreed to, so changing the policy can ask again.
+    consent_at = Column(DateTime(timezone=True), nullable=True)
+    consent_version = Column(String, nullable=True)
+
     created_at = Column(DateTime(timezone=True), default=_now)
 
     attempts = relationship("PracticeAttempt", back_populates="child")
@@ -65,6 +70,8 @@ class Child(Base):
             "email_otp_expires_at": self.email_otp_expires_at.isoformat() if self.email_otp_expires_at else None,
             "mobile_verified": self.mobile_verified,
             "google_id": self.google_id,
+            "consent_at": self.consent_at.isoformat() if self.consent_at else None,
+            "consent_version": self.consent_version,
         }
 
 

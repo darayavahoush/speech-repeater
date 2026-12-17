@@ -4,7 +4,7 @@
 // can read them without running JavaScript.
 export const CONTACT_EMAIL = "admin@manaslearning.com";
 export const EFFECTIVE_DATE = "29 September 2026";
-export const LAST_UPDATED = "29 September 2026";
+export const LAST_UPDATED = "17 December 2026";
 export const APP_URL = "https://vaakify.manaslearning.com";
 
 export const LEGAL = {
@@ -37,6 +37,8 @@ export const LEGAL = {
         title: "Voice recordings",
         paras: [
           "Recordings are used only to analyse pronunciation and give real-time feedback. They are processed in temporary storage and deleted immediately after analysis; we do not keep a permanent copy of your child's voice, and we do not use recordings to train models or for any other purpose. What we keep is the result of the attempt (the word, whether it was pronounced correctly, and the time), not the audio.",
+          "Sentence practice: when your child practises a full sentence, the recording is also sent to Microsoft Azure AI Speech, which scores the pronunciation and returns the result to us. We do not store the audio, and Microsoft processes it only to return that score.",
+          "Parental consent: before your child can use any recording feature, a parent or guardian is asked to agree to this use of recordings. We store the time and version of that agreement with the account, and ask again if this section changes materially.",
         ],
       },
       {
@@ -63,6 +65,7 @@ export const LEGAL = {
         ],
         list: [
           "Cloud hosting and database services (Microsoft Azure, Central India region) to run the app and store account and practice data;",
+          "Microsoft Azure AI Speech, to score pronunciation in Sentence practice (see \"Voice recordings\");",
           "Email and SMS delivery providers, to send verification codes;",
           "Google, to verify your Google sign-in token when you use Sign in with Google.",
         ],

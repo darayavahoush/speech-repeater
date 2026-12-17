@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { initMoonCursor, setCursorCharacter } from "./utils/moonCursor";
 import Homepage from "./components/Homepage";
 import Login from "./components/Login";
@@ -20,6 +20,7 @@ import DrillScreen from "./components/DrillScreen";
 import ProgressScreen from "./components/ProgressScreen";
 import Settings from "./components/Settings";
 import LegalPage from "./components/LegalPage";
+import ConsentScreen from "./components/ConsentScreen";
 import { inputWord, translateWord } from "./utils/api";
 import { t as tr, setEnglishInstructions } from "./utils/i18n";
 import { API_BASE } from "./utils/config";
@@ -48,6 +49,7 @@ const SCREENS = {
   TERMS: "terms",
   WHO: "who",
   COMPLETE_PROFILE: "complete_profile",
+  CONSENT: "consent",
 };
 
 export default function App() {
@@ -82,6 +84,7 @@ export default function App() {
   // Set while a signed-in account still needs a verified phone and/or an email.
   const [profileGap, setProfileGap] = useState(null);
   const [trialStatus, setTrialStatus] = useState(null);
+  const [consentGap, setConsentGap] = useState(null);
   const [trialDaysRemaining, setTrialDaysRemaining] = useState(null);
   const [pendingEmail, setPendingEmail] = useState(null);
   const [pendingName, setPendingName] = useState(null);
@@ -181,9 +184,21 @@ export default function App() {
 
   useEffect(() => initMoonCursor(), []);
   useEffect(() => {
-    const onDenied = (e) => {
-      if (e.detail === 402) { setTrialStatus("expired"); setScreen(SCREENS.PAYWALL); }
-      else setScreen(SCREENS.LOGIN);
+    const onDenied = async (e) => {
+      if (e.detail === 402) { setTrialStatus("expired"); setScreen(SCREENS.PAYWALL); return; }
+      if (e.detail === 403) {
+        // Consent missing or out of date: resume the session, which routes to the consent screen.
+        const id = getLastActive();
+        const token = id && getSession(id);
+        try {
+          const res = await fetch(`${BACKEND_URL}/auth/resume`, {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }),
+          });
+          const data = await res.json();
+          if (data.success) { handleLoginRef.current(data); return; }
+        } catch { /* fall through to login */ }
+      }
+      setScreen(SCREENS.LOGIN);
     };
     window.addEventListener("vaakify:access", onDenied);
     return () => window.removeEventListener("vaakify:access", onDenied);
@@ -197,6 +212,7 @@ export default function App() {
 
   // No auto-resume on load: a fresh load always opens the "Who's continuing?" picker.
 
+  const handleLoginRef = useRef(null);
   const handleLogin = (data, isNew = false) => {
     rememberAccount({ account_id: data.account_id, name: data.name, email: data.email });
     saveSession(data.account_id, data.session_token);
@@ -219,6 +235,14 @@ export default function App() {
     }
     setProfileGap(null);
 
+    // A parent/guardian must agree to recording processing before anything records or scores.
+    if (data.needs_consent && data.session_token) {
+      setConsentGap({ name: data.name, token: data.session_token, version: data.consent_version });
+      setScreen(SCREENS.CONSENT);
+      return;
+    }
+    setConsentGap(null);
+
     if (data.trial_status === "expired") {
       setScreen(SCREENS.PAYWALL);
       return;
@@ -232,6 +256,7 @@ export default function App() {
       setScreen(SCREENS.LANGUAGE_SELECT);
     }
   };
+  handleLoginRef.current = handleLogin;
 
   const handleHome = () => {
     setCharacter(character); // keep current character
@@ -410,6 +435,19 @@ export default function App() {
           setScreen(SCREENS.LOGIN);
         }}
         onAddAccount={() => { setPrefillEmail(""); setScreen(SCREENS.LOGIN); }}
+      />
+    );
+  }
+
+  if (screen === SCREENS.CONSENT && consentGap) {
+    return (
+      <ConsentScreen
+        name={consentGap.name}
+        token={consentGap.token}
+        version={consentGap.version}
+        onAccepted={(data) => handleLogin(data, isNewUser)}
+        onDecline={handleLogout}
+        darkMode={darkMode}
       />
     );
   }

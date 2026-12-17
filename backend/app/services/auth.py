@@ -255,6 +255,21 @@ def get_trial_status(account: dict) -> dict:
     return {"status": "trial", "days_remaining": remaining_days}
 
 
+def record_consent(account_id: str, version: str):
+    try:
+        target_id = uuid.UUID(str(account_id))
+    except ValueError:
+        return None
+    with get_session() as session:
+        child = session.query(Child).filter(Child.id == target_id).first()
+        if not child:
+            return None
+        child.consent_at = datetime.now(timezone.utc)
+        child.consent_version = version
+        session.commit()
+        return child.to_dict()
+
+
 def activate_subscription(account_id: str, plan_id: str, duration_days: int, order_id: str, payment_id: str):
     """Idempotently activate or extend a Child's paid subscription."""
     now = datetime.now(timezone.utc)

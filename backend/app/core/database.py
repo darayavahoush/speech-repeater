@@ -21,6 +21,8 @@ _BILLING_COLUMNS = (
     ("subscription_expires_at", "TIMESTAMPTZ", "DATETIME"),
     ("razorpay_order_id", "VARCHAR"),
     ("razorpay_payment_id", "VARCHAR"),
+    ("consent_at", "TIMESTAMPTZ", "DATETIME"),
+    ("consent_version", "VARCHAR"),
 )
 
 

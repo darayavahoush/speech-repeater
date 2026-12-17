@@ -7,7 +7,7 @@ const BASE_URL = API_BASE;
 export async function scoringFetch(url, options = {}) {
   const token = getSession(getLastActive());
   const res = await fetch(url, { ...options, headers: token ? { Authorization: `Bearer ${token}` } : {} });
-  if (res.status === 401 || res.status === 402) {
+  if (res.status === 401 || res.status === 402 || res.status === 403) {
     window.dispatchEvent(new CustomEvent("vaakify:access", { detail: res.status }));
     throw new Error(`access denied: ${res.status}`);
   }

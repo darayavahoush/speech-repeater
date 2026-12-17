@@ -7,6 +7,15 @@ from app.services.revocation import is_revoked
 from app.services.session import verify_session_token
 
 
+# Bump when the privacy policy or the consent text changes materially: every
+# account is then asked to agree again.
+CONSENT_VERSION = "2026-12-17"
+
+
+def has_consent(account: dict) -> bool:
+    return bool(account.get("consent_at")) and account.get("consent_version") == CONSENT_VERSION
+
+
 def require_access(authorization: str = Header(default=None)):
     scheme, _, token = (authorization or "").partition(" ")
     account_id = verify_session_token(token) if scheme.lower() == "bearer" and token else None
@@ -15,3 +24,5 @@ def require_access(authorization: str = Header(default=None)):
         raise HTTPException(status_code=401, detail="Please sign in again.")
     if get_trial_status(account)["status"] == "expired":
         raise HTTPException(status_code=402, detail="Your trial or plan has ended.")
+    if not has_consent(account):
+        raise HTTPException(status_code=403, detail="consent_required")
