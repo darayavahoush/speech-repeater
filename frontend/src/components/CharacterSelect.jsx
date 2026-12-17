@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { CHARACTERS } from "../assets/characters";
 import { t, uiLang } from "../utils/i18n";
 import CharacterBackdrop from "./CharacterBackdrop";
-import { getTheme, getSurface } from "../utils/themes";
+import { getTheme } from "../utils/themes";
 import { API_BASE } from "../utils/config";
 
 export default function CharacterSelect({ onSelect, language = "english", darkMode }) {
@@ -26,112 +26,94 @@ export default function CharacterSelect({ onSelect, language = "english", darkMo
     }
   };
 
+  const tagKey = uiLang(language) === "hindi" ? "tagline_hindi" : uiLang(language) === "kannada" ? "tagline_kannada" : "tagline";
+
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "14px", position: "relative" }}>
+    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", alignItems: "center", padding: "16px 14px 0", position: "relative" }}>
       <CharacterBackdrop character={selected} />
-      <div className="screen-l" style={{ width: "100%", position: "relative", zIndex: 1 }}>
-        <div style={{ textAlign: "center", marginBottom: "12px" }}>
-          <h1 style={{ fontFamily: "Nunito, sans-serif", fontSize: "2rem", fontWeight: 900, color: theme.text, marginBottom: "6px", transition: "color 0.5s ease" }}>
+      <div className="screen-l" style={{ width: "100%", position: "relative", zIndex: 1, flex: 1, display: "flex", flexDirection: "column" }}>
+        <div style={{ textAlign: "center", marginBottom: "4px" }}>
+          <h1 style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.9rem", fontWeight: 900, color: theme.text, margin: 0, transition: "color 0.5s ease" }}>
             {t(language, "chooseCharacter")}
           </h1>
-          <p style={{ color: theme.sub, fontSize: "0.9rem", transition: "color 0.5s ease" }}>
-            {selected ? `${CHARACTERS[selected][uiLang(language) === "hindi" ? "tagline_hindi" : uiLang(language) === "kannada" ? "tagline_kannada" : "tagline"] || CHARACTERS[selected].tagline} ✨` : t(language, "chooseCharacterSub")}
+          <p style={{ color: theme.sub, fontSize: "0.95rem", fontWeight: 700, margin: "4px 0 0", minHeight: "1.4em", transition: "color 0.5s ease" }}>
+            {selected ? `${CHARACTERS[selected][tagKey] || CHARACTERS[selected].tagline} ✨` : t(language, "chooseCharacterSub")}
           </p>
         </div>
 
-        <div className="char-grid" style={{ marginBottom: "14px" }}>
+        <div className="char-stage">
           {Object.values(CHARACTERS).map((char, i) => {
             const isSelected = selected === char.id;
             const isPreviewing = previewing === char.id;
             const ct = getTheme(char.id, darkMode);
+            const dimmed = selected && !isSelected;
             return (
-              <div key={char.id}
-                id={i === 0 ? "hint-character-card" : undefined}
-                onClick={() => setSelected(char.id)}
-                style={{
-                  background: isSelected ? ct.card : getSurface(darkMode, 0.92),
-                  border: `2px solid ${isSelected ? ct.accent : "rgba(0,0,0,0.1)"}`,
-                  borderRadius: "22px", padding: "10px",
-                  cursor: "pointer", transition: "all 0.35s ease",
-                  display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", textAlign: "center",
-                  position: "relative", overflow: "hidden",
-                  boxShadow: isSelected ? `0 4px 24px ${ct.accent}33` : "0 3px 14px rgba(0,0,0,0.1)",
-                }}>
-
-                {isSelected && (
-                  <div style={{
-                    position: "absolute", inset: 0, borderRadius: "20px",
-                    background: `radial-gradient(circle at 15% 50%, ${ct.accent}20 0%, transparent 65%)`,
-                    pointerEvents: "none",
-                  }} />
-                )}
-
-                <img src={char.image} alt={char.name} style={{
-                  width: "clamp(88px, 17dvh, 160px)", height: "clamp(88px, 17dvh, 160px)", objectFit: "cover", flexShrink: 0,
-                  animation: isSelected ? "float 3s ease-in-out infinite" : "none",
-                  filter: isSelected ? "none" : "grayscale(30%) brightness(0.85)",
-                  transition: "filter 0.35s ease, transform 0.35s ease",
-                  transform: isSelected ? "scale(1.05)" : "scale(1)",
-                }} />
-
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.25rem", fontWeight: 900, color: isSelected ? ct.text : (darkMode ? "#F0DCCF" : "#2C2C2A"), margin: "0 0 4px 0", transition: "color 0.35s" }}>
-                    {char.name}
-                  </p>
-                  <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
-                    <button
-                      onClick={(e) => { e.stopPropagation(); handlePreview(char.id); }}
-                      style={{
-                        background: isPreviewing ? ct.accent : "transparent",
-                        color: isPreviewing ? "#fff" : ct.accent,
-                        border: `1.5px solid ${ct.accent}`,
-                        borderRadius: "10px", padding: "4px 12px",
-                        fontSize: "0.84rem", fontWeight: 700, cursor: "pointer",
-                        transition: "all 0.2s", fontFamily: "Nunito, sans-serif",
-                      }}>
-                      🔊 {t(language, "hearVoice").replace("🔊", "")}
-                    </button>
-                  </div>
-                </div>
-
-                {isSelected && (
-                  <div style={{
-                    position: "absolute", top: 8, right: 8, width: "26px", height: "26px", borderRadius: "50%",
-                    background: ct.accent, display: "flex", alignItems: "center",
-                    justifyContent: "center", flexShrink: 0,
-                    boxShadow: `0 2px 8px ${ct.accent}55`,
+              <div key={char.id} className="char-slot" style={{ opacity: dimmed ? 0.6 : 1 }}>
+                <button
+                  type="button"
+                  id={i === 0 ? "hint-character-card" : undefined}
+                  aria-pressed={isSelected}
+                  aria-label={char.name}
+                  onClick={() => setSelected(char.id)}
+                  className="char-orb"
+                  style={{
+                    background: `radial-gradient(circle at 50% 42%, ${ct.accent}${isSelected ? "55" : "30"} 0%, ${ct.accent}${isSelected ? "22" : "10"} 62%, transparent 72%)`,
+                    boxShadow: isSelected ? `0 0 0 4px ${ct.accent}, 0 10px 34px ${ct.accent}66` : "none",
+                    transform: isSelected ? "scale(1.06)" : "scale(1)",
                   }}>
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                      <path d="M2 7l4 4 6-6" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  </div>
-                )}
+                  <img src={char.image} alt="" draggable={false} style={{
+                    width: "84%", height: "84%", objectFit: "contain",
+                    animation: isSelected ? "charBounce 1.6s ease-in-out infinite" : "none",
+                    transition: "filter 0.3s ease",
+                    filter: dimmed ? "grayscale(25%)" : "none",
+                  }} />
+                  {isSelected && (
+                    <span className="char-tick" style={{ background: ct.accent }}>
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    </span>
+                  )}
+                </button>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "2px" }}>
+                  <span style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.15rem", fontWeight: 900, letterSpacing: "0.04em", color: isSelected ? ct.accent : theme.text, transition: "color 0.3s" }}>
+                    {char.name}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`${t(language, "hearVoice").replace("🔊", "").trim()} ${char.name}`}
+                    onClick={() => handlePreview(char.id)}
+                    style={{
+                      width: "34px", height: "34px", borderRadius: "50%", flex: "0 0 auto",
+                      background: isPreviewing ? ct.accent : `${ct.accent}22`,
+                      border: `1.5px solid ${ct.accent}`, color: isPreviewing ? "#fff" : ct.accent,
+                      fontSize: "1rem", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
+                      transition: "all 0.2s", padding: 0,
+                    }}>🔊</button>
+                </div>
               </div>
             );
           })}
         </div>
 
-        <button
-          onClick={() => selected && onSelect(selected)}
-          disabled={!selected}
-          style={{
-            width: "100%", padding: "18px",
-            background: selected ? getTheme(selected, darkMode).accent : "rgba(0,0,0,0.1)",
-            color: selected ? "#fff" : "#aaa",
-            border: "none", borderRadius: "16px",
-            fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 900,
-            cursor: selected ? "pointer" : "not-allowed", transition: "all 0.4s ease",
-            boxShadow: selected ? `0 4px 20px ${getTheme(selected, darkMode)?.accent}55` : "none",
-          }}>
-          {selected ? t(language, "letsGo", CHARACTERS[selected]?.name) : t(language, "pickCharacter")}
-        </button>
+        <div className="char-cta">
+          <button
+            onClick={() => selected && onSelect(selected)}
+            disabled={!selected}
+            style={{
+              width: "100%", padding: "16px",
+              background: selected ? theme.accent : (darkMode ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)"),
+              color: selected ? "#fff" : (darkMode ? "#bbb" : "#888"),
+              border: "none", borderRadius: "999px",
+              fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 900,
+              cursor: selected ? "pointer" : "not-allowed", transition: "all 0.4s ease",
+              boxShadow: selected ? `0 6px 24px ${theme.accent}66` : "none",
+            }}>
+            {selected ? t(language, "letsGo", CHARACTERS[selected]?.name) : t(language, "pickCharacter")}
+          </button>
+        </div>
       </div>
 
       <style>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0px) scale(1.05); }
-          50% { transform: translateY(-22px) scale(1.12); }
-        }
+        @keyframes charBounce { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
       `}</style>
     </div>
   );

@@ -8,6 +8,7 @@ import { displayPhoneme } from "../utils/phonemeMapIndic";
 import { t, uiLang } from "../utils/i18n";
 import { getTheme, getSurface } from "../utils/themes";
 import { API_BASE } from "../utils/config";
+import { sentencePictures } from "../utils/sentencePictures";
 
 const BASE = API_BASE;
 
@@ -163,6 +164,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
     }
   };
 
+  const sentencePics = wordData?.is_sentence ? sentencePictures(wordData.english_word || wordData.word) : [];
   const imageUrl = wordData?.image_base64 ? `data:image/png;base64,${wordData.image_base64}` : null;
 
   return (
@@ -223,8 +225,16 @@ export default function PracticeScreen({ character, language = "english", wordDa
                     </>
                   ) : current ? (
                     <img src={"data:image/png;base64," + current.image_base64} alt={current.label} style={{ width: "clamp(140px, 24dvh, 240px)", height: "clamp(140px, 24dvh, 240px)", objectFit: "contain", borderRadius: "16px" }} />
+                  ) : sentencePics.length > 0 ? (
+                    <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", justifyContent: "center", alignItems: "flex-end" }}>
+                      {sentencePics.map((p) => (
+                        <div key={p.id} style={{ background: "#fff", borderRadius: "18px", padding: "6px", boxShadow: `0 3px 12px ${th.accent}33` }}>
+                          <img src={`/pictograms/${p.id}.png`} alt={p.word} style={{ width: sentencePics.length > 2 ? "clamp(72px, 12dvh, 110px)" : "clamp(96px, 17dvh, 150px)", aspectRatio: "1", objectFit: "contain", display: "block" }} />
+                        </div>
+                      ))}
+                    </div>
                   ) : (
-                    <div style={{ width: "140px", height: "140px", background: th.card, borderRadius: "16px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "3rem" }}>🖼️</div>
+                    <img src={char.image} alt="" style={{ width: "clamp(110px, 20dvh, 190px)", height: "clamp(110px, 20dvh, 190px)", objectFit: "contain", animation: "float 2.4s ease-in-out infinite" }} />
                   )}
                 </div>
                 {current && !current.pair && <p style={{ color: th.sub, fontSize: "0.84rem", fontWeight: 700, margin: 0, textTransform: "capitalize", fontFamily: "Nunito, sans-serif" }}>{language === "english" ? current.label : wordData?.word}</p>}
