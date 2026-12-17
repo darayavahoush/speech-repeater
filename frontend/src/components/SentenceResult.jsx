@@ -13,7 +13,7 @@ export default function SentenceResult({ result, character, language, darkMode, 
   const th = getTheme(character, darkMode);
   const button = { padding: "12px 24px", borderRadius: "999px", border: `2px solid ${th.accent}`, background: th.card, color: th.text, fontWeight: 800, fontSize: "1rem", cursor: "pointer" };
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "20px", padding: "24px 20px", fontFamily: "Nunito, sans-serif", color: th.text, textAlign: "center" }}>
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "20px", padding: "12px 14px", fontFamily: "Nunito, sans-serif", color: th.text, textAlign: "center" }}>
       <h2 style={{ fontSize: "1.3rem", fontWeight: 900 }}>{s.title}</h2>
       <p style={{ fontSize: "3rem", fontWeight: 900 }}>{result.composite_score}%</p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", justifyContent: "center", maxWidth: "640px" }}>

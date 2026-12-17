@@ -90,9 +90,9 @@ export default function Signup({ onSignup, onGoToLogin, onGoToPhoneAuth, onSeePl
     };
     const link = { background: "none", border: "none", fontFamily: "Nunito, sans-serif", fontSize: "0.82rem", fontWeight: 800, cursor: "pointer", padding: 0 };
     return (
-      <div style={{ minHeight: "100vh", background: bgGradient, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "32px 20px" }}>
+      <div style={{ minHeight: "100vh", background: bgGradient, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px" }}>
         <div style={{ width: "100%", maxWidth: "380px" }}>
-          <div style={{ textAlign: "center", marginBottom: "24px" }}>
+          <div style={{ textAlign: "center", marginBottom: "14px" }}>
             <h1 style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.7rem", fontWeight: 900, color: textColor, margin: "0 0 8px 0" }}>Verify your phone</h1>
             <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "0.9rem", color: labelColor, margin: 0 }}>
               We sent a code to <strong>{sentTo}</strong>
@@ -138,10 +138,10 @@ export default function Signup({ onSignup, onGoToLogin, onGoToPhoneAuth, onSeePl
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: bgGradient, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "32px 20px", position: "relative" }}>
+    <div style={{ minHeight: "100vh", background: bgGradient, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px", position: "relative" }}>
       <div style={{ width: "100%", maxWidth: "380px", position: "relative", zIndex: 1 }}>
 
-        <div style={{ textAlign: "center", marginBottom: "32px" }}>
+        <div style={{ textAlign: "center", marginBottom: "14px" }}>
           <div style={{ width: "64px", height: "64px", borderRadius: "50%", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 10px auto" }}>
             <img src={logo} alt="Vaakify" style={{ width: "150%", height: "150%", objectFit: "contain" }} />
           </div>

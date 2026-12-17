@@ -44,7 +44,7 @@ export default function ConsentScreen({ name, token, version, onAccepted, onDecl
   const point = { fontFamily: font, fontSize: "0.9rem", color: textColor, lineHeight: 1.55, margin: "0 0 10px 0" };
 
   return (
-    <div style={{ minHeight: "100vh", background: bg, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "32px 20px" }}>
+    <div style={{ minHeight: "100vh", background: bg, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px" }}>
       <div style={{ width: "100%", maxWidth: "560px" }}>
         <div style={{ textAlign: "center", marginBottom: "20px" }}>
           <img src={logo} alt="Vaakify" style={{ width: "56px", height: "56px", objectFit: "contain", marginBottom: "10px" }} />
@@ -54,7 +54,7 @@ export default function ConsentScreen({ name, token, version, onAccepted, onDecl
           </p>
         </div>
 
-        <div style={{ background: getSurface(darkMode, 0.9), borderRadius: "22px", padding: "24px", boxShadow: "0 4px 24px rgba(0,0,0,0.08)" }}>
+        <div style={{ background: getSurface(darkMode, 0.9), borderRadius: "22px", padding: "14px", boxShadow: "0 4px 24px rgba(0,0,0,0.08)" }}>
           <p style={point}><strong>Word practice.</strong> Your child's recording is sent to our servers to give pronunciation feedback, then deleted. We keep only the result (the word, right or wrong, and the time), never the audio.</p>
           <p style={point}><strong>Sentence practice.</strong> The recording is also sent to Microsoft Azure AI Speech, which scores it for us. We do not store the audio.</p>
           <p style={point}>We never sell children's data, show ads, or use recordings to train AI models. You can delete the account and all its data from Settings at any time.</p>

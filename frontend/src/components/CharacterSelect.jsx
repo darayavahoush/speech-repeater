@@ -27,10 +27,10 @@ export default function CharacterSelect({ onSelect, language = "english", darkMo
   };
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "32px 20px", position: "relative" }}>
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "14px", position: "relative" }}>
       <CharacterBackdrop character={selected} />
       <div className="screen-l" style={{ width: "100%", position: "relative", zIndex: 1 }}>
-        <div style={{ textAlign: "center", marginBottom: "32px" }}>
+        <div style={{ textAlign: "center", marginBottom: "12px" }}>
           <h1 style={{ fontFamily: "Nunito, sans-serif", fontSize: "2rem", fontWeight: 900, color: theme.text, marginBottom: "6px", transition: "color 0.5s ease" }}>
             {t(language, "chooseCharacter")}
           </h1>
@@ -39,7 +39,7 @@ export default function CharacterSelect({ onSelect, language = "english", darkMo
           </p>
         </div>
 
-        <div className="choice-grid" style={{ gap: "14px", marginBottom: "28px" }}>
+        <div className="char-grid" style={{ marginBottom: "14px" }}>
           {Object.values(CHARACTERS).map((char, i) => {
             const isSelected = selected === char.id;
             const isPreviewing = previewing === char.id;
@@ -51,9 +51,9 @@ export default function CharacterSelect({ onSelect, language = "english", darkMo
                 style={{
                   background: isSelected ? ct.card : getSurface(darkMode, 0.92),
                   border: `2px solid ${isSelected ? ct.accent : "rgba(0,0,0,0.1)"}`,
-                  borderRadius: "22px", padding: "14px 20px 14px 14px",
+                  borderRadius: "22px", padding: "10px",
                   cursor: "pointer", transition: "all 0.35s ease",
-                  display: "flex", flexDirection: "row", alignItems: "center", gap: "16px",
+                  display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", textAlign: "center",
                   position: "relative", overflow: "hidden",
                   boxShadow: isSelected ? `0 4px 24px ${ct.accent}33` : "0 3px 14px rgba(0,0,0,0.1)",
                 }}>
@@ -67,7 +67,7 @@ export default function CharacterSelect({ onSelect, language = "english", darkMo
                 )}
 
                 <img src={char.image} alt={char.name} style={{
-                  width: "160px", height: "160px", objectFit: "cover", flexShrink: 0,
+                  width: "clamp(88px, 17dvh, 160px)", height: "clamp(88px, 17dvh, 160px)", objectFit: "cover", flexShrink: 0,
                   animation: isSelected ? "float 3s ease-in-out infinite" : "none",
                   filter: isSelected ? "none" : "grayscale(30%) brightness(0.85)",
                   transition: "filter 0.35s ease, transform 0.35s ease",
@@ -78,16 +78,7 @@ export default function CharacterSelect({ onSelect, language = "english", darkMo
                   <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.25rem", fontWeight: 900, color: isSelected ? ct.text : (darkMode ? "#F0DCCF" : "#2C2C2A"), margin: "0 0 4px 0", transition: "color 0.35s" }}>
                     {char.name}
                   </p>
-                  <p style={{ color: isSelected ? ct.sub : (darkMode ? "#B08F7A" : "#888"), fontSize: "0.84rem", margin: "0 0 10px 0", lineHeight: 1.4, transition: "color 0.35s" }}>
-                    {char[uiLang(language) === "hindi" ? "tagline_hindi" : uiLang(language) === "kannada" ? "tagline_kannada" : "tagline"] || char.tagline}
-                  </p>
-                  <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
-                    <span style={{
-                      background: `${ct.accent}22`, border: `1px solid ${ct.accent}55`,
-                      borderRadius: "20px", padding: "3px 10px",
-                      fontSize: "0.8rem", color: ct.sub, fontWeight: 700,
-                      textTransform: "uppercase", letterSpacing: "0.06em",
-                    }}>{t(language, char.type)}</span>
+                  <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
                     <button
                       onClick={(e) => { e.stopPropagation(); handlePreview(char.id); }}
                       style={{
@@ -98,14 +89,14 @@ export default function CharacterSelect({ onSelect, language = "english", darkMo
                         fontSize: "0.84rem", fontWeight: 700, cursor: "pointer",
                         transition: "all 0.2s", fontFamily: "Nunito, sans-serif",
                       }}>
-                      {isPreviewing ? t(language, "hearVoice") : t(language, "hearVoice")}
+                      🔊 {t(language, "hearVoice").replace("🔊", "")}
                     </button>
                   </div>
                 </div>
 
                 {isSelected && (
                   <div style={{
-                    width: "30px", height: "30px", borderRadius: "50%",
+                    position: "absolute", top: 8, right: 8, width: "26px", height: "26px", borderRadius: "50%",
                     background: ct.accent, display: "flex", alignItems: "center",
                     justifyContent: "center", flexShrink: 0,
                     boxShadow: `0 2px 8px ${ct.accent}55`,

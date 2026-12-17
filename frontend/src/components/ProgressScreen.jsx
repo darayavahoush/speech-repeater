@@ -28,7 +28,7 @@ export default function ProgressScreen({ childId, character, language = "english
     <div style={{ minHeight: "100vh", padding: "24px 20px 100px 20px", display: "flex", flexDirection: "column", alignItems: "center" }}>
       <div className="screen-l" style={{ width: "100%",  }}>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "24px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "14px" }}>
           <button onClick={onBack} className="btn-press" style={{ background: getSurface(darkMode, 0.9), border: `1.5px solid ${theme.accent}44`, borderRadius: "12px", width: "40px", height: "40px", fontSize: "1.1rem", cursor: "pointer", color: theme.text }}>
             ←
           </button>
@@ -63,7 +63,7 @@ export default function ProgressScreen({ childId, character, language = "english
         ) : (
           <>
             {/* Stat cards */}
-            <div style={{ display: "flex", gap: "10px", marginBottom: "24px" }}>
+            <div style={{ display: "flex", gap: "10px", marginBottom: "14px" }}>
               {[
                 { label: t(language, "dayStreak"), value: `🔥 ${progress.streak}` },
                 { label: t(language, "wordsPractised"), value: progress.total_words },

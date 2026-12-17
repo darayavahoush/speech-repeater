@@ -91,3 +91,19 @@ html:lang(kn) * { font-family: 'Nunito', 'Noto Sans Kannada', sans-serif !import
 @media (min-width: 1200px) {
   .choice-grid { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* Compact two-column layouts so practice screens need little or no scrolling */
+.pick-grid, .practice-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; align-items: start; }
+.practice-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pick-submit { margin-top: 10px; }
+.speed-btn { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid; font-size: 1.5rem; cursor: pointer; flex: 0 0 auto; }
+@media (max-width: 759px) {
+  .pick-submit { position: fixed; left: 14px; right: 14px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 5; }
+  .pick-grid { padding-bottom: 80px; }
+}
+@media (min-width: 760px) {
+  .pick-grid, .practice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+}
+
+.char-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 760px) { .char-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

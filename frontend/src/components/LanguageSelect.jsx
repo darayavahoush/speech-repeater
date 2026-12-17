@@ -33,11 +33,11 @@ export default function LanguageSelect({ onSelect, darkMode, englishUi, onInstru
   }, [selected, darkMode]);
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "32px 20px", transition: "background 0.5s" }}>
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "16px 14px", transition: "background 0.5s" }}>
       <div className="screen-l" style={{ width: "100%",  }}>
 
         {/* Logo / Title */}
-        <div style={{ textAlign: "center", marginBottom: "40px" }}>
+        <div style={{ textAlign: "center", marginBottom: "18px" }}>
           <img src={logo} alt="Vaakify" style={{ width: "72px", height: "72px", objectFit: "contain", marginBottom: "12px", display: "block", marginLeft: "auto", marginRight: "auto" }} />
           <h1 style={{ fontFamily: "Nunito, sans-serif", fontSize: "2.2rem", fontWeight: 900, color: theme.text, margin: "0 0 8px 0", transition: "color 0.5s" }}>
             Vaakify
@@ -48,7 +48,7 @@ export default function LanguageSelect({ onSelect, darkMode, englishUi, onInstru
         </div>
 
         {/* Language cards */}
-        <div className="choice-grid" style={{ gap: "12px", marginBottom: "28px" }}>
+        <div className="choice-grid" style={{ gap: "12px", marginBottom: "16px" }}>
           {LANGUAGES.map(lang => {
             const isSelected = selected === lang.code;
             const t = LANG_THEMES[lang.code];

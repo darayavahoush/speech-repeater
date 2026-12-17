@@ -106,9 +106,9 @@ export default function CompleteProfile({ name, token, needsMobile, needsEmail, 
     : "Every account needs an email address. We'll email you a code.";
 
   return (
-    <div style={{ minHeight: "100vh", background: bg, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "32px 20px" }}>
+    <div style={{ minHeight: "100vh", background: bg, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px" }}>
       <div style={{ width: "100%", maxWidth: "380px" }}>
-        <div style={{ textAlign: "center", marginBottom: "24px" }}>
+        <div style={{ textAlign: "center", marginBottom: "14px" }}>
           <img src={logo} alt="Vaakify" style={{ width: "56px", height: "56px", objectFit: "contain", marginBottom: "10px" }} />
           <h1 style={{ fontFamily: font, fontSize: "1.7rem", fontWeight: 900, color: textColor, margin: "0 0 8px 0" }}>{title}</h1>
           <p style={{ fontFamily: font, fontSize: "0.88rem", color: labelColor, margin: 0 }}>

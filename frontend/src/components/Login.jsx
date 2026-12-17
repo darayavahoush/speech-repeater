@@ -114,12 +114,12 @@ export default function Login({ onLogin, onNeedsVerification, onGoToSignup, onGo
     const helpText = { fontFamily: "Nunito, sans-serif", fontSize: "0.85rem", color: darkMode ? "#B08F7A" : "#9A7A6A", margin: "0 0 18px 0", lineHeight: 1.5 };
     const isEmailStep = mode === "forgot-email";
     return (
-      <div style={{ minHeight: "100vh", background: bgGradient, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "32px 20px" }}>
+      <div style={{ minHeight: "100vh", background: bgGradient, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px" }}>
         <div style={{ width: "100%", maxWidth: "380px" }}>
           <button onClick={isEmailStep ? backToLogin : () => { setError(""); setMode("forgot-email"); }} style={{ ...linkBtn, marginBottom: "16px" }}>
             ← {isEmailStep ? "Back to sign in" : "Use a different email"}
           </button>
-          <div style={{ textAlign: "center", marginBottom: "28px" }}>
+          <div style={{ textAlign: "center", marginBottom: "14px" }}>
             <img src={logo} alt="Vaakify" style={{ width: "64px", height: "64px", objectFit: "contain", display: "block", margin: "0 auto 10px auto" }} />
             <h1 style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.7rem", fontWeight: 900, color: textColor, margin: 0 }}>
               {isEmailStep ? "Forgot your password?" : "Check your email"}
@@ -170,7 +170,7 @@ export default function Login({ onLogin, onNeedsVerification, onGoToSignup, onGo
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: bgGradient, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "32px 20px", position: "relative" }}>
+    <div style={{ minHeight: "100vh", background: bgGradient, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px", position: "relative" }}>
       <div style={{ width: "100%", maxWidth: "380px", position: "relative", zIndex: 1 }}>
 
         {onBack && (

@@ -91,7 +91,7 @@ export default function WhoIsContinuing({ onPick, onAddAccount, onBack, darkMode
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: bg, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "32px 20px", position: "relative" }}>
+    <div style={{ minHeight: "100vh", background: bg, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px", position: "relative" }}>
       <style>{CSS}</style>
 
       {onBack && (

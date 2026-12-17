@@ -242,7 +242,7 @@ export default function Paywall({ name, darkMode, sessionToken, expired, backLab
           </p>
         )}
 
-        <p style={{ textAlign: "center", color: labelColor, fontSize: "0.8rem", marginTop: "28px", fontFamily: "Nunito, sans-serif" }}>
+        <p style={{ textAlign: "center", color: labelColor, fontSize: "0.8rem", marginTop: "14px", fontFamily: "Nunito, sans-serif" }}>
           One-time pass, no surprise auto-charges. Secure payment powered by Razorpay.
         </p>
       </div>

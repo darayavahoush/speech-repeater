@@ -15,6 +15,8 @@ const NO_MATCH = {
   kannada: "ಯಾವುದೂ ಸಿಗಲಿಲ್ಲ. ಮೇಲೆ ಟೈಪ್ ಮಾಡಿ.",
 };
 
+const ICONS = { animals: "🐶", food: "🍎", colours: "🎨", colors: "🎨", family: "👪", actions: "🏃", objects: "⚽", body: "✋" };
+
 function Tile({ word, selected, onPick, th }) {
   const id = pictogramMap[word.key];
   return (
@@ -65,9 +67,7 @@ export default function WordPicker({ language = "english", value, onPick, th, da
 
   return (
     <div style={{ marginBottom: "16px" }}>
-      <p style={{ color: th.sub, fontSize: "0.8rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 8px 0" }}>
-        {t(language, "suggestions")}
-      </p>
+      
 
       <input
         value={query}
@@ -81,14 +81,15 @@ export default function WordPicker({ language = "english", value, onPick, th, da
           const active = !query && category === cat;
           return (
             <button key={cat} type="button" onClick={() => { setQuery(""); setCategory(cat); }}
-              style={{ flex: "0 0 auto", background: active ? th.accent : th.card, color: active ? "#fff" : th.sub, border: "none", borderRadius: "20px", padding: "5px 14px", fontSize: "0.84rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>
+              style={{ flex: "0 0 auto", background: active ? th.accent : th.card, color: active ? "#fff" : th.sub, border: "none", borderRadius: "14px", padding: "4px 12px", fontSize: "0.84rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>
+              <span aria-hidden="true" style={{ display: "block", fontSize: "1.4rem" }}>{ICONS[cat] || "⭐"}</span>
               {t(language, cat)}
             </button>
           );
         })}
       </div>
 
-      <div style={{ maxHeight: "340px", overflowY: "auto", padding: "4px", borderRadius: "16px", background: getSurface(darkMode, 0.45), border: `1.5px solid ${th.accent}22`, WebkitOverflowScrolling: "touch", overscrollBehavior: "contain" }}>
+      <div style={{ maxHeight: "max(220px, calc(100dvh - 440px))", overflowY: "auto", padding: "4px", borderRadius: "16px", background: getSurface(darkMode, 0.45), border: `1.5px solid ${th.accent}22`, WebkitOverflowScrolling: "touch", overscrollBehavior: "contain" }}>
         {words.length ? (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))", gap: "8px" }}>
             {words.map((w) => (

@@ -166,14 +166,14 @@ export default function PracticeScreen({ character, language = "english", wordDa
   const imageUrl = wordData?.image_base64 ? `data:image/png;base64,${wordData.image_base64}` : null;
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "24px 20px", position: "relative" }}>
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "12px 14px", position: "relative" }}>
       <CharacterBackdrop character={character || "BOLT"} />
       <div style={{ width: "100%", maxWidth: "980px", display: "flex", flexDirection: "column", alignItems: "center", gap: "16px", position: "relative", zIndex: 1 }}>
       <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "16px" }}>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <img src={char.image} alt={char.name} style={{ width: "84px", height: "84px", objectFit: "cover", animation: "float 2.4s ease-in-out infinite" }} />
+            <img src={char.image} alt={char.name} style={{ width: "56px", height: "56px", objectFit: "cover", animation: "float 2.4s ease-in-out infinite" }} />
             <span style={{ color: th.text, fontWeight: 800, fontSize: "0.95rem", fontFamily: "Nunito, sans-serif" }}>{char.name}</span>
           </div>
           <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
@@ -197,15 +197,16 @@ export default function PracticeScreen({ character, language = "english", wordDa
         )}
         </div>
 
-        <div style={{ display: "flex", gap: "16px", alignItems: "flex-start", flexWrap: "wrap", justifyContent: "center", width: "100%" }}>
-        <div style={{ flex: "1 1 380px", maxWidth: "480px", background: getSurface(darkMode, 0.7), border: `1.5px solid ${th.accent}33`, borderRadius: "24px", padding: "28px 24px", display: "flex", flexDirection: "column", alignItems: "center", gap: "16px", boxShadow: `0 4px 24px ${th.accent}18` }}>
+        <div className="practice-grid">
+        <div className="practice-col">
+        <div style={{ width: "100%", boxSizing: "border-box", background: getSurface(darkMode, 0.7), border: `1.5px solid ${th.accent}33`, borderRadius: "24px", padding: "14px", display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", boxShadow: `0 4px 24px ${th.accent}18` }}>
           {(() => {
             const imgs = wordData?.images?.length > 0 ? wordData.images : imageUrl ? [{ label: wordData?.word, image_base64: wordData?.image_base64 }] : [];
             const idx = Math.min(imageIndex, Math.max(imgs.length - 1, 0));
             const current = imgs[idx];
             return (
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", width: "100%" }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", minHeight: "180px" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", minHeight: "140px" }}>
                   {current?.pair ? (
                     <>
                       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
@@ -221,7 +222,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
                       )}
                     </>
                   ) : current ? (
-                    <img src={"data:image/png;base64," + current.image_base64} alt={current.label} style={{ width: "180px", height: "180px", objectFit: "contain", borderRadius: "16px" }} />
+                    <img src={"data:image/png;base64," + current.image_base64} alt={current.label} style={{ width: "clamp(140px, 24dvh, 240px)", height: "clamp(140px, 24dvh, 240px)", objectFit: "contain", borderRadius: "16px" }} />
                   ) : (
                     <div style={{ width: "140px", height: "140px", background: th.card, borderRadius: "16px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "3rem" }}>🖼️</div>
                   )}
@@ -243,7 +244,6 @@ export default function PracticeScreen({ character, language = "english", wordDa
           })()}
 
           <div style={{ textAlign: "center" }}>
-            <p style={{ color: th.sub, fontSize: "0.8rem", letterSpacing: "0.12em", margin: "0 0 6px 0", fontWeight: 700, textTransform: "uppercase" }}>{t(language, "targetWord")}</p>
             <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "2.4rem", fontWeight: 900, color: th.text, margin: 0 }}>{wordData?.word}</p>
           </div>
 
@@ -260,18 +260,16 @@ export default function PracticeScreen({ character, language = "english", wordDa
                   borderRadius: "10px", padding: "6px 10px", cursor: "pointer",
                   transition: "all 0.15s", transform: playingPhoneme === p ? "scale(1.08)" : "scale(1)",
                 }}>
-                <span style={{ color: th.accent, fontFamily: "Nunito, sans-serif", fontSize: "0.95rem", fontWeight: 900, lineHeight: 1 }}>
+                <span style={{ color: th.accent, fontFamily: "Nunito, sans-serif", fontSize: "1.3rem", fontWeight: 900, lineHeight: 1.2 }}>
                   {language === "english" ? friendlyPhoneme(p) : (displayPhoneme(p, language)?.label || p)}
                 </span>
-                <span style={{ color: th.sub, fontFamily: "JetBrains Mono, monospace", fontSize: "0.8rem", opacity: 0.6 }}>{p}</span>
               </div>
             ))}
           </div>
-          <p style={{ color: th.sub, fontSize: "0.8rem", textAlign: "center", margin: "4px 0 0 0", opacity: 0.7 }}>{t(language, "tapSound")}</p>
         </div>
 
         {selectedPhoneme && (
-          <div style={{ flex: "1 1 380px", maxWidth: "460px", alignSelf: "stretch", background: getSurface(darkMode, 0.7), border: `1.5px solid ${th.accent}33`, borderRadius: "16px", padding: "24px 20px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "20px" }}>
+          <div style={{ width: "100%", boxSizing: "border-box", background: getSurface(darkMode, 0.7), border: `1.5px solid ${th.accent}33`, borderRadius: "16px", padding: "24px 20px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "20px" }}>
             {cardLoading && <p style={{ color: th.sub, fontSize: "0.8rem", margin: 0, textAlign: "center" }}>{t(language, "loading")}</p>}
             {!cardLoading && phonemeCard && (
               <>
@@ -296,31 +294,14 @@ export default function PracticeScreen({ character, language = "english", wordDa
         )}
         </div>
 
-        <div style={{ width: "100%", maxWidth: "480px", display: "flex", flexDirection: "column", gap: "16px" }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <span style={{ color: th.sub, fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, opacity: 0.6 }}>{t(language, "slowLabel")}</span>
-            <span style={{ color: th.accent, fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 900 }}>{speed.toFixed(2)}x</span>
-            <span style={{ color: th.sub, fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, opacity: 0.6 }}>{t(language, "fastLabel")}</span>
-          </div>
-          <div style={{ position: "relative", padding: "0 2px" }}>
-            <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: "2px", height: "10px", background: `${th.accent}88`, borderRadius: "1px", pointerEvents: "none" }} />
-            <input
-              type="range" min="0.5" max="1.5" step="0.05" value={speed}
-              onChange={(e) => setSpeed(parseFloat(e.target.value))}
-              onMouseUp={() => playWord(speed)}
-              onTouchEnd={() => playWord(speed)}
-              style={{ width: "100%", accentColor: th.accent }}
-            />
-          </div>
-          <div style={{ display: "flex", gap: "8px" }}>
-            <button id="hint-hear-voice" onClick={() => { setSpeed(1.0); playWord(1.0); }} disabled={playingChar} style={{ flex: 1, background: getSurface(darkMode, 0.7), border: `1.5px solid ${th.accent}44`, borderRadius: "14px", padding: "10px", cursor: "pointer", color: th.accent, fontWeight: 700, fontSize: "0.84rem", fontFamily: "Nunito, sans-serif" }}>
-              {t(language, "normalBtn")}
-            </button>
-            <button onClick={() => { setSpeed(0.5); playWord(0.5); }} disabled={playingChar} style={{ flex: 1, background: getSurface(darkMode, 0.7), border: `1.5px solid ${th.accent}44`, borderRadius: "14px", padding: "10px", cursor: "pointer", color: th.accent, fontWeight: 700, fontSize: "0.84rem", fontFamily: "Nunito, sans-serif" }}>
-              {t(language, "slowestBtn")}
-            </button>
-          </div>
+        <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "16px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <button onClick={() => { setSpeed(0.5); playWord(0.5); }} disabled={playingChar} aria-label={t(language, "slowestBtn")} title={t(language, "slowestBtn")} className="speed-btn" style={{ background: th.card, borderColor: `${th.accent}55` }}>🐢</button>
+          <input type="range" min="0.5" max="1.5" step="0.05" value={speed} aria-label={t(language, "slowLabel")}
+            onChange={(e) => setSpeed(parseFloat(e.target.value))}
+            onMouseUp={() => playWord(speed)} onTouchEnd={() => playWord(speed)}
+            style={{ flex: 1, accentColor: th.accent }} />
+          <button id="hint-hear-voice" onClick={() => { setSpeed(1.0); playWord(1.0); }} disabled={playingChar} aria-label={t(language, "normalBtn")} title={t(language, "normalBtn")} className="speed-btn" style={{ background: th.card, borderColor: `${th.accent}55` }}>🔊</button>
         </div>
         {playingChar && <p style={{ color: th.sub, fontSize: "0.84rem", textAlign: "center", margin: "-8px 0 0 0" }}>{t(language, "playing")}</p>}
 
@@ -386,6 +367,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
             </p>
           </div>
         )}
+        </div>
         </div>
       </div>
 

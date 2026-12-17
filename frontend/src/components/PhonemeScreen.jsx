@@ -32,7 +32,7 @@ export function PhonemeSelect({ character, onSelect, onBack }) {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#07090F", display: "flex", flexDirection: "column", alignItems: "center", padding: "24px 20px" }}>
+    <div style={{ minHeight: "100vh", background: "#07090F", display: "flex", flexDirection: "column", alignItems: "center", padding: "12px 14px" }}>
       <div className="screen-m" style={{ width: "100%", display: "flex", flexDirection: "column", gap: "20px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
           <button onClick={onBack} style={{ background: "transparent", border: "1px solid #1E2B1A", borderRadius: "10px", padding: "8px 14px", color: "#4A5548", fontSize: "0.85rem", cursor: "pointer" }}>← Back</button>
@@ -88,7 +88,7 @@ export function PhonemeSelect({ character, onSelect, onBack }) {
           disabled={!selected}
           style={{
             background: selected ? char.color : "#1E2B1A",
-            border: "none", borderRadius: "16px", padding: "18px",
+            border: "none", borderRadius: "16px", padding: "14px",
             fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 800,
             color: selected ? "#07090F" : "#2A4A20",
             cursor: selected ? "pointer" : "not-allowed", transition: "all 0.2s",
@@ -145,7 +145,7 @@ export function PhonemeScreen({ character, phoneme, phonemeCard, onBack, onCompl
   const scoreColor = result ? (result.composite_score >= 80 ? "#A8FF6F" : result.composite_score >= 60 ? "#FFD166" : "#FF6B6B") : char.color;
 
   return (
-    <div style={{ minHeight: "100vh", background: "#07090F", display: "flex", flexDirection: "column", alignItems: "center", padding: "24px 20px" }}>
+    <div style={{ minHeight: "100vh", background: "#07090F", display: "flex", flexDirection: "column", alignItems: "center", padding: "12px 14px" }}>
       <div className="screen-m" style={{ width: "100%", display: "flex", flexDirection: "column", gap: "16px" }}>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -155,7 +155,7 @@ export function PhonemeScreen({ character, phoneme, phonemeCard, onBack, onCompl
           </div>
         </div>
 
-        <div style={{ background: "#0D1117", border: `1px solid ${char.color}33`, borderRadius: "20px", padding: "24px", display: "flex", flexDirection: "column", gap: "14px" }}>
+        <div style={{ background: "#0D1117", border: `1px solid ${char.color}33`, borderRadius: "20px", padding: "14px", display: "flex", flexDirection: "column", gap: "14px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
               <p style={{ color: "#4A5548", fontSize: "0.8rem", letterSpacing: "0.1em", margin: "0 0 4px 0" }}>SOUND</p>
@@ -177,7 +177,7 @@ export function PhonemeScreen({ character, phoneme, phonemeCard, onBack, onCompl
 
         {phase === "learn" && (
           <button onClick={async () => { setPhase("record"); await startRecording(); }}
-            style={{ background: char.color, border: "none", borderRadius: "16px", padding: "20px", fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 800, color: "#07090F", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
+            style={{ background: char.color, border: "none", borderRadius: "16px", padding: "12px", fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 800, color: "#07090F", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
             <span style={{ fontSize: "1.4rem" }}>🎙️</span> Try saying "{phonemeCard?.example_word}"
           </button>
         )}
@@ -205,7 +205,7 @@ export function PhonemeScreen({ character, phoneme, phonemeCard, onBack, onCompl
               {playingChild ? "Playing..." : "🎧 Hear yourself"}
             </button>
             <button onClick={handleSubmit}
-              style={{ background: char.color, border: "none", borderRadius: "16px", padding: "18px", fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 800, color: "#07090F", cursor: "pointer" }}>
+              style={{ background: char.color, border: "none", borderRadius: "16px", padding: "14px", fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 800, color: "#07090F", cursor: "pointer" }}>
               Check my sound!
             </button>
             <button onClick={() => { reset(); startRecording(); }}
@@ -216,7 +216,7 @@ export function PhonemeScreen({ character, phoneme, phonemeCard, onBack, onCompl
         )}
 
         {phase === "loading" && (
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "16px", padding: "32px" }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "16px", padding: "14px" }}>
             <div style={{ width: "40px", height: "40px", border: `3px solid ${char.color}33`, borderTop: `3px solid ${char.color}`, borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
             <p style={{ color: "#4A5548", fontSize: "0.85rem" }}>Checking your sound...</p>
           </div>
@@ -224,7 +224,7 @@ export function PhonemeScreen({ character, phoneme, phonemeCard, onBack, onCompl
 
         {phase === "result" && result && (
           <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-            <div style={{ background: "#0D1117", border: `1px solid ${scoreColor}44`, borderRadius: "16px", padding: "20px", textAlign: "center" }}>
+            <div style={{ background: "#0D1117", border: `1px solid ${scoreColor}44`, borderRadius: "16px", padding: "12px", textAlign: "center" }}>
               <p style={{ fontFamily: "JetBrains Mono, monospace", fontSize: "3rem", fontWeight: 700, color: scoreColor, margin: "0 0 4px 0" }}>
                 {Math.round(result.composite_score)}%
               </p>
