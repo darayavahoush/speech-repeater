@@ -52,13 +52,14 @@ export default function ResultScreen({ character, language = "english", result, 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "24px 20px", position: "relative" }}>
       <CharacterBackdrop character={character || "BOLT"} />
-      <div style={{ width: "100%", maxWidth: "480px", display: "flex", flexDirection: "column", gap: "14px", position: "relative", zIndex: 1 }}>
+      <div className="result-layout">
 
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           <img src={char.image} alt={char.name} style={{ width: "88px", height: "88px", objectFit: "cover", animation: "float 2.4s ease-in-out infinite" }} />
           <span style={{ color: th.text, fontWeight: 800, fontSize: "0.95rem", fontFamily: "Nunito, sans-serif" }}>{t(language, "characterSays", char.name)}</span>
         </div>
 
+        <div className="result-col">
         <div style={{ background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}33`, borderRadius: "18px", padding: "20px", boxShadow: `0 4px 20px ${th.accent}15` }}>
           <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 700, color: th.text, margin: 0, lineHeight: 1.5 }}>
             {encouragement.message}
@@ -105,6 +106,9 @@ export default function ResultScreen({ character, language = "english", result, 
           </div>
         </div>
 
+        </div>
+
+        <div className="result-col">
         {acousticTips.length > 0 && score < 80 && (
           <div style={{ background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}33`, borderRadius: "16px", padding: "16px" }}>
             <p style={{ color: th.sub, fontSize: "0.8rem", letterSpacing: "0.12em", margin: "0 0 10px 0", fontWeight: 700, textTransform: language === "english" ? "uppercase" : "none" }}>{t(language, "voiceTips")}</p>
@@ -148,6 +152,7 @@ export default function ResultScreen({ character, language = "english", result, 
           <button onClick={onNextWord} style={{ background: "transparent", border: `1.5px solid ${th.accent}44`, borderRadius: "12px", padding: "12px", color: th.sub, fontSize: "0.85rem", cursor: "pointer", fontFamily: "Nunito, sans-serif", fontWeight: 600 }}>
             {t(language, "skipNext")}
           </button>
+        </div>
         </div>
       </div>
     </div>

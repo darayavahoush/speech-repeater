@@ -439,6 +439,8 @@ def compare(
     tmp_wav = tempfile.NamedTemporaryFile(delete=False, suffix=".wav")
     tmp_wav.close()
     subprocess.run(["ffmpeg", "-y", "-i", raw.name, "-ar", "16000", "-ac", "1", "-af", "volume=3.0,highpass=f=100,lowpass=f=3000", tmp_wav.name], capture_output=True)
+    clean_path = tmp_wav.name + ".clean.wav"
+    subprocess.run(["ffmpeg", "-y", "-i", raw.name, "-ar", "16000", "-ac", "1", clean_path], capture_output=True)
     os.unlink(raw.name)
     tmp_path = tmp_wav.name
 
@@ -466,7 +468,7 @@ def compare(
         if language in ("hindi", "kannada"):
             from app.phoneme_eval import hear_and_check
             try:
-                transcript_heard, confusable_phoneme_check = hear_and_check(tmp_path, target_word, language)
+                transcript_heard, confusable_phoneme_check = hear_and_check(clean_path, target_word, language)
                 transcript = transcript_heard or transcript
                 detected_phonemes = get_phonemes(transcript, language) if transcript else []
             except Exception as e:
@@ -492,6 +494,8 @@ def compare(
         return result
     finally:
         os.unlink(tmp_path)
+        if os.path.exists(clean_path):
+            os.unlink(clean_path)
 
 
 @app.post("/evaluate-sentence")
@@ -635,6 +639,8 @@ def evaluate(
     tmp_wav = tempfile.NamedTemporaryFile(delete=False, suffix=".wav")
     tmp_wav.close()
     subprocess.run(["ffmpeg", "-y", "-i", raw.name, "-ar", "16000", "-ac", "1", "-af", "highpass=f=100,volume=3.0,alimiter=limit=0.95", tmp_wav.name], capture_output=True)
+    clean_path = tmp_wav.name + ".clean.wav"
+    subprocess.run(["ffmpeg", "-y", "-i", raw.name, "-ar", "16000", "-ac", "1", clean_path], capture_output=True)
     os.unlink(raw.name)
     tmp_path = tmp_wav.name
 
@@ -645,7 +651,7 @@ def evaluate(
         if language in ("hindi", "kannada"):
             from app.phoneme_eval import hear_and_check
             try:
-                transcript, confusable_phoneme_check = hear_and_check(tmp_path, target_word, language)
+                transcript, confusable_phoneme_check = hear_and_check(clean_path, target_word, language)
             except Exception as e:
                 print(f"Confusable phoneme check error: {e}")
         if not transcript:  # English, or the model failed
@@ -728,6 +734,8 @@ def evaluate(
 
     finally:
         os.unlink(tmp_path)
+        if os.path.exists(clean_path):
+            os.unlink(clean_path)
 
 
 # Load knowledge base once at import time

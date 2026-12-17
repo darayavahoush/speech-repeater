@@ -10,26 +10,14 @@ export function useAudio() {
 
   const startRecording = useCallback(async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // Record the voice as it is. Boosting and compressing it here smeared the
+      // bursts and breath that separate क/ख and त/थ. Noise suppression does too.
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true },
+      });
       streamRef.current = stream;
 
-      // Web Audio API for gain normalization
-      const ctx = new AudioContext();
-      const source = ctx.createMediaStreamSource(stream);
-      const gain = ctx.createGain();
-      gain.gain.value = 3.5;
-      const compressor = ctx.createDynamicsCompressor();
-      compressor.threshold.value = -50;
-      compressor.knee.value = 40;
-      compressor.ratio.value = 20;
-      compressor.attack.value = 0.003;
-      compressor.release.value = 0.25;
-      const dest = ctx.createMediaStreamDestination();
-      source.connect(gain);
-      gain.connect(compressor);
-      compressor.connect(dest);
-
-      const recorder = new MediaRecorder(dest.stream);
+      const recorder = new MediaRecorder(stream);
       chunksRef.current = [];
       recorder.ondataavailable = (e) => chunksRef.current.push(e.data);
       recorder.onstop = () => {

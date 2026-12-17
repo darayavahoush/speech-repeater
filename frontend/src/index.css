@@ -69,3 +69,12 @@ html:lang(kn) * { font-family: 'Nunito', 'Noto Sans Kannada', sans-serif !import
 
 /* Keyboard users need to see where they are, even on inputs with outline: none */
 :focus-visible { outline: 3px solid #2F80ED !important; outline-offset: 2px; }
+
+/* Result screen: one column on phones, two on wide screens */
+.result-layout { width: 100%; max-width: 520px; display: grid; gap: 14px; position: relative; z-index: 1; align-items: start; }
+.result-layout > *, .result-col { grid-column: 1 / -1; min-width: 0; }
+.result-col { display: flex; flex-direction: column; gap: 14px; }
+@media (min-width: 900px) {
+  .result-layout { max-width: 1040px; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .result-layout > .result-col { grid-column: auto; }
+}
