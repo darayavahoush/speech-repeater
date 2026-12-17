@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { CHARACTERS } from "../assets/characters";
-import { LANGUAGES } from "../utils/i18n";
+import { LANGUAGES, t } from "../utils/i18n";
 import { getTheme } from "../utils/themes";
 import { API_BASE } from "../utils/config";
 
@@ -52,7 +52,7 @@ export default function Sidebar({ character, language, currentScreen, onSwitchCh
           padding: "24px 16px", overflowY: "auto",
         }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px" }}>
-            <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1rem", color: th.text, margin: 0 }}>Settings</p>
+            <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1rem", color: th.text, margin: 0 }}>{t(language, "settings")}</p>
             <button onClick={() => setOpen(false)} style={{ background: th.card, border: "none", borderRadius: "50%", width: "32px", height: "32px", cursor: "pointer", fontSize: "1rem", color: th.sub }}>✕</button>
           </div>
 
@@ -63,7 +63,7 @@ export default function Sidebar({ character, language, currentScreen, onSwitchCh
             marginBottom: "10px", width: "100%",
           }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: th.text, flexShrink: 0 }}><path d="M3 9.5L12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V9.5z"/></svg>
-            <span style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.9rem", color: th.text }}>Home</span>
+            <span style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.9rem", color: th.text }}>{t(language, "home")}</span>
           </button>
 
           <button onClick={() => { onShowTutorial(); setOpen(false); }} style={{
@@ -73,7 +73,7 @@ export default function Sidebar({ character, language, currentScreen, onSwitchCh
             marginBottom: "20px", width: "100%",
           }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: th.text, flexShrink: 0 }}><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.2-2.6 4"/><line x1="12" y1="17" x2="12" y2="17.01"/></svg>
-            <span style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.9rem", color: th.text }}>How it works</span>
+            <span style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.9rem", color: th.text }}>{t(language, "howItWorks")}</span>
           </button>
 
           {onOpenPaywall && (
@@ -84,40 +84,40 @@ export default function Sidebar({ character, language, currentScreen, onSwitchCh
               marginBottom: "20px", width: "100%",
             }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: th.text, flexShrink: 0 }}><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-              <span style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.9rem", color: th.text }}>Plans & pricing</span>
+              <span style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.9rem", color: th.text }}>{t(language, "plans")}</span>
             </button>
           )}
 
           {(onOpenProgress || onOpenSettings || onLogout) && (
             <div style={{ display: "flex", gap: "8px", marginBottom: "20px" }}>
               {onOpenProgress && (
-                <button onClick={() => { onOpenProgress(); setOpen(false); }} title="Progress" style={{
+                <button onClick={() => { onOpenProgress(); setOpen(false); }} title={t(language, "progress")} style={{
                   flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: "4px",
                   background: "transparent", border: `1.5px solid ${th.accent}33`,
                   borderRadius: "12px", padding: "10px 6px", cursor: "pointer",
                 }}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: th.text }}><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="6"/><line x1="18" y1="20" x2="18" y2="14"/></svg>
-                  <span style={{ fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.62rem", color: th.text }}>Progress</span>
+                  <span style={{ fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.78rem", color: th.text }}>{t(language, "progress")}</span>
                 </button>
               )}
               {onOpenSettings && (
-                <button onClick={() => { onOpenSettings(); setOpen(false); }} title="Settings" style={{
+                <button onClick={() => { onOpenSettings(); setOpen(false); }} title={t(language, "settings")} style={{
                   flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: "4px",
                   background: "transparent", border: `1.5px solid ${th.accent}33`,
                   borderRadius: "12px", padding: "10px 6px", cursor: "pointer",
                 }}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: th.text }}><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                  <span style={{ fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.62rem", color: th.text }}>Settings</span>
+                  <span style={{ fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.78rem", color: th.text }}>{t(language, "settings")}</span>
                 </button>
               )}
               {onLogout && (
-                <button onClick={() => { setOpen(false); onLogout(); }} title="Log out" style={{
+                <button onClick={() => { setOpen(false); onLogout(); }} title={t(language, "logout")} style={{
                   flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: "4px",
                   background: "transparent", border: `1.5px solid ${th.accent}33`,
                   borderRadius: "12px", padding: "10px 6px", cursor: "pointer",
                 }}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: th.text }}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                  <span style={{ fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.62rem", color: th.text }}>Log out</span>
+                  <span style={{ fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.78rem", color: th.text }}>{t(language, "logout")}</span>
                 </button>
               )}
             </div>
@@ -136,7 +136,7 @@ export default function Sidebar({ character, language, currentScreen, onSwitchCh
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: th.text, flexShrink: 0 }}><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
               )}
               <span style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.9rem", color: th.text }}>
-                {darkMode ? "Dark mode" : "Light mode"}
+                {t(language, darkMode ? "darkMode" : "lightMode")}
               </span>
             </span>
             <span style={{
@@ -154,7 +154,7 @@ export default function Sidebar({ character, language, currentScreen, onSwitchCh
             </span>
           </button>
 
-          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.7rem", color: th.sub, letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 10px 0" }}>Character</p>
+          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.84rem", color: th.sub, letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 10px 0" }}>{t(language, "characterLabel")}</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px", marginBottom: "24px" }}>
             {Object.values(CHARACTERS).map(c => (
               <button key={c.id} onClick={() => { onSwitchCharacter(c.id); setOpen(false); }} style={{
@@ -164,12 +164,12 @@ export default function Sidebar({ character, language, currentScreen, onSwitchCh
                 borderRadius: "12px", padding: "8px 4px", cursor: "pointer", transition: "all 0.2s",
               }}>
                 <img src={c.image} alt={c.name} style={{ width: "36px", height: "36px", objectFit: "contain" }} />
-                <span style={{ fontSize: "0.6rem", fontWeight: 700, color: getTheme(c.id, darkMode).text, fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
+                <span style={{ fontSize: "0.78rem", fontWeight: 700, color: getTheme(c.id, darkMode).text, fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
               </button>
             ))}
           </div>
 
-          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.7rem", color: th.sub, letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 10px 0" }}>Language</p>
+          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.84rem", color: th.sub, letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 10px 0" }}>{t(language, "languageLabel")}</p>
           <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
             {LANGUAGES.map(lang => (
               <button key={lang.code} onClick={() => { onSwitchLanguage(lang.code); setOpen(false); }} style={{
@@ -211,7 +211,7 @@ export default function Sidebar({ character, language, currentScreen, onSwitchCh
       {!open && streak > 0 && onOpenProgress && (
         <button
           onClick={onOpenProgress}
-          title="View your progress"
+          title={t(language, "viewProgress")}
           style={{
             position: "fixed", right: "8px", top: "calc(50% - 90px)",
             background: th.accent, border: "none", borderRadius: "20px",

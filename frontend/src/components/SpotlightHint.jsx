@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { t } from "../utils/i18n";
 
 /**
  * Interactive onboarding spotlight — highlights a real UI element by its
@@ -8,7 +9,7 @@ import { useState, useEffect, useRef } from "react";
  * steps: [{ targetId: string, text: string }]
  * onComplete: called when all steps are done or user skips
  */
-export default function SpotlightHint({ steps, onComplete, onSkip, darkMode }) {
+export default function SpotlightHint({ steps, onComplete, onSkip, darkMode, language = "english" }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [rect, setRect] = useState(null);
   const clickListenerRef = useRef(null);
@@ -113,21 +114,21 @@ export default function SpotlightHint({ steps, onComplete, onSkip, darkMode }) {
       <div style={highlightStyle} />
       <div style={tooltipStyle}>
         <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "0.85rem", fontWeight: 700, color: darkMode ? "#F0DCCF" : "#2C2C2A", margin: "0 0 10px 0", lineHeight: 1.5 }}>
-          {current.text}
+          {t(language, current.text)}
         </p>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ fontFamily: "Nunito, sans-serif", fontSize: "0.7rem", color: "#aaa" }}>
+          <span style={{ fontFamily: "Nunito, sans-serif", fontSize: "0.84rem", color: "#aaa" }}>
             {stepIndex + 1} / {steps.length}
           </span>
           <button
             onClick={() => (onSkip || onComplete)()}
             style={{
               background: "none", border: "none", color: "#E8825A",
-              fontSize: "0.75rem", fontFamily: "Nunito, sans-serif", fontWeight: 700,
+              fontSize: "0.84rem", fontFamily: "Nunito, sans-serif", fontWeight: 700,
               cursor: "pointer", textDecoration: "underline",
             }}
           >
-            Skip
+            {t(language, "skip")}
           </button>
         </div>
       </div>

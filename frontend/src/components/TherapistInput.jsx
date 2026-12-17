@@ -2,11 +2,10 @@ import { useState, useEffect } from "react";
 import { CHARACTERS } from "../assets/characters";
 import CharacterBackdrop from "./CharacterBackdrop";
 import { useAudio } from "../hooks/useAudio";
-import { inputWord } from "../utils/api";
+import { inputWord, translateWord } from "../utils/api";
 import { t } from "../utils/i18n";
 import WordPicker from "./WordPicker";
 import { getTheme, getSurface } from "../utils/themes";
-import { API_BASE } from "../utils/config";
 
 export default function TherapistInput({ character, language = "english", onWordReady, onSwitchCharacter, darkMode, childId, onOpenProgress }) {
   const [mode, setMode] = useState("text");
@@ -38,12 +37,7 @@ export default function TherapistInput({ character, language = "english", onWord
     if (!englishWord.trim()) return;
     setTranslating(true);
     try {
-      const res = await fetch(`${API_BASE}/translate`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: englishWord, target_language: language }),
-      });
-      const data = await res.json();
+      const data = await translateWord(englishWord, language);
       if (data.translated) {
         setText(data.translated);
         setShowTranslate(false);
@@ -62,11 +56,11 @@ export default function TherapistInput({ character, language = "english", onWord
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             <img src={char.image} alt={char.name} style={{ width: "44px", height: "44px", objectFit: "contain" }} />
             <div>
-              <p style={{ color: th.sub, fontSize: "0.7rem", fontWeight: 700, letterSpacing: "0.1em", margin: 0, textTransform: "uppercase" }}>{t(language, "teachingWith")}</p>
+              <p style={{ color: th.sub, fontSize: "0.84rem", fontWeight: 700, letterSpacing: "0.1em", margin: 0, textTransform: "uppercase" }}>{t(language, "teachingWith")}</p>
               <h2 style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.2rem", fontWeight: 900, color: th.text, margin: 0 }}>{char.name}</h2>
             </div>
           </div>
-          <button onClick={() => setShowSwitcher(!showSwitcher)} style={{ background: th.card, border: `1.5px solid ${th.accent}44`, borderRadius: "12px", padding: "8px 14px", color: th.sub, fontSize: "0.75rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>
+          <button onClick={() => setShowSwitcher(!showSwitcher)} style={{ background: th.card, border: `1.5px solid ${th.accent}44`, borderRadius: "12px", padding: "8px 14px", color: th.sub, fontSize: "0.84rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>
             {t(language, "switchCharacter")}
           </button>
         </div>
@@ -74,12 +68,12 @@ export default function TherapistInput({ character, language = "english", onWord
         {/* Character switcher */}
         {showSwitcher && (
           <div style={{ background: getSurface(darkMode, 0.9), border: `1.5px solid ${th.accent}33`, borderRadius: "18px", padding: "16px", marginBottom: "16px" }}>
-            <p style={{ color: th.sub, fontSize: "0.65rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 12px 0" }}>{t(language, "switchFriend")}</p>
+            <p style={{ color: th.sub, fontSize: "0.78rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 12px 0" }}>{t(language, "switchFriend")}</p>
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
               {Object.values(CHARACTERS).map(c => (
                 <button key={c.id} onClick={() => { onSwitchCharacter(c.id); setShowSwitcher(false); }} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", background: c.id === character ? getTheme(c.id, darkMode).card : "transparent", border: `1.5px solid ${c.id === character ? getTheme(c.id, darkMode).accent : "rgba(0,0,0,0.08)"}`, borderRadius: "12px", padding: "8px 12px", cursor: "pointer" }}>
                   <img src={c.image} alt={c.name} style={{ width: "36px", height: "36px", objectFit: "contain" }} />
-                  <span style={{ fontSize: "0.65rem", fontWeight: 700, color: getTheme(c.id, darkMode).text, fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
+                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: getTheme(c.id, darkMode).text, fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
                 </button>
               ))}
             </div>
@@ -114,7 +108,7 @@ export default function TherapistInput({ character, language = "english", onWord
 
             {/* Translate from English button — show for Hindi/Kannada */}
             {language !== "english" && (
-              <button onClick={() => setShowTranslate(!showTranslate)} style={{ background: "transparent", border: `1.5px solid ${th.accent}44`, borderRadius: "10px", padding: "8px 14px", color: th.accent, fontSize: "0.78rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif", marginBottom: "12px" }}>
+              <button onClick={() => setShowTranslate(!showTranslate)} style={{ background: "transparent", border: `1.5px solid ${th.accent}44`, borderRadius: "10px", padding: "8px 14px", color: th.accent, fontSize: "0.84rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif", marginBottom: "12px" }}>
                 🔤 {t(language, "translateFromEnglish")}
               </button>
             )}

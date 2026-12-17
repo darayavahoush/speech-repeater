@@ -44,7 +44,7 @@ function Tile({ word, selected, onPick, th }) {
           {word.label.trim().charAt(0)}
         </div>
       )}
-      <span style={{ fontSize: "0.78rem", fontWeight: 800, color: "#2E2320", textAlign: "center", lineHeight: 1.15, wordBreak: "break-word" }}>
+      <span style={{ fontSize: "0.84rem", fontWeight: 800, color: "#2E2320", textAlign: "center", lineHeight: 1.15, wordBreak: "break-word" }}>
         {word.label}
       </span>
     </button>
@@ -65,7 +65,7 @@ export default function WordPicker({ language = "english", value, onPick, th, da
 
   return (
     <div style={{ marginBottom: "16px" }}>
-      <p style={{ color: th.sub, fontSize: "0.65rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 8px 0" }}>
+      <p style={{ color: th.sub, fontSize: "0.78rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 8px 0" }}>
         {t(language, "suggestions")}
       </p>
 
@@ -81,7 +81,7 @@ export default function WordPicker({ language = "english", value, onPick, th, da
           const active = !query && category === cat;
           return (
             <button key={cat} type="button" onClick={() => { setQuery(""); setCategory(cat); }}
-              style={{ flex: "0 0 auto", background: active ? th.accent : th.card, color: active ? "#fff" : th.sub, border: "none", borderRadius: "20px", padding: "5px 14px", fontSize: "0.75rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>
+              style={{ flex: "0 0 auto", background: active ? th.accent : th.card, color: active ? "#fff" : th.sub, border: "none", borderRadius: "20px", padding: "5px 14px", fontSize: "0.84rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>
               {t(language, cat)}
             </button>
           );
@@ -102,7 +102,7 @@ export default function WordPicker({ language = "english", value, onPick, th, da
         )}
       </div>
 
-      <p style={{ color: th.sub, fontSize: "0.6rem", margin: "6px 2px 0", opacity: 0.8 }}>
+      <p style={{ color: th.sub, fontSize: "0.78rem", margin: "6px 2px 0", opacity: 0.8 }}>
         Pictograms: ARASAAC (<a href="https://arasaac.org" target="_blank" rel="noreferrer" style={{ color: "inherit" }}>arasaac.org</a>), Government of Aragón, author Sergio Palao. CC BY-NC-SA.
       </p>
     </div>

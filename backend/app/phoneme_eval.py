@@ -98,8 +98,7 @@ def get_phoneme_probs(audio_path, language):
     probs = torch.softmax(logits, dim=-1)[0]
     return probs, processor.tokenizer
 
-def score_target_char(audio_path, target_char, confusable_chars, language):
-    probs, tokenizer = get_phoneme_probs(audio_path, language)
+def score_target_char(probs, tokenizer, target_char, confusable_chars):
     vocab = tokenizer.get_vocab()
 
     target_id = vocab.get(target_char)
@@ -162,10 +161,19 @@ def _check_confusable_phonemes_impl(audio_path: str, target_word: str, language:
     if not matches:
         return None
 
+    # The forward pass is the expensive part and doesn't depend on which
+    # character we're asking about, so run it once per recording.
+    probs, tokenizer = get_phoneme_probs(audio_path, language)
+    vocab = tokenizer.get_vocab()
+
     results = []
     for target_char, group in matches:
+        # A character the model has no token for would score 0 and always be
+        # called wrong. No evidence either way, so leave it to the transcript.
+        if target_char not in vocab:
+            continue
         confusables = [c for c in group if c != target_char]
-        result = score_target_char(audio_path, target_char, confusables, language)
+        result = score_target_char(probs, tokenizer, target_char, confusables)
         result["character"] = target_char
         results.append(result)
     return results

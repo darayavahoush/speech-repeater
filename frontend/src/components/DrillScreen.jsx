@@ -4,10 +4,11 @@ import CharacterBackdrop from "./CharacterBackdrop";
 import { getPhonemeCard } from "../utils/api";
 import { useAudio } from "../hooks/useAudio";
 import { API_BASE } from "../utils/config";
+import { t } from "../utils/i18n";
 
 const BASE = API_BASE;
 
-export default function DrillScreen({ character, drillSequence, onComplete }) {
+export default function DrillScreen({ character, language = "english", drillSequence, onComplete }) {
   const char = CHARACTERS[character];
   const [currentIndex, setCurrentIndex] = useState(0);
   const [phase, setPhase] = useState("study");
@@ -26,7 +27,7 @@ export default function DrillScreen({ character, drillSequence, onComplete }) {
 
   const loadCard = async (phoneme) => {
     try {
-      const res = await fetch(`${BASE}/phoneme-card/${phoneme}`);
+      const res = await fetch(`${BASE}/phoneme-card/${phoneme}?language=${language}`);
       const data = await res.json();
       setCardData(data);
     } catch {}
@@ -88,9 +89,9 @@ export default function DrillScreen({ character, drillSequence, onComplete }) {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <div style={{ width: "36px", height: "36px" }} dangerouslySetInnerHTML={{ __html: char.icon }} />
-            <span style={{ color: char.color, fontWeight: 700, fontSize: "0.9rem" }}>Sound Drill</span>
+            <span style={{ color: char.color, fontWeight: 700, fontSize: "0.9rem" }}>{t(language, "soundDrill")}</span>
           </div>
-          <div style={{ background: "#0D1117", border: "1px solid #1E2B1A", borderRadius: "20px", padding: "4px 14px", fontSize: "0.75rem", color: "#4A5548" }}>
+          <div style={{ background: "#0D1117", border: "1px solid #1E2B1A", borderRadius: "20px", padding: "4px 14px", fontSize: "0.84rem", color: "#4A5548" }}>
             {currentIndex + 1} / {drillSequence.length}
           </div>
         </div>
@@ -98,12 +99,12 @@ export default function DrillScreen({ character, drillSequence, onComplete }) {
         {/* Phoneme card */}
         <div style={{ background: "#0D1117", border: `1px solid ${char.color}33`, borderRadius: "20px", padding: "24px", display: "flex", flexDirection: "column", gap: "16px", alignItems: "center" }}>
           <div style={{ background: char.accentColor, borderRadius: "16px", padding: "12px 32px", textAlign: "center", width: "100%" }}>
-            <p style={{ color: "#4A5548", fontSize: "0.7rem", letterSpacing: "0.1em", margin: "0 0 4px 0" }}>PHONEME</p>
+            <p style={{ color: "#4A5548", fontSize: "0.84rem", letterSpacing: "0.1em", margin: "0 0 4px 0" }}>{t(language, "phonemeLabel")}</p>
             <p style={{ fontFamily: "JetBrains Mono, monospace", fontSize: "2.5rem", fontWeight: 700, color: char.color, margin: 0, lineHeight: 1 }}>
               /{current.ipa || current.phoneme}/
             </p>
             <p style={{ color: "#F0EFE8", fontSize: "0.9rem", margin: "6px 0 0 0", fontFamily: "Nunito, sans-serif", fontWeight: 700 }}>
-              {cardData?.name || current.phoneme + " sound"}
+              {cardData?.name || current.phoneme}
             </p>
           </div>
 
@@ -114,14 +115,14 @@ export default function DrillScreen({ character, drillSequence, onComplete }) {
           )}
 
           <div style={{ textAlign: "center" }}>
-            <p style={{ color: "#4A5548", fontSize: "0.7rem", letterSpacing: "0.1em", margin: "0 0 4px 0" }}>EXAMPLE WORD</p>
+            <p style={{ color: "#4A5548", fontSize: "0.84rem", letterSpacing: "0.1em", margin: "0 0 4px 0" }}>{t(language, "exampleWord")}</p>
             <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.5rem", fontWeight: 800, color: "#F0EFE8", margin: 0 }}>
               {current.example_word}
             </p>
           </div>
 
           <div style={{ background: "#080C0A", border: "1px solid #1E2B1A", borderRadius: "12px", padding: "14px 16px", width: "100%" }}>
-            <p style={{ color: "#4A5548", fontSize: "0.7rem", letterSpacing: "0.1em", margin: "0 0 6px 0" }}>HOW TO MAKE THIS SOUND</p>
+            <p style={{ color: "#4A5548", fontSize: "0.84rem", letterSpacing: "0.1em", margin: "0 0 6px 0" }}>{t(language, "howToMake")}</p>
             <p style={{ color: "#C8E8B8", fontSize: "0.875rem", margin: 0, lineHeight: 1.6 }}>
               {cardData?.tip || current.tip}
             </p>
@@ -129,7 +130,7 @@ export default function DrillScreen({ character, drillSequence, onComplete }) {
 
           <button onClick={playExample} disabled={playingChar}
             style={{ background: playingChar ? char.accentColor : "transparent", border: `1px solid ${char.color}44`, borderRadius: "12px", padding: "10px 20px", color: char.color, fontSize: "0.85rem", fontWeight: 600, cursor: "pointer" }}>
-            {playingChar ? "Playing..." : `🔊 Hear "${current.example_word}"`}
+            {playingChar ? t(language, "playing") : `🔊 "${current.example_word}"`}
           </button>
         </div>
 
@@ -137,7 +138,7 @@ export default function DrillScreen({ character, drillSequence, onComplete }) {
         {phase === "study" && (
           <button onClick={async () => { setPhase("record"); await startRecording(); }}
             style={{ background: char.color, border: "none", borderRadius: "16px", padding: "18px", fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 800, color: "#07090F", cursor: "pointer" }}>
-            I am ready to try! 🎙️
+            {t(language, "readyTry")}
           </button>
         )}
 
@@ -154,7 +155,7 @@ export default function DrillScreen({ character, drillSequence, onComplete }) {
                 </svg>
               </button>
             </div>
-            <p style={{ color: "#4A5548", fontSize: "0.85rem" }}>Recording... tap to stop</p>
+            <p style={{ color: "#4A5548", fontSize: "0.85rem" }}>{t(language, "recordingStop")}</p>
           </div>
         )}
 
@@ -163,20 +164,20 @@ export default function DrillScreen({ character, drillSequence, onComplete }) {
             <div style={{ display: "flex", gap: "10px" }}>
               <button onClick={() => { setPlayingChild(true); const a = new Audio(audioUrl); a.play(); a.onended = () => setPlayingChild(false); }}
                 style={{ flex: 1, background: "transparent", border: "1px solid #1E2B1A", borderRadius: "12px", padding: "12px", color: "#F0EFE8", fontSize: "0.8rem", cursor: "pointer", fontWeight: 600 }}>
-                {playingChild ? "Playing..." : "🎧 Hear yourself"}
+                {t(language, playingChild ? "playing" : "hearYourself")}
               </button>
               <button onClick={playExample} disabled={playingChar}
                 style={{ flex: 1, background: "transparent", border: `1px solid ${char.color}44`, borderRadius: "12px", padding: "12px", color: char.color, fontSize: "0.8rem", cursor: "pointer", fontWeight: 600 }}>
-                {playingChar ? "Playing..." : `🔊 Hear ${char.name}`}
+                {playingChar ? t(language, "playing") : t(language, "hearName", char.name)}
               </button>
             </div>
             <button onClick={handleSubmit}
               style={{ background: char.color, border: "none", borderRadius: "16px", padding: "18px", fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 800, color: "#07090F", cursor: "pointer" }}>
-              Check my sound!
+              {t(language, "checkSound")}
             </button>
             <button onClick={() => { reset(); startRecording(); }}
               style={{ background: "transparent", border: "1px solid #1E2B1A", borderRadius: "12px", padding: "12px", color: "#4A5548", fontSize: "0.85rem", cursor: "pointer" }}>
-              Try again
+              {t(language, "tryAgain")}
             </button>
           </div>
         )}
@@ -185,7 +186,7 @@ export default function DrillScreen({ character, drillSequence, onComplete }) {
         {phase === "loading" && (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "16px", padding: "32px" }}>
             <div style={{ width: "40px", height: "40px", border: `3px solid ${char.color}33`, borderTop: `3px solid ${char.color}`, borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
-            <p style={{ color: "#4A5548", fontSize: "0.85rem" }}>Checking your sound...</p>
+            <p style={{ color: "#4A5548", fontSize: "0.85rem" }}>{t(language, "checkingSound")}</p>
           </div>
         )}
 
@@ -197,7 +198,7 @@ export default function DrillScreen({ character, drillSequence, onComplete }) {
                 {Math.round(result.composite_score)}%
               </p>
               <p style={{ color: "#F0EFE8", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "1rem", margin: "0 0 8px 0" }}>
-                {result.composite_score >= 80 ? "🌟 Nailed it!" : result.composite_score >= 60 ? "👍 Getting there!" : "💪 Keep practising!"}
+                {t(language, result.composite_score >= 80 ? "nailedIt" : result.composite_score >= 60 ? "gettingThere" : "keepPractising")}
               </p>
               {result.feedback && (
                 <p style={{ color: "#C8E8B8", fontSize: "0.85rem", margin: 0, lineHeight: 1.5 }}>{result.feedback}</p>
@@ -210,7 +211,7 @@ export default function DrillScreen({ character, drillSequence, onComplete }) {
                 {result.phoneme_scores.matches.map((m, i) => (
                   <div key={i} style={{ background: m.correct ? "#1A2E14" : "#2E1414", border: `1px solid ${m.correct ? "#A8FF6F33" : "#FF6B6B33"}`, borderRadius: "10px", padding: "6px 12px", textAlign: "center" }}>
                     <p style={{ fontFamily: "JetBrains Mono, monospace", fontSize: "1rem", color: m.correct ? "#A8FF6F" : "#FF6B6B", margin: 0, fontWeight: 600 }}>{m.detected || "—"}</p>
-                    <p style={{ fontFamily: "JetBrains Mono, monospace", fontSize: "0.7rem", color: "#4A5548", margin: "2px 0 0 0" }}>/{m.expected}/</p>
+                    <p style={{ fontFamily: "JetBrains Mono, monospace", fontSize: "0.84rem", color: "#4A5548", margin: "2px 0 0 0" }}>/{m.expected}/</p>
                   </div>
                 ))}
               </div>
@@ -218,11 +219,11 @@ export default function DrillScreen({ character, drillSequence, onComplete }) {
 
             <button onClick={() => { reset(); setPhase("study"); setResult(null); }}
               style={{ background: "transparent", border: `1px solid ${char.color}`, borderRadius: "14px", padding: "14px", color: char.color, fontSize: "0.9rem", fontWeight: 600, cursor: "pointer" }}>
-              Try this sound again
+              {t(language, "tryThisAgain")}
             </button>
             <button onClick={handleNext}
               style={{ background: char.color, border: "none", borderRadius: "16px", padding: "16px", fontFamily: "Nunito, sans-serif", fontSize: "1rem", fontWeight: 800, color: "#07090F", cursor: "pointer" }}>
-              {currentIndex < drillSequence.length - 1 ? "Next sound →" : "All done! 🎉"}
+              {t(language, currentIndex < drillSequence.length - 1 ? "nextSound" : "allDone")}
             </button>
           </div>
         )}

@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { getTheme, getSurface } from "../utils/themes";
 import Spinner from "./Spinner";
+import { t } from "../utils/i18n";
 import { API_BASE } from "../utils/config";
 
 const BACKEND_URL = API_BASE;
 const RANGE_OPTIONS = [7, 30, 90];
 
-export default function ProgressScreen({ childId, character, darkMode, onBack }) {
+export default function ProgressScreen({ childId, character, language = "english", darkMode, onBack }) {
   const [days, setDays] = useState(30);
   const [progress, setProgress] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -32,7 +33,7 @@ export default function ProgressScreen({ childId, character, darkMode, onBack })
             ←
           </button>
           <h1 style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.5rem", fontWeight: 900, color: theme.text, margin: 0 }}>
-            Your Progress
+            {t(language, "yourProgress")}
           </h1>
         </div>
 
@@ -44,7 +45,7 @@ export default function ProgressScreen({ childId, character, darkMode, onBack })
               color: days === d ? theme.text : theme.sub, border: "none", borderRadius: "10px",
               padding: "10px", fontSize: "0.85rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif",
             }}>
-              {d} days
+              {d} {t(language, "daysSuffix")}
             </button>
           ))}
         </div>
@@ -56,33 +57,33 @@ export default function ProgressScreen({ childId, character, darkMode, onBack })
         ) : !progress || progress.total_words === 0 ? (
           <div style={{ textAlign: "center", padding: "60px 20px", color: theme.sub, fontFamily: "Nunito, sans-serif" }}>
             <p style={{ fontSize: "2.5rem", margin: "0 0 12px 0" }}>🌱</p>
-            <p style={{ fontWeight: 700 }}>No practice logged yet in this range.</p>
-            <p style={{ fontSize: "0.85rem" }}>Practice a few words and check back!</p>
+            <p style={{ fontWeight: 700 }}>{t(language, "noPractice")}</p>
+            <p style={{ fontSize: "0.85rem" }}>{t(language, "practiseAndCheck")}</p>
           </div>
         ) : (
           <>
             {/* Stat cards */}
             <div style={{ display: "flex", gap: "10px", marginBottom: "24px" }}>
               {[
-                { label: "Day streak", value: `🔥 ${progress.streak}` },
-                { label: "Words practiced", value: progress.total_words },
-                { label: "Accuracy", value: `${progress.accuracy}%` },
+                { label: t(language, "dayStreak"), value: `🔥 ${progress.streak}` },
+                { label: t(language, "wordsPractised"), value: progress.total_words },
+                { label: t(language, "accuracy"), value: `${progress.accuracy}%` },
               ].map((s) => (
                 <div key={s.label} style={{ flex: 1, background: getSurface(darkMode, 0.9), border: `1.5px solid ${theme.accent}33`, borderRadius: "16px", padding: "16px 10px", textAlign: "center" }}>
                   <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1.4rem", color: theme.accent, margin: "0 0 4px 0" }}>{s.value}</p>
-                  <p style={{ fontSize: "0.65rem", color: theme.sub, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em", margin: 0 }}>{s.label}</p>
+                  <p style={{ fontSize: "0.78rem", color: theme.sub, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em", margin: 0 }}>{s.label}</p>
                 </div>
               ))}
             </div>
 
             {/* Bar chart — words practiced per day, colored by accuracy */}
             <div style={{ background: getSurface(darkMode, 0.9), border: `1.5px solid ${theme.accent}33`, borderRadius: "18px", padding: "20px 16px" }}>
-              <p style={{ fontSize: "0.7rem", color: theme.sub, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", margin: "0 0 16px 0" }}>
-                Words practiced per day
+              <p style={{ fontSize: "0.84rem", color: theme.sub, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", margin: "0 0 16px 0" }}>
+                {t(language, "wordsPerDay")}
               </p>
               <div style={{ display: "flex", alignItems: "flex-end", gap: days > 30 ? "2px" : "5px", height: "140px" }}>
                 {progress.daily.map((d) => (
-                  <div key={d.date} title={`${d.date}: ${d.total} words, ${d.accuracy}% accuracy`} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: "100%" }}>
+                  <div key={d.date} title={`${d.date}: ${d.total}, ${d.accuracy}%`} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: "100%" }}>
                     <div style={{
                       width: "100%", maxWidth: "22px",
                       height: `${Math.max((d.total / maxTotal) * 100, 4)}%`,
@@ -93,8 +94,8 @@ export default function ProgressScreen({ childId, character, darkMode, onBack })
                   </div>
                 ))}
               </div>
-              <p style={{ fontSize: "0.65rem", color: theme.sub, margin: "10px 0 0 0", textAlign: "center" }}>
-                Darker bars = 70%+ accuracy that day
+              <p style={{ fontSize: "0.78rem", color: theme.sub, margin: "10px 0 0 0", textAlign: "center" }}>
+                {t(language, "darkerBars")}
               </p>
             </div>
           </>

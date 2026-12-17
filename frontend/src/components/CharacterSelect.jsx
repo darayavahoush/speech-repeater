@@ -78,16 +78,16 @@ export default function CharacterSelect({ onSelect, language = "english", darkMo
                   <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.25rem", fontWeight: 900, color: isSelected ? ct.text : (darkMode ? "#F0DCCF" : "#2C2C2A"), margin: "0 0 4px 0", transition: "color 0.35s" }}>
                     {char.name}
                   </p>
-                  <p style={{ color: isSelected ? ct.sub : (darkMode ? "#B08F7A" : "#888"), fontSize: "0.78rem", margin: "0 0 10px 0", lineHeight: 1.4, transition: "color 0.35s" }}>
+                  <p style={{ color: isSelected ? ct.sub : (darkMode ? "#B08F7A" : "#888"), fontSize: "0.84rem", margin: "0 0 10px 0", lineHeight: 1.4, transition: "color 0.35s" }}>
                     {char[language === "hindi" ? "tagline_hindi" : language === "kannada" ? "tagline_kannada" : "tagline"] || char.tagline}
                   </p>
                   <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
                     <span style={{
                       background: `${ct.accent}22`, border: `1px solid ${ct.accent}55`,
                       borderRadius: "20px", padding: "3px 10px",
-                      fontSize: "0.62rem", color: ct.sub, fontWeight: 700,
+                      fontSize: "0.78rem", color: ct.sub, fontWeight: 700,
                       textTransform: "uppercase", letterSpacing: "0.06em",
-                    }}>{char.type}</span>
+                    }}>{t(language, char.type)}</span>
                     <button
                       onClick={(e) => { e.stopPropagation(); handlePreview(char.id); }}
                       style={{
@@ -95,7 +95,7 @@ export default function CharacterSelect({ onSelect, language = "english", darkMo
                         color: isPreviewing ? "#fff" : ct.accent,
                         border: `1.5px solid ${ct.accent}`,
                         borderRadius: "10px", padding: "4px 12px",
-                        fontSize: "0.7rem", fontWeight: 700, cursor: "pointer",
+                        fontSize: "0.84rem", fontWeight: 700, cursor: "pointer",
                         transition: "all 0.2s", fontFamily: "Nunito, sans-serif",
                       }}>
                       {isPreviewing ? t(language, "hearVoice") : t(language, "hearVoice")}

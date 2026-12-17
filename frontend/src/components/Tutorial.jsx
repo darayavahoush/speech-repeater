@@ -1,44 +1,45 @@
+import { t } from "../utils/i18n";
 import { useState } from "react";
 
 const STEPS = [
   {
     emoji: "🗣️",
-    title: "Welcome to Vaakify!",
-    text: "This is a fun place to practice saying words with a friend by your side. Let's see how it works!",
+    title: "tut1t",
+    text: "tut1",
   },
   {
     emoji: "🤖",
-    title: "Pick a friend",
-    text: "You picked a character friend to practice with — you can always switch to a different one from the side menu.",
+    title: "tut2t",
+    text: "tut2",
   },
   {
     emoji: "👂",
-    title: "Listen first",
-    text: "Your friend will say the word out loud. You can listen as many times as you like — even slowly!",
+    title: "tut3t",
+    text: "tut3",
   },
   {
     emoji: "👄",
-    title: "See the mouth shape",
-    text: "Tap any sound under the word to see a picture of how the mouth should look, plus a tip for saying it — and you can hear that sound all by itself too!",
+    title: "tut4t",
+    text: "tut4",
   },
   {
     emoji: "🎤",
-    title: "Now you try!",
-    text: "Tap the microphone and say the word yourself. Don't worry about getting it perfect — just give it a try!",
+    title: "tut5t",
+    text: "tut5",
   },
   {
     emoji: "⭐",
-    title: "See how you did",
-    text: "Your friend will cheer you on and show you your score. Every try helps you get better!",
+    title: "tut6t",
+    text: "tut6",
   },
   {
     emoji: "💪",
-    title: "Extra practice",
-    text: "If a sound needs a bit more work, we'll do some extra practice together to help you master it.",
+    title: "tut7t",
+    text: "tut7",
   },
 ];
 
-export default function Tutorial({ onClose, onSkip, darkMode }) {
+export default function Tutorial({ onClose, onSkip, darkMode, language = "english" }) {
   const [step, setStep] = useState(0);
   const isLast = step === STEPS.length - 1;
   const current = STEPS[step];
@@ -59,7 +60,7 @@ export default function Tutorial({ onClose, onSkip, darkMode }) {
       }}>
         <button
           onClick={onSkip || onClose}
-          aria-label="Close tutorial"
+          aria-label={t(language, "closeTutorial")}
           style={{
             position: "absolute", top: "16px", right: "16px",
             background: "rgba(0,0,0,0.06)", border: "none", borderRadius: "50%",
@@ -73,10 +74,10 @@ export default function Tutorial({ onClose, onSkip, darkMode }) {
         <div style={{ textAlign: "center", marginBottom: "8px" }}>
           <div style={{ fontSize: "3.2rem", marginBottom: "12px" }}>{current.emoji}</div>
           <h2 style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.3rem", fontWeight: 900, color: darkMode ? "#F0DCCF" : "#2C2C2A", margin: "0 0 10px 0" }}>
-            {current.title}
+            {t(language, current.title)}
           </h2>
           <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "0.9rem", color: darkMode ? "#C4A896" : "#666", lineHeight: 1.6, margin: 0 }}>
-            {current.text}
+            {t(language, current.text)}
           </p>
         </div>
 
@@ -101,7 +102,7 @@ export default function Tutorial({ onClose, onSkip, darkMode }) {
                 color: "#888", cursor: "pointer",
               }}
             >
-              Back
+              {t(language, "back")}
             </button>
           )}
           <button
@@ -112,7 +113,7 @@ export default function Tutorial({ onClose, onSkip, darkMode }) {
               fontWeight: 900, fontSize: "0.9rem", cursor: "pointer",
             }}
           >
-            {isLast ? "Let's start! 🚀" : "Next"}
+            {t(language, isLast ? "letsStart" : "next")}
           </button>
         </div>
 
@@ -121,11 +122,11 @@ export default function Tutorial({ onClose, onSkip, darkMode }) {
             onClick={onSkip || onClose}
             style={{
               display: "block", margin: "14px auto 0 auto", background: "none",
-              border: "none", color: "#aaa", fontSize: "0.75rem",
+              border: "none", color: "#aaa", fontSize: "0.84rem",
               fontFamily: "Nunito, sans-serif", cursor: "pointer", textDecoration: "underline",
             }}
           >
-            Skip tutorial
+            {t(language, "skipTutorial")}
           </button>
         )}
       </div>

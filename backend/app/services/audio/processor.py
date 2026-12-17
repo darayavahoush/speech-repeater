@@ -92,8 +92,30 @@ def measure_formants(wav_path: str) -> dict:
         return {"f1_hz": None, "f2_hz": None}
 
 
+def _count_indic_syllables(word: str) -> int:
+    # One syllable per independent vowel, plus one per consonant that isn't
+    # joined to the next one by a virama (Devanagari U+094D, Kannada U+0CCD).
+    count = 0
+    for i, ch in enumerate(word):
+        cp = ord(ch)
+        base = cp - 0x0900 if 0x0900 <= cp <= 0x097F else cp - 0x0C80 if 0x0C80 <= cp <= 0x0CFF else None
+        if base is None:
+            continue
+        if 0x05 <= base <= 0x14:
+            count += 1
+        elif 0x15 <= base <= 0x39 or 0x58 <= base <= 0x5F:
+            j = i + 1
+            if j < len(word) and ord(word[j]) - (cp - base) == 0x3C:  # skip nukta
+                j += 1
+            if j >= len(word) or ord(word[j]) - (cp - base) != 0x4D:
+                count += 1
+    return max(1, count)
+
+
 def count_syllables(word: str) -> int:
     word = word.lower().strip()
+    if any(0x0900 <= ord(c) <= 0x097F or 0x0C80 <= ord(c) <= 0x0CFF for c in word):
+        return _count_indic_syllables(word)
     count, prev_vowel = 0, False
     for char in word:
         is_vowel = char in "aeiouy"

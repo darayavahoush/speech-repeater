@@ -70,6 +70,8 @@ export const CHARACTERS = {
     id: "MIRA",
     name: "MIRA",
     tagline: "Friendly underwater robot",
+    tagline_hindi: "पानी के नीचे रहने वाली प्यारी रोबोट",
+    tagline_kannada: "ನೀರಿನಡಿಯ ಸ್ನೇಹಮಯಿ ರೋಬೋಟ್",
     type: "cartoonish",
     color: "#06D6D6",
     bgColor: "#001A1A",

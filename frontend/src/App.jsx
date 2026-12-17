@@ -20,6 +20,7 @@ import ProgressScreen from "./components/ProgressScreen";
 import Settings from "./components/Settings";
 import LegalPage from "./components/LegalPage";
 import { inputWord, translateWord } from "./utils/api";
+import { t as tr } from "./utils/i18n";
 import { API_BASE } from "./utils/config";
 import WhoIsContinuing from "./components/WhoIsContinuing";
 import CompleteProfile from "./components/CompleteProfile";
@@ -105,18 +106,18 @@ export default function App() {
   // screen, or manually via the floating button from wherever the user is.
   const SCREEN_HINTS = {
     [SCREENS.CHARACTER_SELECT]: [
-      { targetId: "hint-character-card", text: "Tap a friend to pick them as your practice buddy!" },
+      { targetId: "hint-character-card", text: "hintCharacter" },
     ],
     [SCREENS.THERAPIST_INPUT]: [
-      { targetId: "hint-word-input", text: "Type a word here to practice!" },
-      { targetId: "hint-word-submit", text: "Tap here when you're ready!" },
+      { targetId: "hint-word-input", text: "hintType" },
+      { targetId: "hint-word-submit", text: "hintReady" },
     ],
     [SCREENS.PRACTICE]: [
-      { targetId: "hint-hear-voice", text: "Tap here to hear the word out loud!" },
-      { targetId: "hint-mic-button", text: "Now tap here and say the word yourself!" },
+      { targetId: "hint-hear-voice", text: "hintHear" },
+      { targetId: "hint-mic-button", text: "hintMic" },
     ],
     [SCREENS.RESULT]: [
-      { targetId: "hint-result-action", text: "Tap here to try again or move to your next word!" },
+      { targetId: "hint-result-action", text: "hintResult" },
     ],
   };
 
@@ -172,6 +173,11 @@ export default function App() {
   };
 
   useEffect(() => initMoonCursor(), []);
+  // Lets CSS pick the right font and drop letter-spacing for Devanagari/Kannada.
+  useEffect(() => {
+    const inApp = [SCREENS.CHARACTER_SELECT, SCREENS.THERAPIST_INPUT, SCREENS.PRACTICE, SCREENS.RESULT, SCREENS.DRILL, SCREENS.PROGRESS].includes(screen);
+    document.documentElement.lang = inApp ? ({ hindi: "hi", kannada: "kn" }[language] || "en") : "en";
+  }, [screen, language]);
   useEffect(() => { setCursorCharacter(character); }, [character]);
 
   // No auto-resume on load: a fresh load always opens the "Who's continuing?" picker.
@@ -548,7 +554,7 @@ export default function App() {
         />
       )}
       {screen === SCREENS.PROGRESS && (
-        <ProgressScreen childId={childId} character={character} darkMode={darkMode} onBack={() => setScreen(SCREENS.THERAPIST_INPUT)} />
+        <ProgressScreen language={language} childId={childId} character={character} darkMode={darkMode} onBack={() => setScreen(SCREENS.THERAPIST_INPUT)} />
       )}
       {screen === SCREENS.SETTINGS && (
         <Settings
@@ -598,9 +604,9 @@ export default function App() {
         onOpenPaywall={() => setScreen(SCREENS.PAYWALL)}
         onLogout={handleLogout}
       />
-      {showTutorial && <Tutorial onClose={handleTutorialClose} onSkip={handleTutorialSkip} darkMode={darkMode} />}
+      {showTutorial && <Tutorial language={language} onClose={handleTutorialClose} onSkip={handleTutorialSkip} darkMode={darkMode} />}
       {showSpotlight && SCREEN_HINTS[screen] && (
-        <SpotlightHint steps={SCREEN_HINTS[screen]} onComplete={handleSpotlightComplete} onSkip={handleSpotlightSkip} darkMode={darkMode} />
+        <SpotlightHint language={language} steps={SCREEN_HINTS[screen]} onComplete={handleSpotlightComplete} onSkip={handleSpotlightSkip} darkMode={darkMode} />
       )}
       {SCREEN_HINTS[screen] && (
         <button
@@ -612,7 +618,7 @@ export default function App() {
             cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
             fontSize: "1.5rem",
           }}
-          title="Show me what to do"
+          title={tr(language, "showMe")}
         >
           💡
         </button>

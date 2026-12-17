@@ -12,6 +12,7 @@ from faster_whisper import WhisperModel
 import tempfile
 import os
 import uuid
+import requests
 from g2p_en import G2p
 import epitran
 
@@ -27,6 +28,7 @@ from app.services.evaluation.scorer import build_attempt_result, compute_composi
 from app.services.voice.tts import speak_word, speak, speak_intro
 from app.services.image.matcher import get_image_for_phrase
 from app.services.chat_cache import find_cached_answer, store_answer
+from app.services.phoneme.translations import STATIC_TRANSLATIONS
 from pydantic import BaseModel
 from app.services.session import make_session_token
 from app.services import ratelimit
@@ -142,6 +144,9 @@ def translate_to_language(text: str, language: str) -> str:
     """Translate text to target language using Google Translate (deep-translator)."""
     if language == "english" or not text:
         return text
+    static = STATIC_TRANSLATIONS.get(language, {}).get(text)
+    if static:
+        return static
     cache_key = f"{language}:{text}"
     if cache_key in _translation_cache:
         return _translation_cache[cache_key]
@@ -188,6 +193,45 @@ def get_phonemes(word: str, language: str) -> list:
         return list(epi_kannada.trans_list(word))
     phones = g2p(word)
     return [p.rstrip("012") for p in phones if p.strip() and p not in [" ", ""]]
+
+def apply_confusable_checks(result, checks, target_phonemes, language, acoustic_raw, condition):
+    """Fold the acoustic model's per-character verdicts into the phoneme matches.
+
+    A verdict is about a sound, so it applies to every occurrence of that sound:
+    both halves of त्त in कुत्ता, both द in दादा. A positive verdict can clear a
+    spelling difference in Whisper's transcript (त heard as ट), but it can't
+    fill in a sound that is missing from the transcript altogether.
+    """
+    from app.services.evaluation.scorer import _is_near_match
+    matches = result.phoneme_scores.matches
+    for check in checks:
+        char_phonemes = get_phonemes(check["character"], language)
+        if not char_phonemes:
+            continue
+        target_phone = char_phonemes[0]
+        for idx, tp in enumerate(target_phonemes):
+            if tp != target_phone:
+                continue
+            m = matches[idx]
+            if check["correct"]:
+                if m.detected and (m.detected == m.expected or _is_near_match(m.expected, m.detected)):
+                    m.correct = True
+                    m.detected = m.expected
+            else:
+                m.correct = False
+                if check.get("predicted") != "target":
+                    predicted_phonemes = get_phonemes(check["predicted"], language)
+                    if predicted_phonemes:
+                        m.detected = predicted_phonemes[0]
+
+    credit = sum(
+        1.0 if m.correct else (0.5 if m.detected and _is_near_match(m.expected, m.detected) else 0.0)
+        for m in matches
+    )
+    accuracy = round((credit / max(len(matches), 1)) * 100, 2)
+    result.phoneme_scores.accuracy = accuracy
+    result.composite_score = compute_composite(accuracy, acoustic_raw, condition)
+
 
 @app.on_event("startup")
 async def startup_event():
@@ -411,33 +455,7 @@ def compare(
         # confusable-phoneme model's verdict, since it's specifically more
         # reliable for these known-tricky sound pairs than open transcription.
         if confusable_phoneme_check:
-            _used_confusable_indices = set()
-            for check in confusable_phoneme_check:
-                char_phonemes = get_phonemes(check["character"], language)
-                if not char_phonemes:
-                    continue
-                target_phone = char_phonemes[0]
-                for idx, tp in enumerate(target_phonemes):
-                    if idx in _used_confusable_indices:
-                        continue
-                    if tp == target_phone:
-                        _used_confusable_indices.add(idx)
-                        result.phoneme_scores.matches[idx].correct = check["correct"]
-                        if not check["correct"] and check.get("predicted") != "target":
-                            predicted_phonemes = get_phonemes(check["predicted"], language)
-                            if predicted_phonemes:
-                                result.phoneme_scores.matches[idx].detected = predicted_phonemes[0]
-                        break
-
-            from app.services.evaluation.scorer import _is_near_match
-            credit = sum(
-                1.0 if m.correct else (0.5 if m.detected and _is_near_match(m.expected, m.detected) else 0.0)
-                for m in result.phoneme_scores.matches
-            )
-            total = max(len(result.phoneme_scores.matches), 1)
-            new_accuracy = round((credit / total) * 100, 2)
-            result.phoneme_scores.accuracy = new_accuracy
-            result.composite_score = compute_composite(new_accuracy, acoustic_raw, condition)
+            apply_confusable_checks(result, confusable_phoneme_check, target_phonemes, language, acoustic_raw, condition)
         return result
     finally:
         os.unlink(tmp_path)
@@ -572,33 +590,7 @@ def evaluate(
         # confusable-phoneme model's verdict, since it's specifically more
         # reliable for these known-tricky sound pairs than open transcription.
         if confusable_phoneme_check:
-            _used_confusable_indices = set()
-            for check in confusable_phoneme_check:
-                char_phonemes = get_phonemes(check["character"], language)
-                if not char_phonemes:
-                    continue
-                target_phone = char_phonemes[0]
-                for idx, tp in enumerate(target_phonemes):
-                    if idx in _used_confusable_indices:
-                        continue
-                    if tp == target_phone:
-                        _used_confusable_indices.add(idx)
-                        result.phoneme_scores.matches[idx].correct = check["correct"]
-                        if not check["correct"] and check.get("predicted") != "target":
-                            predicted_phonemes = get_phonemes(check["predicted"], language)
-                            if predicted_phonemes:
-                                result.phoneme_scores.matches[idx].detected = predicted_phonemes[0]
-                        break
-
-            from app.services.evaluation.scorer import _is_near_match
-            credit = sum(
-                1.0 if m.correct else (0.5 if m.detected and _is_near_match(m.expected, m.detected) else 0.0)
-                for m in result.phoneme_scores.matches
-            )
-            total = max(len(result.phoneme_scores.matches), 1)
-            new_accuracy = round((credit / total) * 100, 2)
-            result.phoneme_scores.accuracy = new_accuracy
-            result.composite_score = compute_composite(new_accuracy, acoustic_raw, condition)
+            apply_confusable_checks(result, confusable_phoneme_check, target_phonemes, language, acoustic_raw, condition)
 
         result_dict = result.dict()
         history.append(result_dict)

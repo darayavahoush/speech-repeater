@@ -13,8 +13,8 @@ const BASE = API_BASE;
 
 const NO_SPEECH_MESSAGES = {
   english: "I couldn't hear anything that time. Tap Try again and say the word a little louder! 🎤",
-  hindi: "इस बार मुझे कुछ सुनाई नहीं दिया। \"Try again\" दबाओ और शब्द थोड़ा ज़ोर से बोलो! 🎤",
-  kannada: "ಈ ಬಾರಿ ನನಗೆ ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. \"Try again\" ಒತ್ತಿ ಪದವನ್ನು ಸ್ವಲ್ಪ ಜೋರಾಗಿ ಹೇಳಿ! 🎤",
+  hindi: "इस बार मुझे कुछ सुनाई नहीं दिया। \"फिर कोशिश करें\" दबाओ और शब्द थोड़ा ज़ोर से बोलो! 🎤",
+  kannada: "ಈ ಬಾರಿ ನನಗೆ ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. \"ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ\" ಒತ್ತಿ ಪದವನ್ನು ಸ್ವಲ್ಪ ಜೋರಾಗಿ ಹೇಳಿ! 🎤",
 };
 
 export default function PracticeScreen({ character, language = "english", wordData, sessionId, attemptNumber, attemptHistory = [], onResult, onSwitchCharacter, darkMode, childId }) {
@@ -177,19 +177,19 @@ export default function PracticeScreen({ character, language = "english", wordDa
             <span style={{ color: th.text, fontWeight: 800, fontSize: "0.95rem", fontFamily: "Nunito, sans-serif" }}>{char.name}</span>
           </div>
           <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-            <button onClick={() => setShowSwitcher(!showSwitcher)} style={{ background: th.card, border: `1.5px solid ${th.accent}44`, borderRadius: "10px", padding: "5px 12px", color: th.sub, fontSize: "0.7rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>Switch</button>
-            <div style={{ background: th.card, border: `1px solid ${th.accent}44`, borderRadius: "20px", padding: "4px 14px", fontSize: "0.75rem", color: th.sub, fontWeight: 700 }}>Attempt {attemptNumber}</div>
+            <button onClick={() => setShowSwitcher(!showSwitcher)} style={{ background: th.card, border: `1.5px solid ${th.accent}44`, borderRadius: "10px", padding: "5px 12px", color: th.sub, fontSize: "0.84rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>{t(language, "switchChar")}</button>
+            <div style={{ background: th.card, border: `1px solid ${th.accent}44`, borderRadius: "20px", padding: "4px 14px", fontSize: "0.84rem", color: th.sub, fontWeight: 700 }}>{t(language, "attempt")} {attemptNumber}</div>
           </div>
         </div>
 
         {showSwitcher && (
           <div style={{ background: getSurface(darkMode, 0.9), border: `1.5px solid ${th.accent}33`, borderRadius: "16px", padding: "14px", boxShadow: `0 4px 20px ${th.accent}18` }}>
-            <p style={{ color: th.sub, fontSize: "0.65rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 10px 0" }}>Switch character</p>
+            <p style={{ color: th.sub, fontSize: "0.78rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 10px 0" }}>{t(language, "switchCharTitle")}</p>
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
               {Object.values(CHARACTERS).map(c => (
                 <button key={c.id} onClick={() => { onSwitchCharacter(c.id); setShowSwitcher(false); }} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", background: c.id === character ? getTheme(c.id, darkMode).card : "transparent", border: `1.5px solid ${c.id === character ? getTheme(c.id, darkMode).accent : "rgba(0,0,0,0.08)"}`, borderRadius: "10px", padding: "8px 10px", cursor: "pointer" }}>
                   <img src={c.image} alt={c.name} style={{ width: "32px", height: "32px", objectFit: "contain" }} />
-                  <span style={{ fontSize: "0.62rem", fontWeight: 700, color: getTheme(c.id, darkMode).text, fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
+                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: getTheme(c.id, darkMode).text, fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
                 </button>
               ))}
             </div>
@@ -210,13 +210,13 @@ export default function PracticeScreen({ character, language = "english", wordDa
                     <>
                       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
                         <img src={"data:image/png;base64," + current.image_base64} alt={current.label_1} style={{ width: "120px", height: "120px", objectFit: "contain", borderRadius: "12px" }} />
-                        <span style={{ color: th.sub, fontSize: "0.7rem", fontWeight: 700, textTransform: "capitalize", fontFamily: "Nunito, sans-serif" }}>{current.label_1}</span>
+                        <span style={{ color: th.sub, fontSize: "0.84rem", fontWeight: 700, textTransform: "capitalize", fontFamily: "Nunito, sans-serif" }}>{language === "english" ? current.label_1 : ""}</span>
                       </div>
                       <span style={{ color: th.accent, fontSize: "1.4rem", fontWeight: 900 }}>+</span>
                       {current.image_base64_2 && (
                         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
                           <img src={"data:image/png;base64," + current.image_base64_2} alt={current.label_2} style={{ width: "120px", height: "120px", objectFit: "contain", borderRadius: "12px" }} />
-                          <span style={{ color: th.sub, fontSize: "0.7rem", fontWeight: 700, textTransform: "capitalize", fontFamily: "Nunito, sans-serif" }}>{current.label_2}</span>
+                          <span style={{ color: th.sub, fontSize: "0.84rem", fontWeight: 700, textTransform: "capitalize", fontFamily: "Nunito, sans-serif" }}>{language === "english" ? current.label_2 : ""}</span>
                         </div>
                       )}
                     </>
@@ -226,7 +226,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
                     <div style={{ width: "140px", height: "140px", background: th.card, borderRadius: "16px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "3rem" }}>🖼️</div>
                   )}
                 </div>
-                {current && !current.pair && <p style={{ color: th.sub, fontSize: "0.72rem", fontWeight: 700, margin: 0, textTransform: "capitalize", fontFamily: "Nunito, sans-serif" }}>{current.label}</p>}
+                {current && !current.pair && <p style={{ color: th.sub, fontSize: "0.84rem", fontWeight: 700, margin: 0, textTransform: "capitalize", fontFamily: "Nunito, sans-serif" }}>{language === "english" ? current.label : wordData?.word}</p>}
                 {imgs.length > 1 && (
                   <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                     <button onClick={() => setImageIndex(i => Math.max(0, i - 1))} disabled={idx === 0} style={{ width: "30px", height: "30px", borderRadius: "50%", border: `1.5px solid ${th.accent}44`, background: idx === 0 ? "transparent" : th.card, color: th.accent, cursor: idx === 0 ? "not-allowed" : "pointer", opacity: idx === 0 ? 0.3 : 1, fontSize: "1rem", display: "flex", alignItems: "center", justifyContent: "center" }}>←</button>
@@ -243,7 +243,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
           })()}
 
           <div style={{ textAlign: "center" }}>
-            <p style={{ color: th.sub, fontSize: "0.65rem", letterSpacing: "0.12em", margin: "0 0 6px 0", fontWeight: 700, textTransform: "uppercase" }}>Target Word</p>
+            <p style={{ color: th.sub, fontSize: "0.78rem", letterSpacing: "0.12em", margin: "0 0 6px 0", fontWeight: 700, textTransform: "uppercase" }}>{t(language, "targetWord")}</p>
             <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "2.4rem", fontWeight: 900, color: th.text, margin: 0 }}>{wordData?.word}</p>
           </div>
 
@@ -251,7 +251,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
             {(wordData?.phonemes || []).map((p, i) => (
               <div
                 key={i}
-                title={`Tap to hear /${p}/${phonemeExample(p) ? ` — ${phonemeExample(p)}` : ""}`}
+                title={language === "english" ? `Tap to hear /${p}/${phonemeExample(p) ? ` — ${phonemeExample(p)}` : ""}` : t(language, "tapSound")}
                 onClick={() => handlePhonemeClick(p)}
                 style={{
                   display: "flex", flexDirection: "column", alignItems: "center", gap: "2px",
@@ -263,16 +263,16 @@ export default function PracticeScreen({ character, language = "english", wordDa
                 <span style={{ color: th.accent, fontFamily: "Nunito, sans-serif", fontSize: "0.95rem", fontWeight: 900, lineHeight: 1 }}>
                   {language === "english" ? friendlyPhoneme(p) : (displayPhoneme(p, language)?.label || p)}
                 </span>
-                <span style={{ color: th.sub, fontFamily: "JetBrains Mono, monospace", fontSize: "0.55rem", opacity: 0.6 }}>{p}</span>
+                <span style={{ color: th.sub, fontFamily: "JetBrains Mono, monospace", fontSize: "0.78rem", opacity: 0.6 }}>{p}</span>
               </div>
             ))}
           </div>
-          <p style={{ color: th.sub, fontSize: "0.65rem", textAlign: "center", margin: "4px 0 0 0", opacity: 0.7 }}>Tap a sound to hear it on its own</p>
+          <p style={{ color: th.sub, fontSize: "0.78rem", textAlign: "center", margin: "4px 0 0 0", opacity: 0.7 }}>{t(language, "tapSound")}</p>
         </div>
 
         {selectedPhoneme && (
           <div style={{ flex: "1 1 380px", maxWidth: "460px", alignSelf: "stretch", background: getSurface(darkMode, 0.7), border: `1.5px solid ${th.accent}33`, borderRadius: "16px", padding: "24px 20px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "20px" }}>
-            {cardLoading && <p style={{ color: th.sub, fontSize: "0.8rem", margin: 0, textAlign: "center" }}>Loading...</p>}
+            {cardLoading && <p style={{ color: th.sub, fontSize: "0.8rem", margin: 0, textAlign: "center" }}>{t(language, "loading")}</p>}
             {!cardLoading && phonemeCard && (
               <>
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "16px", width: "100%", minHeight: "180px" }}>
@@ -285,12 +285,12 @@ export default function PracticeScreen({ character, language = "english", wordDa
                 </div>
                 <p style={{ color: th.text, fontWeight: 800, fontSize: "1.25rem", margin: 0, fontFamily: "Nunito, sans-serif", textAlign: "center" }}>{phonemeCard.name}</p>
                 <button onClick={playInstructions} disabled={playingInstructions} style={{ background: `${th.accent}22`, border: `1.5px solid ${th.accent}44`, borderRadius: "12px", padding: "12px 20px", color: th.accent, fontSize: "0.95rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>
-                  {playingInstructions ? "Playing..." : "🔊 Hear instructions"}
+                  {t(language, playingInstructions ? "playing" : "hearInstructions")}
                 </button>
               </>
             )}
             {!cardLoading && !phonemeCard && (
-              <p style={{ color: th.sub, fontSize: "0.8rem", margin: 0, textAlign: "center" }}>No instructions found for this sound.</p>
+              <p style={{ color: th.sub, fontSize: "0.8rem", margin: 0, textAlign: "center" }}>{t(language, "noInstructions")}</p>
             )}
           </div>
         )}
@@ -299,9 +299,9 @@ export default function PracticeScreen({ character, language = "english", wordDa
         <div style={{ width: "100%", maxWidth: "480px", display: "flex", flexDirection: "column", gap: "16px" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <span style={{ color: th.sub, fontSize: "0.65rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, opacity: 0.6 }}>🐌 SLOW</span>
+            <span style={{ color: th.sub, fontSize: "0.78rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, opacity: 0.6 }}>{t(language, "slowLabel")}</span>
             <span style={{ color: th.accent, fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 900 }}>{speed.toFixed(2)}x</span>
-            <span style={{ color: th.sub, fontSize: "0.65rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, opacity: 0.6 }}>FAST 🐇</span>
+            <span style={{ color: th.sub, fontSize: "0.78rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, opacity: 0.6 }}>{t(language, "fastLabel")}</span>
           </div>
           <div style={{ position: "relative", padding: "0 2px" }}>
             <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: "2px", height: "10px", background: `${th.accent}88`, borderRadius: "1px", pointerEvents: "none" }} />
@@ -314,20 +314,20 @@ export default function PracticeScreen({ character, language = "english", wordDa
             />
           </div>
           <div style={{ display: "flex", gap: "8px" }}>
-            <button id="hint-hear-voice" onClick={() => { setSpeed(1.0); playWord(1.0); }} disabled={playingChar} style={{ flex: 1, background: getSurface(darkMode, 0.7), border: `1.5px solid ${th.accent}44`, borderRadius: "14px", padding: "10px", cursor: "pointer", color: th.accent, fontWeight: 700, fontSize: "0.75rem", fontFamily: "Nunito, sans-serif" }}>
-              🔊 Normal
+            <button id="hint-hear-voice" onClick={() => { setSpeed(1.0); playWord(1.0); }} disabled={playingChar} style={{ flex: 1, background: getSurface(darkMode, 0.7), border: `1.5px solid ${th.accent}44`, borderRadius: "14px", padding: "10px", cursor: "pointer", color: th.accent, fontWeight: 700, fontSize: "0.84rem", fontFamily: "Nunito, sans-serif" }}>
+              {t(language, "normalBtn")}
             </button>
-            <button onClick={() => { setSpeed(0.5); playWord(0.5); }} disabled={playingChar} style={{ flex: 1, background: getSurface(darkMode, 0.7), border: `1.5px solid ${th.accent}44`, borderRadius: "14px", padding: "10px", cursor: "pointer", color: th.accent, fontWeight: 700, fontSize: "0.75rem", fontFamily: "Nunito, sans-serif" }}>
-              🐌 Slowest
+            <button onClick={() => { setSpeed(0.5); playWord(0.5); }} disabled={playingChar} style={{ flex: 1, background: getSurface(darkMode, 0.7), border: `1.5px solid ${th.accent}44`, borderRadius: "14px", padding: "10px", cursor: "pointer", color: th.accent, fontWeight: 700, fontSize: "0.84rem", fontFamily: "Nunito, sans-serif" }}>
+              {t(language, "slowestBtn")}
             </button>
           </div>
         </div>
-        {playingChar && <p style={{ color: th.sub, fontSize: "0.75rem", textAlign: "center", margin: "-8px 0 0 0" }}>Playing...</p>}
+        {playingChar && <p style={{ color: th.sub, fontSize: "0.84rem", textAlign: "center", margin: "-8px 0 0 0" }}>{t(language, "playing")}</p>}
 
         {phase === "listen" && (
           <button onClick={handleRecord} style={{ background: th.accent, border: "none", borderRadius: "18px", padding: "22px", fontFamily: "Nunito, sans-serif", fontSize: "1.15rem", fontWeight: 900, color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", boxShadow: `0 4px 20px ${th.accent}44` }}>
             <span style={{ fontSize: "1.4rem" }}>🎙️</span>
-            Now you try!
+            {t(language, "nowYouTry")}
           </button>
         )}
 
@@ -344,7 +344,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
                 </svg>
               </button>
             </div>
-            <p style={{ color: th.sub, fontSize: "0.85rem", fontWeight: 600 }}>Recording... tap to stop</p>
+            <p style={{ color: th.sub, fontSize: "0.85rem", fontWeight: 600 }}>{t(language, "recordingStop")}</p>
           </div>
         )}
 
@@ -352,15 +352,15 @@ export default function PracticeScreen({ character, language = "english", wordDa
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
             <div style={{ background: getSurface(darkMode, 0.7), border: `1.5px solid ${th.accent}33`, borderRadius: "16px", padding: "14px", display: "flex", gap: "10px" }}>
               <button onClick={playChildAudio} disabled={playingChild} style={{ flex: 1, background: "transparent", border: `1.5px solid ${th.accent}44`, borderRadius: "10px", padding: "10px", color: th.sub, fontSize: "0.8rem", cursor: "pointer", fontWeight: 700, fontFamily: "Nunito, sans-serif" }}>
-                {playingChild ? "Playing..." : t(language, "hearYourself")}
+                {playingChild ? t(language, "playing") : t(language, "hearYourself")}
               </button>
               <button onClick={() => playWord(1.0)} disabled={playingChar} style={{ flex: 1, background: "transparent", border: `1.5px solid ${th.accent}66`, borderRadius: "10px", padding: "10px", color: th.accent, fontSize: "0.8rem", cursor: "pointer", fontWeight: 700, fontFamily: "Nunito, sans-serif" }}>
-                {playingChar ? "Playing..." : `🔊 Hear ${char.name}`}
+                {playingChar ? t(language, "playing") : t(language, "hearName", char.name)}
               </button>
             </div>
             {submitError && (
               <p role="status" style={{ color: th.sub, fontSize: "0.85rem", fontWeight: 700, textAlign: "center", margin: 0 }}>
-                Oops, that didn't go through. Let's try again! 💛
+                {t(language, "submitError")}
               </p>
             )}
             {noSpeech && (
@@ -369,10 +369,10 @@ export default function PracticeScreen({ character, language = "english", wordDa
               </p>
             )}
             <button onClick={handleSubmit} style={{ background: th.accent, border: "none", borderRadius: "16px", padding: "20px", fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 900, color: "#fff", cursor: "pointer", boxShadow: `0 4px 20px ${th.accent}44` }}>
-              Check my answer! ✨
+              {t(language, "checkAnswer")}
             </button>
             <button id="hint-mic-button" onClick={() => { reset(); setSubmitError(false); setNoSpeech(false); setPhase("record"); startRecording(); }} style={{ background: "transparent", border: `1.5px solid ${th.accent}44`, borderRadius: "12px", padding: "12px", color: th.sub, fontSize: "0.85rem", cursor: "pointer", fontFamily: "Nunito, sans-serif", fontWeight: 600 }}>
-              Try again
+              {t(language, "tryAgain")}
             </button>
           </div>
         )}
@@ -382,7 +382,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
             <img src={char.image} alt="" style={{ width: "72px", height: "72px", objectFit: "contain", animation: "bob 1.4s ease-in-out infinite" }} />
             <div style={{ width: "36px", height: "36px", border: `3px solid ${th.accent}33`, borderTop: `3px solid ${th.accent}`, borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
             <p role="status" aria-live="polite" style={{ color: th.sub, fontSize: "0.9rem", fontWeight: 700, textAlign: "center", margin: 0, fontFamily: "Nunito, sans-serif" }}>
-              {waitStage === 0 ? `Got it! ${char.name} is listening... 🎧` : waitStage === 1 ? "Still listening carefully..." : "Thanks for waiting, this one is taking a little longer. Almost there! 🌟"}
+              {waitStage === 0 ? t(language, "listening", char.name) : t(language, waitStage === 1 ? "waitLonger" : "waitLongest")}
             </p>
           </div>
         )}

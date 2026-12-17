@@ -56,3 +56,12 @@ input[type="search"], input[type="number"], textarea {
 button:disabled, [aria-disabled="true"] {
   cursor: not-allowed;
 }
+
+/* ── Readability ── */
+html { font-size: 112.5%; }
+
+:lang(hi), :lang(kn) { line-height: 1.6; }
+/* Letter-spacing breaks the Devanagari headline and Kannada conjuncts. */
+:lang(hi) *, :lang(kn) * { letter-spacing: normal !important; }
+html:lang(hi) * { font-family: 'Nunito', 'Noto Sans Devanagari', sans-serif !important; }
+html:lang(kn) * { font-family: 'Nunito', 'Noto Sans Kannada', sans-serif !important; }

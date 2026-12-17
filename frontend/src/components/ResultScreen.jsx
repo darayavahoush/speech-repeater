@@ -68,7 +68,7 @@ export default function ResultScreen({ character, language = "english", result, 
         <div style={{ background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}33`, borderRadius: "20px", padding: "22px", boxShadow: `0 4px 20px ${th.accent}15` }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
             <div>
-              <p style={{ color: th.sub, fontSize: "0.65rem", letterSpacing: "0.12em", margin: "0 0 4px 0", fontWeight: 700, textTransform: language === "english" ? "uppercase" : "none" }}>Overall Score</p>
+              <p style={{ color: th.sub, fontSize: "0.78rem", letterSpacing: "0.12em", margin: "0 0 4px 0", fontWeight: 700, textTransform: language === "english" ? "uppercase" : "none" }}>{t(language, "overallScore")}</p>
               <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "3rem", fontWeight: 900, color: scoreColor, margin: 0, lineHeight: 1 }}>{Math.round(score)}%</p>
             </div>
             <div style={{ background: scoreBg, borderRadius: "14px", padding: "10px 16px", textAlign: "center" }}>
@@ -76,25 +76,25 @@ export default function ResultScreen({ character, language = "english", result, 
             </div>
           </div>
 
-          <p style={{ color: th.sub, fontSize: "0.65rem", letterSpacing: "0.12em", margin: "0 0 10px 0", fontWeight: 700, textTransform: language === "english" ? "uppercase" : "none" }}>Phoneme Breakdown</p>
+          <p style={{ color: th.sub, fontSize: "0.78rem", letterSpacing: "0.12em", margin: "0 0 10px 0", fontWeight: 700, textTransform: language === "english" ? "uppercase" : "none" }}>{t(language, "phonemeBreakdown")}</p>
           <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginBottom: "16px" }}>
             {matches.map((m, i) => (
               <div key={i} style={{ background: m.correct ? "#E8F7EE" : "#FDEAEA", border: `1.5px solid ${m.correct ? "#4CAF7D44" : "#E0555544"}`, borderRadius: "10px", padding: "8px 12px", textAlign: "center", minWidth: "48px" }}>
-                <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "1rem", color: m.correct ? "#4CAF7D" : "#E05555", margin: 0, fontWeight: 900 }}>{language === "english" ? friendlyPhoneme(m.detected || m.expected) : (displayPhoneme(m.detected || m.expected, language)?.label || m.detected || m.expected)}</p>
-                <p style={{ fontFamily: "JetBrains Mono, monospace", fontSize: "0.6rem", color: th.sub, margin: "2px 0 0 0", opacity: 0.7 }}>/{m.expected}/</p>
-                {!m.correct && <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "0.6rem", color: "#E05555", margin: "2px 0 0 0" }}>heard: {friendlyPhoneme(m.detected || "—")}</p>}
+                <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "1rem", color: m.correct ? "#4CAF7D" : "#E05555", margin: 0, fontWeight: 900 }}>{language === "english" ? friendlyPhoneme(m.expected) : (displayPhoneme(m.expected, language)?.label || m.expected)}</p>
+                <p style={{ fontFamily: "JetBrains Mono, monospace", fontSize: "0.78rem", color: th.sub, margin: "2px 0 0 0", opacity: 0.7 }}>/{m.expected}/</p>
+                {!m.correct && <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "0.78rem", color: "#E05555", margin: "2px 0 0 0" }}>{t(language, "heardSound")} {m.detected ? (language === "english" ? friendlyPhoneme(m.detected) : displayPhoneme(m.detected, language)?.label) : "—"}</p>}
               </div>
             ))}
           </div>
 
           <div style={{ borderTop: `1px solid ${th.accent}22`, paddingTop: "14px" }}>
-            <p style={{ color: th.sub, fontSize: "0.65rem", letterSpacing: "0.12em", margin: "0 0 4px 0", fontWeight: 700, textTransform: language === "english" ? "uppercase" : "none" }}>Heard</p>
+            <p style={{ color: th.sub, fontSize: "0.78rem", letterSpacing: "0.12em", margin: "0 0 4px 0", fontWeight: 700, textTransform: language === "english" ? "uppercase" : "none" }}>{t(language, "heard")}</p>
             <p style={{ fontFamily: "Nunito, sans-serif", color: th.text, fontSize: "1rem", margin: 0, fontWeight: 700 }}>"{result?.transcript}"</p>
           </div>
         </div>
 
         <div style={{ background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}33`, borderRadius: "16px", padding: "16px" }}>
-          <p style={{ color: th.sub, fontSize: "0.65rem", letterSpacing: "0.12em", margin: "0 0 12px 0", fontWeight: 700, textTransform: language === "english" ? "uppercase" : "none" }}>Compare Voices</p>
+          <p style={{ color: th.sub, fontSize: "0.78rem", letterSpacing: "0.12em", margin: "0 0 12px 0", fontWeight: 700, textTransform: language === "english" ? "uppercase" : "none" }}>{t(language, "compareVoices")}</p>
           <div style={{ display: "flex", gap: "10px" }}>
             <button onClick={playChildAudio} disabled={playingChild || !childAudioUrl} style={{ flex: 1, background: "transparent", border: `1.5px solid ${th.accent}44`, borderRadius: "10px", padding: "12px", color: th.sub, fontSize: "0.8rem", cursor: "pointer", fontWeight: 700, fontFamily: "Nunito, sans-serif" }}>
               {playingChild ? "..." : t(language, "yourVoice")}
@@ -107,7 +107,7 @@ export default function ResultScreen({ character, language = "english", result, 
 
         {acousticTips.length > 0 && score < 80 && (
           <div style={{ background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}33`, borderRadius: "16px", padding: "16px" }}>
-            <p style={{ color: th.sub, fontSize: "0.65rem", letterSpacing: "0.12em", margin: "0 0 10px 0", fontWeight: 700, textTransform: language === "english" ? "uppercase" : "none" }}>Voice Tips</p>
+            <p style={{ color: th.sub, fontSize: "0.78rem", letterSpacing: "0.12em", margin: "0 0 10px 0", fontWeight: 700, textTransform: language === "english" ? "uppercase" : "none" }}>{t(language, "voiceTips")}</p>
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
               {acousticTips.map((tip, i) => (
                 <p key={i} style={{ color: th.text, fontSize: "0.85rem", margin: 0, lineHeight: 1.6, paddingLeft: "12px", borderLeft: `3px solid ${th.accent}` }}>{tip.tip}</p>
@@ -122,7 +122,7 @@ export default function ResultScreen({ character, language = "english", result, 
 
         {result?.feedback && (
           <div style={{ background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}33`, borderRadius: "16px", padding: "16px" }}>
-            <p style={{ color: th.sub, fontSize: "0.65rem", letterSpacing: "0.12em", margin: "0 0 8px 0", fontWeight: 700, textTransform: language === "english" ? "uppercase" : "none" }}>Feedback</p>
+            <p style={{ color: th.sub, fontSize: "0.78rem", letterSpacing: "0.12em", margin: "0 0 8px 0", fontWeight: 700, textTransform: language === "english" ? "uppercase" : "none" }}>{t(language, "feedback")}</p>
             <p style={{ color: th.text, fontSize: "0.875rem", margin: 0, lineHeight: 1.6 }}>{result.feedback}</p>
           </div>
         )}
@@ -130,23 +130,23 @@ export default function ResultScreen({ character, language = "english", result, 
         <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "4px" }}>
           {encouragement.action === "next_word" && (
             <button id="hint-result-action" onClick={onNextWord} style={{ background: th.accent, border: "none", borderRadius: "16px", padding: "18px", fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 900, color: "#fff", cursor: "pointer", boxShadow: `0 4px 20px ${th.accent}44` }}>
-              Next word! →
+              {t(language, "nextWord")}
             </button>
           )}
           {(encouragement.action === "retry" || encouragement.action === "drill" || encouragement.action === "support") && (
             <>
               <button id="hint-result-action" onClick={onRetry} style={{ background: th.accent, border: "none", borderRadius: "16px", padding: "18px", fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 900, color: "#fff", cursor: "pointer", boxShadow: `0 4px 20px ${th.accent}44` }}>
-                Try again
+                {t(language, "tryAgainBtn")}
               </button>
               {result?.drill_sequence?.length > 0 && (
                 <button onClick={onDrill} style={{ background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}66`, borderRadius: "14px", padding: "14px", color: th.accent, fontSize: "0.9rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>
-                  Practise sounds separately
+                  {t(language, "practiseSounds")}
                 </button>
               )}
             </>
           )}
           <button onClick={onNextWord} style={{ background: "transparent", border: `1.5px solid ${th.accent}44`, borderRadius: "12px", padding: "12px", color: th.sub, fontSize: "0.85rem", cursor: "pointer", fontFamily: "Nunito, sans-serif", fontWeight: 600 }}>
-            Skip to next word
+            {t(language, "skipNext")}
           </button>
         </div>
       </div>
@@ -174,7 +174,7 @@ function PhonemeHelp({ matches, char, th, language = "english", darkMode }) {
 
   return (
     <div style={{ background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}33`, borderRadius: "16px", padding: "16px", display: "flex", flexDirection: "column", gap: "14px" }}>
-      <p style={{ color: th.sub, fontSize: "0.65rem", letterSpacing: "0.12em", margin: 0, fontWeight: 700, textTransform: language === "english" ? "uppercase" : "none" }}>How to fix these sounds</p>
+      <p style={{ color: th.sub, fontSize: "0.78rem", letterSpacing: "0.12em", margin: 0, fontWeight: 700, textTransform: language === "english" ? "uppercase" : "none" }}>{t(language, "howToFix")}</p>
       {wrongPhonemes.map((ph, i) => {
         const card = cards[ph];
         return (
@@ -185,8 +185,8 @@ function PhonemeHelp({ matches, char, th, language = "english", darkMode }) {
             </div>
             {card?.mouth_svg && <div style={{ width: "200px", height: "120px", alignSelf: "center" }} dangerouslySetInnerHTML={{ __html: card.mouth_svg }} />}
             {card?.tip && <p style={{ color: th.text, fontSize: "0.85rem", margin: 0, lineHeight: 1.6, paddingLeft: "12px", borderLeft: `3px solid ${th.accent}` }}>{card.tip}</p>}
-            {card?.tongue && <p style={{ color: th.sub, fontSize: "0.8rem", margin: 0, lineHeight: 1.6, paddingLeft: "12px", borderLeft: `3px solid ${th.accent}88` }}><span style={{ fontWeight: 800 }}>👅 Tongue: </span>{card.tongue}</p>}
-            {card?.example_word && <p style={{ color: th.sub, fontSize: "0.75rem", margin: 0 }}>Example: <span style={{ color: th.text, fontFamily: "Nunito, sans-serif", fontWeight: 700 }}>{card.example_word}</span></p>}
+            {card?.tongue && <p style={{ color: th.sub, fontSize: "0.8rem", margin: 0, lineHeight: 1.6, paddingLeft: "12px", borderLeft: `3px solid ${th.accent}88` }}><span style={{ fontWeight: 800 }}>{t(language, "tongue")}</span>{card.tongue}</p>}
+            {card?.example_word && <p style={{ color: th.sub, fontSize: "0.84rem", margin: 0 }}>{t(language, "exampleLabel")} <span style={{ color: th.text, fontFamily: "Nunito, sans-serif", fontWeight: 700 }}>{card.example_word}</span></p>}
           </div>
         );
       })}
