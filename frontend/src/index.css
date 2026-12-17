@@ -78,3 +78,16 @@ html:lang(kn) * { font-family: 'Nunito', 'Noto Sans Kannada', sans-serif !import
   .result-layout { max-width: 1040px; grid-template-columns: 1fr 1fr; gap: 20px; }
   .result-layout > .result-col { grid-column: auto; }
 }
+
+/* Screens stay phone-width on phones and open up on tablets and desktops */
+.screen-m { max-width: 500px; }
+.screen-l { max-width: 560px; }
+.choice-grid { display: grid; grid-template-columns: 1fr; }
+@media (min-width: 900px) {
+  .screen-m { max-width: 720px; }
+  .screen-l { max-width: 1040px; }
+  .choice-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1200px) {
+  .choice-grid { grid-template-columns: repeat(3, 1fr); }
+}

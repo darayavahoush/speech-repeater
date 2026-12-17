@@ -102,7 +102,7 @@ export default function Settings({ childId, childName, childEmail, trialStatus, 
 
   return (
     <div style={{ minHeight: "100vh", padding: "24px 20px 100px 20px", display: "flex", flexDirection: "column", alignItems: "center" }}>
-      <div style={{ width: "100%", maxWidth: "480px" }}>
+      <div className="screen-m" style={{ width: "100%",  }}>
 
         <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "24px" }}>
           <button onClick={onBack} className="btn-press" style={{ background: getSurface(darkMode, 0.9), border: `1.5px solid ${theme.accent}44`, borderRadius: "12px", width: "40px", height: "40px", fontSize: "1.1rem", cursor: "pointer", color: theme.text }}>

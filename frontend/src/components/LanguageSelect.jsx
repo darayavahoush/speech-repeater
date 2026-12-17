@@ -34,7 +34,7 @@ export default function LanguageSelect({ onSelect, darkMode, englishUi, onInstru
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "32px 20px", transition: "background 0.5s" }}>
-      <div style={{ width: "100%", maxWidth: "420px" }}>
+      <div className="screen-l" style={{ width: "100%",  }}>
 
         {/* Logo / Title */}
         <div style={{ textAlign: "center", marginBottom: "40px" }}>
@@ -48,7 +48,7 @@ export default function LanguageSelect({ onSelect, darkMode, englishUi, onInstru
         </div>
 
         {/* Language cards */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "12px", marginBottom: "28px" }}>
+        <div className="choice-grid" style={{ gap: "12px", marginBottom: "28px" }}>
           {LANGUAGES.map(lang => {
             const isSelected = selected === lang.code;
             const t = LANG_THEMES[lang.code];

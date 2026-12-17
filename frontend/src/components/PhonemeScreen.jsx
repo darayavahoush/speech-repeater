@@ -32,7 +32,7 @@ export function PhonemeSelect({ character, onSelect, onBack }) {
 
   return (
     <div style={{ minHeight: "100vh", background: "#07090F", display: "flex", flexDirection: "column", alignItems: "center", padding: "24px 20px" }}>
-      <div style={{ width: "100%", maxWidth: "480px", display: "flex", flexDirection: "column", gap: "20px" }}>
+      <div className="screen-m" style={{ width: "100%", display: "flex", flexDirection: "column", gap: "20px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
           <button onClick={onBack} style={{ background: "transparent", border: "1px solid #1E2B1A", borderRadius: "10px", padding: "8px 14px", color: "#4A5548", fontSize: "0.85rem", cursor: "pointer" }}>← Back</button>
           <div>
@@ -145,7 +145,7 @@ export function PhonemeScreen({ character, phoneme, phonemeCard, onBack, onCompl
 
   return (
     <div style={{ minHeight: "100vh", background: "#07090F", display: "flex", flexDirection: "column", alignItems: "center", padding: "24px 20px" }}>
-      <div style={{ width: "100%", maxWidth: "480px", display: "flex", flexDirection: "column", gap: "16px" }}>
+      <div className="screen-m" style={{ width: "100%", display: "flex", flexDirection: "column", gap: "16px" }}>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <button onClick={onBack} style={{ background: "transparent", border: "1px solid #1E2B1A", borderRadius: "10px", padding: "8px 14px", color: "#4A5548", fontSize: "0.85rem", cursor: "pointer" }}>← Sounds</button>

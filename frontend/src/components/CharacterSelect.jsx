@@ -29,7 +29,7 @@ export default function CharacterSelect({ onSelect, language = "english", darkMo
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "32px 20px", position: "relative" }}>
       <CharacterBackdrop character={selected} />
-      <div style={{ width: "100%", maxWidth: "520px", position: "relative", zIndex: 1 }}>
+      <div className="screen-l" style={{ width: "100%", position: "relative", zIndex: 1 }}>
         <div style={{ textAlign: "center", marginBottom: "32px" }}>
           <h1 style={{ fontFamily: "Nunito, sans-serif", fontSize: "2rem", fontWeight: 900, color: theme.text, marginBottom: "6px", transition: "color 0.5s ease" }}>
             {t(language, "chooseCharacter")}
@@ -39,7 +39,7 @@ export default function CharacterSelect({ onSelect, language = "english", darkMo
           </p>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "14px", marginBottom: "28px" }}>
+        <div className="choice-grid" style={{ gap: "14px", marginBottom: "28px" }}>
           {Object.values(CHARACTERS).map((char, i) => {
             const isSelected = selected === char.id;
             const isPreviewing = previewing === char.id;

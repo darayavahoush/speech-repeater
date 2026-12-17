@@ -57,7 +57,7 @@ export default function TherapistInput({ character, language = "english", onWord
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "24px 20px", position: "relative" }}>
       <CharacterBackdrop character={character || "BOLT"} />
-      <div style={{ width: "100%", maxWidth: "480px", position: "relative", zIndex: 1 }}>
+      <div className="screen-m" style={{ width: "100%", position: "relative", zIndex: 1 }}>
 
         {/* Header */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "24px" }}>
