@@ -253,6 +253,20 @@ def apply_confusable_checks(result, checks, target_phonemes, language, acoustic_
                     if predicted_phonemes:
                         m.detected = predicted_phonemes[0]
 
+    # त्त is one long त, not two. The model can write the silent closure as a
+    # neighbouring sound (कुत्ता -> कुदता), so if the release was heard right,
+    # the other half is too. A half that is missing altogether stays wrong.
+    for check in checks:
+        c = check["character"]
+        if not check["correct"] or f"{c}\u094d{c}" not in result.target_word and f"{c}\u0ccd{c}" not in result.target_word:
+            continue
+        phone = get_phonemes(c, language)[0]
+        for i in range(len(matches) - 1):
+            pair = matches[i:i + 2]
+            if target_phonemes[i:i + 2] == [phone, phone] and any(m.correct for m in pair) and all(m.detected for m in pair):
+                for m in pair:
+                    m.correct, m.detected = True, m.expected
+
     credit = sum(
         1.0 if m.correct else (0.5 if m.detected and _is_near_match(m.expected, m.detected) else 0.0)
         for m in matches
