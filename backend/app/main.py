@@ -8,7 +8,7 @@ for _res, _pkg in (("taggers/averaged_perceptron_tagger_eng", "averaged_perceptr
         nltk.data.find(_res)
     except LookupError:
         nltk.download(_pkg, quiet=True)
-from fastapi import FastAPI, UploadFile, File, Form, Response, Request, HTTPException
+from fastapi import FastAPI, UploadFile, File, Form, Response, Request, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from faster_whisper import WhisperModel
 import tempfile
@@ -34,6 +34,7 @@ from app.services.phoneme.translations import STATIC_TRANSLATIONS
 from pydantic import BaseModel
 from app.services.session import make_session_token
 from app.services import ratelimit
+from app.services.access import require_access
 from app.services import azure_speech
 from app.services.image.generator import card_for
 
@@ -418,7 +419,7 @@ def image_endpoint(phrase: str = Form(...)):
         ]
     }
 
-@app.post("/compare")
+@app.post("/compare", dependencies=[Depends(require_access)])
 def compare(
     audio: UploadFile = File(...),
     target_word: str = Form(...),
@@ -498,7 +499,7 @@ def compare(
             os.unlink(clean_path)
 
 
-@app.post("/evaluate-sentence")
+@app.post("/evaluate-sentence", dependencies=[Depends(require_access)])
 def evaluate_sentence(
     request: Request,
     audio: UploadFile = File(...),
@@ -609,7 +610,7 @@ def get_child_progress(child_id: str, days: int = 30):
         return {"success": False, "error": "Could not load progress right now."}
 
 
-@app.post("/evaluate")
+@app.post("/evaluate", dependencies=[Depends(require_access)])
 def evaluate(
     audio: UploadFile = File(...),
     target_word: str = Form(...),
@@ -1526,150 +1527,6 @@ def profile_email_verify(req: AddEmailVerifyRequest, request: Request):
         print(f"Profile email save error: {e}")
         return {"success": False, "error": "Could not save your email. Please try again."}
     return _account_auth_response(updated)
-
-
-class BillingCreateOrderRequest(BaseModel):
-    token: str
-    plan_id: str
-
-
-class BillingVerifyRequest(BaseModel):
-    token: str
-    plan_id: str
-    razorpay_order_id: str
-    razorpay_payment_id: str
-    razorpay_signature: str
-
-
-@app.post("/billing/create-order")
-def billing_create_order(req: BillingCreateOrderRequest):
-    from app.services import razorpay_service
-
-    account = _authed_account(req.token)
-    if not account:
-        return _SESSION_EXPIRED
-    if req.plan_id not in razorpay_service.PLANS:
-        return {"success": False, "error": "Invalid plan selected."}
-    if not razorpay_service.is_configured():
-        return {"success": False, "error": "Payments are not configured yet."}
-
-    try:
-        order = razorpay_service.create_order(req.plan_id, account)
-    except Exception as e:
-        print(f"Razorpay create-order error: {e}")
-        return {"success": False, "error": "Could not start checkout right now. Please try again."}
-
-    return {
-        "success": True,
-        "key_id": settings.RAZORPAY_KEY_ID,
-        "order_id": order["id"],
-        "amount": order["amount"],
-        "currency": order.get("currency", "INR"),
-        "plan_id": req.plan_id,
-        "plan_label": razorpay_service.PLANS[req.plan_id]["label"],
-        "prefill": {
-            "name": account.get("name") or "",
-            "email": account.get("email") or "",
-            "contact": account.get("mobile") or "",
-        },
-    }
-
-
-@app.post("/billing/verify")
-def billing_verify(req: BillingVerifyRequest):
-    from app.services import razorpay_service
-    from app.services.auth import activate_subscription
-
-    account = _authed_account(req.token)
-    if not account:
-        return _SESSION_EXPIRED
-
-    if not razorpay_service.verify_payment_signature(
-        req.razorpay_order_id, req.razorpay_payment_id, req.razorpay_signature
-    ):
-        return {"success": False, "error": "Payment verification failed. Please contact support if money was debited."}
-
-    try:
-        order = razorpay_service.fetch_order(req.razorpay_order_id)
-    except Exception as e:
-        print(f"Razorpay fetch-order error: {e}")
-        return {"success": False, "error": "Could not confirm your payment with Razorpay. Please try again shortly."}
-
-    notes = order.get("notes") or {}
-    if isinstance(notes, list):
-        notes = {}
-    auth_plan_id = notes.get("plan_id") or req.plan_id
-    plan = razorpay_service.PLANS.get(auth_plan_id)
-    if (
-        notes.get("app") != "vaakify"
-        or str(notes.get("account_id")) != str(account["id"])
-        or not plan
-        or int(order.get("amount", 0)) != plan["amount_paise"]
-    ):
-        return {"success": False, "error": "Order details do not match this account or plan."}
-
-    updated = activate_subscription(
-        account["id"],
-        auth_plan_id,
-        plan["days"],
-        req.razorpay_order_id,
-        req.razorpay_payment_id,
-    )
-    if not updated:
-        return {"success": False, "error": "Account not found."}
-    return _account_auth_response(updated)
-
-
-@app.post("/billing/webhook")
-async def billing_webhook(request: Request):
-    import json
-    from app.services import razorpay_service
-    from app.services.auth import activate_subscription
-
-    raw_body = await request.body()
-    sig = request.headers.get("x-razorpay-signature", "")
-    if not razorpay_service.verify_webhook_signature(raw_body, sig):
-        raise HTTPException(status_code=400, detail="Invalid Razorpay webhook signature")
-
-    try:
-        event_data = json.loads(raw_body.decode("utf-8"))
-    except Exception:
-        raise HTTPException(status_code=400, detail="Invalid webhook JSON")
-
-    event_name = event_data.get("event", "")
-    if event_name not in ("payment.captured", "order.paid"):
-        return {"received": True, "ignored": event_name}
-
-    payload = event_data.get("payload") or {}
-    payment_entity = (payload.get("payment") or {}).get("entity") or {}
-    order_entity = (payload.get("order") or {}).get("entity") or {}
-    order_id = order_entity.get("id") or payment_entity.get("order_id") or ""
-    payment_id = payment_entity.get("id") or ""
-    notes = order_entity.get("notes") or payment_entity.get("notes") or {}
-    if isinstance(notes, list):
-        notes = {}
-
-    if not notes and order_id and razorpay_service.is_configured():
-        try:
-            fetched = razorpay_service.fetch_order(order_id)
-            notes = fetched.get("notes") or {}
-            if not order_entity:
-                order_entity = fetched
-        except Exception as e:
-            print(f"Webhook fetch_order failed for {order_id}: {e}")
-
-    if notes.get("app") != "vaakify":
-        return {"received": True, "ignored": "other_app"}
-
-    account_id = notes.get("account_id")
-    plan_id = notes.get("plan_id")
-    plan = razorpay_service.PLANS.get(plan_id)
-    amount = order_entity.get("amount") or payment_entity.get("amount") or 0
-    if not account_id or not plan or int(amount) != plan["amount_paise"]:
-        return {"received": True, "ignored": "unmatched_order"}
-
-    activate_subscription(account_id, plan_id, plan["days"], order_id, payment_id)
-    return {"received": True}
 
 
 class ForgotPasswordRequest(BaseModel):

@@ -102,6 +102,15 @@ class PracticeAttempt(Base):
         }
 
 
+class ProcessedPayment(Base):
+    """Every Razorpay payment already credited, so none can add days twice."""
+    __tablename__ = "processed_payments"
+
+    payment_id = Column(String(64), primary_key=True)
+    account_id = Column(String(36), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now)
+
+
 class GeneratedImage(Base):
     __tablename__ = "generated_images"
 

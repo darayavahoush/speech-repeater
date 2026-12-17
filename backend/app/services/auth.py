@@ -8,8 +8,9 @@ import uuid
 import bcrypt
 from datetime import datetime, timedelta, timezone
 from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from app.core.database import get_session
-from app.core.models import Child, PracticeAttempt
+from app.core.models import Child, PracticeAttempt, ProcessedPayment
 
 TRIAL_DURATION_DAYS = 7
 
@@ -262,11 +263,11 @@ def activate_subscription(account_id: str, plan_id: str, duration_days: int, ord
     except ValueError:
         return None
     with get_session() as session:
-        child = session.query(Child).filter(Child.id == target_id).first()
+        child = session.query(Child).filter(Child.id == target_id).with_for_update().first()
         if not child:
             return None
         # Repeated webhook/callback for the same payment must not stack extra days.
-        if child.razorpay_payment_id == payment_id and child.subscription_status == "active":
+        if not payment_id or child.razorpay_payment_id == payment_id or session.get(ProcessedPayment, payment_id):
             return child.to_dict()
 
         base = now
@@ -282,7 +283,11 @@ def activate_subscription(account_id: str, plan_id: str, duration_days: int, ord
         child.subscription_expires_at = base + timedelta(days=duration_days)
         child.razorpay_order_id = order_id
         child.razorpay_payment_id = payment_id
-        session.commit()
+        session.add(ProcessedPayment(payment_id=payment_id, account_id=str(target_id)))
+        try:
+            session.commit()
+        except IntegrityError:  # webhook and verify arrived at the same moment
+            session.rollback()
         session.refresh(child)
         return child.to_dict()
 

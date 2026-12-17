@@ -1,6 +1,18 @@
 import { uiLang } from "./i18n";
 import { API_BASE } from "./config";
+import { getSession, getLastActive } from "./accounts";
 const BASE_URL = API_BASE;
+
+// Scoring requests carry the session token; the server enforces the paywall.
+export async function scoringFetch(url, options = {}) {
+  const token = getSession(getLastActive());
+  const res = await fetch(url, { ...options, headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (res.status === 401 || res.status === 402) {
+    window.dispatchEvent(new CustomEvent("vaakify:access", { detail: res.status }));
+    throw new Error(`access denied: ${res.status}`);
+  }
+  return res;
+}
 
 export async function inputWord({ text, audio, character = "BOLT", language = "english", mood = "instruction" }) {
   const form = new FormData();
@@ -34,7 +46,7 @@ export async function evaluateAttempt({ audio, targetWord, character, language, 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 90000);
   try {
-    const res = await fetch(`${BASE_URL}/evaluate`, { method: "POST", body: form, signal: controller.signal });
+    const res = await scoringFetch(`${BASE_URL}/evaluate`, { method: "POST", body: form, signal: controller.signal });
     if (!res.ok) throw new Error(`evaluate failed: ${res.status}`);
     return await res.json();
   } finally {
@@ -94,7 +106,7 @@ export async function evaluateSentence({ audio, targetWord, character, language,
   form.append("character", character || "BOLT");
   form.append("language", language || "english");
   if (childId) form.append("child_id", childId);
-  const res = await fetch(`${BASE_URL}/evaluate-sentence`, { method: "POST", body: form });
+  const res = await scoringFetch(`${BASE_URL}/evaluate-sentence`, { method: "POST", body: form });
   if (!res.ok) throw new Error(`evaluate failed: ${res.status}`);
   return res.json();
 }

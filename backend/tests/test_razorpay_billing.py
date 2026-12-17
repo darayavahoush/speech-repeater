@@ -94,6 +94,10 @@ class RazorpayBillingTests(unittest.TestCase):
             self.assertEqual(renewed["subscription_plan"], "annual")
             self.assertGreater(renewed["subscription_expires_at"], exp_1)
 
+            # Replaying an older payment must not add days either.
+            old = auth.activate_subscription(account_id, "monthly", 30, "order_1", "pay_1")
+            self.assertEqual(old["subscription_expires_at"], renewed["subscription_expires_at"])
+
 
 if __name__ == "__main__":
     unittest.main()

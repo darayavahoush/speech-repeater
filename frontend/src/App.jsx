@@ -180,6 +180,14 @@ export default function App() {
   };
 
   useEffect(() => initMoonCursor(), []);
+  useEffect(() => {
+    const onDenied = (e) => {
+      if (e.detail === 402) { setTrialStatus("expired"); setScreen(SCREENS.PAYWALL); }
+      else setScreen(SCREENS.LOGIN);
+    };
+    window.addEventListener("vaakify:access", onDenied);
+    return () => window.removeEventListener("vaakify:access", onDenied);
+  }, []);
   // Lets CSS pick the right font and drop letter-spacing for Devanagari/Kannada.
   useEffect(() => {
     const inApp = [SCREENS.CHARACTER_SELECT, SCREENS.THERAPIST_INPUT, SCREENS.PRACTICE, SCREENS.RESULT, SCREENS.DRILL, SCREENS.PROGRESS].includes(screen);

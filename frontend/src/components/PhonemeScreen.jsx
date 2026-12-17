@@ -1,3 +1,4 @@
+import { scoringFetch } from "../utils/api";
 import { useState } from "react";
 import { CHARACTERS } from "../assets/characters";
 import { useAudio } from "../hooks/useAudio";
@@ -134,7 +135,7 @@ export function PhonemeScreen({ character, phoneme, phonemeCard, onBack, onCompl
       form.append("condition", "autism");
       form.append("attempt_number", "1");
       form.append("session_id", crypto.randomUUID());
-      const res = await fetch(`${BASE}/compare`, { method: "POST", body: form });
+      const res = await scoringFetch(`${BASE}/compare`, { method: "POST", body: form });
       const data = await res.json();
       setResult(data);
       setPhase("result");

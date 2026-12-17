@@ -20,7 +20,7 @@ const PLANS = [
     label: "Monthly",
     price: "₹69",
     period: "/month",
-    tagline: "Flexible, cancel anytime",
+    tagline: "One-time payment, no auto-renewal",
     features: ["Full access to all languages", "All characters unlocked", "Progress tracking"],
     highlight: false,
   },

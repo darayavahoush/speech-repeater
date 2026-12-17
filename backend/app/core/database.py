@@ -27,6 +27,8 @@ _BILLING_COLUMNS = (
 def ensure_billing_columns(target_engine=None) -> None:
     """Idempotently add Razorpay billing columns to existing `children` tables."""
     eng = target_engine or engine
+    from app.core.models import ProcessedPayment
+    ProcessedPayment.__table__.create(bind=eng, checkfirst=True)
     inspector = inspect(eng)
     if "children" not in inspector.get_table_names():
         return

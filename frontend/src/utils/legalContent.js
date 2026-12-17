@@ -131,7 +131,7 @@ export const LEGAL = {
       {
         title: "Free trial and subscriptions",
         paras: [
-          "Vaakify may offer a free trial period followed by a paid subscription. Pricing and billing terms will be presented clearly before any charge. You can cancel at any time; see Plans & pricing in the app for current details.",
+          "Vaakify may offer a free trial period followed by a paid subscription. Pricing and billing terms will be presented clearly before any charge. Payments are one-time and do not renew automatically; see Plans & pricing in the app for current details.",
         ],
       },
       {

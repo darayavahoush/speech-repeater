@@ -1,0 +1,17 @@
+"""Server-side paywall: scoring needs a signed-in account on trial or paid."""
+
+from fastapi import Header, HTTPException
+
+from app.services.auth import get_account_by_id, get_trial_status
+from app.services.revocation import is_revoked
+from app.services.session import verify_session_token
+
+
+def require_access(authorization: str = Header(default=None)):
+    scheme, _, token = (authorization or "").partition(" ")
+    account_id = verify_session_token(token) if scheme.lower() == "bearer" and token else None
+    account = get_account_by_id(account_id) if account_id and not is_revoked(token) else None
+    if not account:
+        raise HTTPException(status_code=401, detail="Please sign in again.")
+    if get_trial_status(account)["status"] == "expired":
+        raise HTTPException(status_code=402, detail="Your trial or plan has ended.")
