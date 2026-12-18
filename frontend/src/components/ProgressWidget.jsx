@@ -31,7 +31,7 @@ export default function ProgressWidget({ childId, theme, darkMode, onOpenFull })
       <div style={{ display: "flex", alignItems: "center", gap: "18px" }}>
         <div style={{ textAlign: "center" }}>
           <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1.3rem", color: theme.accent, margin: 0 }}>
-            🔥 {progress.streak}
+            {progress.streak}
           </p>
           <p style={{ fontSize: "0.8rem", color: theme.sub, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", margin: 0 }}>
             day streak

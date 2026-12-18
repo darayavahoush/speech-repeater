@@ -103,29 +103,16 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
             <img src={logo} alt="" style={{ width: "44px", height: "44px", objectFit: "contain", flexShrink: 0 }} />
             <span style={{ fontFamily: "Fraunces, serif", fontWeight: 600, fontSize: "1.45rem", color: "#F0DDB0" }}>Vaakify</span>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "nowrap", minWidth: 0 }}>
+          <div className="hp-nav-actions" style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "nowrap", minWidth: 0 }}>
             {onSeePlans && (
-              <button
-                onClick={onSeePlans}
-                className="plans-pricing-btn"
-                style={{
-                  display: "flex", alignItems: "center", gap: "5px", flexShrink: 0, whiteSpace: "nowrap",
-                  background: "transparent", border: "1.5px solid rgba(240,221,176,0.45)",
-                  borderRadius: "999px", padding: "7px 12px", color: "#FBF1DF", fontWeight: 700,
-                  fontSize: "0.8rem", cursor: "pointer", fontFamily: "Inter, sans-serif",
-                  transition: "transform 0.2s ease, box-shadow 0.2s ease",
-                }}
-              >
+              <button onClick={onSeePlans} style={{
+                background: "none", border: "none", color: "#D9C6B2", fontWeight: 600, fontSize: "0.85rem",
+                cursor: "pointer", fontFamily: "Inter, sans-serif", whiteSpace: "nowrap", flexShrink: 0, padding: "8px 4px",
+              }}>
                 Plans & pricing
               </button>
             )}
-            <button onClick={onSignIn} style={{
-              background: "none", border: "none", color: "#FBF1DF", fontWeight: 700,
-              fontSize: "0.85rem", cursor: "pointer", fontFamily: "Inter, sans-serif",
-              whiteSpace: "nowrap", flexShrink: 0,
-            }}>
-              Sign in
-            </button>
+            <button onClick={onSignIn} className="btn-outline-light sm">Sign in</button>
             <button onClick={onGetStarted} className="btn-gold sm">Start free trial</button>
           </div>
         </nav>

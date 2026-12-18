@@ -9,13 +9,23 @@ import { t, uiLang } from "../utils/i18n";
 import { getTheme, getSurface } from "../utils/themes";
 import { API_BASE } from "../utils/config";
 import { sentencePictures } from "../utils/sentencePictures";
+import "../practice.css";
+
+// i18n labels carry a leading emoji; the screen uses icons instead
+const plain = (str) => String(str).replace(/^[^\p{L}\p{N}]+/u, "");
+const SpeakerIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg>
+);
+const MicIcon = () => (
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8"/></svg>
+);
 
 const BASE = API_BASE;
 
 const NO_SPEECH_MESSAGES = {
-  english: "I couldn't hear anything that time. Tap Try again and say the word a little louder! 🎤",
-  hindi: "इस बार मुझे कुछ सुनाई नहीं दिया। \"फिर कोशिश करें\" दबाओ और शब्द थोड़ा ज़ोर से बोलो! 🎤",
-  kannada: "ಈ ಬಾರಿ ನನಗೆ ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. \"ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ\" ಒತ್ತಿ ಪದವನ್ನು ಸ್ವಲ್ಪ ಜೋರಾಗಿ ಹೇಳಿ! 🎤",
+  english: "I couldn't hear anything that time. Tap Try again and say the word a little louder!",
+  hindi: "इस बार मुझे कुछ सुनाई नहीं दिया। \"फिर कोशिश करें\" दबाओ और शब्द थोड़ा ज़ोर से बोलो!",
+  kannada: "ಈ ಬಾರಿ ನನಗೆ ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. \"ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ\" ಒತ್ತಿ ಪದವನ್ನು ಸ್ವಲ್ಪ ಜೋರಾಗಿ ಹೇಳಿ!",
 };
 
 export default function PracticeScreen({ character, language = "english", wordData, sessionId, attemptNumber, attemptHistory = [], onResult, onSwitchCharacter, darkMode, childId }) {
@@ -199,16 +209,16 @@ export default function PracticeScreen({ character, language = "english", wordDa
         )}
         </div>
 
-        <div className="practice-grid">
+        <div className="practice-grid practice-even">
         <div className="practice-col">
-        <div style={{ width: "100%", boxSizing: "border-box", background: getSurface(darkMode, 0.7), border: `1.5px solid ${th.accent}33`, borderRadius: "24px", padding: "14px", display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", boxShadow: `0 4px 24px ${th.accent}18` }}>
+        <div style={{ width: "100%", boxSizing: "border-box", background: `linear-gradient(165deg, ${th.accent}40 0%, ${th.card} 50%, ${th.bg} 100%)`, border: `1.5px solid ${th.accent}77`, borderRadius: "24px", padding: "16px", display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", boxShadow: `0 10px 32px ${th.accent}26` }}>
           {(() => {
             const imgs = wordData?.images?.length > 0 ? wordData.images : imageUrl ? [{ label: wordData?.word, image_base64: wordData?.image_base64 }] : [];
             const idx = Math.min(imageIndex, Math.max(imgs.length - 1, 0));
             const current = imgs[idx];
             return (
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", width: "100%" }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", minHeight: "140px" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", minHeight: "140px", width: "100%", background: "rgba(255,250,240,0.95)", borderRadius: "20px", padding: "12px" }}>
                   {current?.pair ? (
                     <>
                       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
@@ -237,7 +247,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
                     <img src={char.image} alt="" style={{ width: "clamp(110px, 20dvh, 190px)", height: "clamp(110px, 20dvh, 190px)", objectFit: "contain", animation: "float 2.4s ease-in-out infinite" }} />
                   )}
                 </div>
-                {current && !current.pair && <p style={{ color: th.sub, fontSize: "0.84rem", fontWeight: 700, margin: 0, textTransform: "capitalize", fontFamily: "Nunito, sans-serif" }}>{language === "english" ? current.label : wordData?.word}</p>}
+                
                 {imgs.length > 1 && (
                   <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                     <button onClick={() => setImageIndex(i => Math.max(0, i - 1))} disabled={idx === 0} style={{ width: "30px", height: "30px", borderRadius: "50%", border: `1.5px solid ${th.accent}44`, background: idx === 0 ? "transparent" : th.card, color: th.accent, cursor: idx === 0 ? "not-allowed" : "pointer", opacity: idx === 0 ? 0.3 : 1, fontSize: "1rem", display: "flex", alignItems: "center", justifyContent: "center" }}>←</button>
@@ -304,20 +314,26 @@ export default function PracticeScreen({ character, language = "english", wordDa
         )}
         </div>
 
-        <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "16px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <button onClick={() => { setSpeed(0.5); playWord(0.5); }} disabled={playingChar} aria-label={t(language, "slowestBtn")} title={t(language, "slowestBtn")} className="speed-btn" style={{ background: th.card, borderColor: `${th.accent}55` }}>🐢</button>
-          <input type="range" min="0.5" max="1.5" step="0.05" value={speed} aria-label={t(language, "slowLabel")}
+        <div className="practice-panel" style={{ background: `linear-gradient(165deg, ${th.card}AA 0%, ${th.bg} 100%)`, border: `1.5px solid ${th.accent}55` }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+          <div className="speed-row">
+            <button onClick={() => { setSpeed(0.5); playWord(0.5); }} disabled={playingChar} className="speed-chip" style={{ background: th.card, borderColor: `${th.accent}55`, color: th.text }}>
+              <SpeakerIcon /> {plain(t(language, "slowestBtn"))}
+            </button>
+            <button id="hint-hear-voice" onClick={() => { setSpeed(1.0); playWord(1.0); }} disabled={playingChar} className="speed-chip" style={{ background: th.card, borderColor: `${th.accent}55`, color: th.text }}>
+              <SpeakerIcon /> {plain(t(language, "normalBtn"))}
+            </button>
+          </div>
+          <input type="range" min="0.5" max="1.5" step="0.05" value={speed} aria-label={plain(t(language, "slowLabel"))}
             onChange={(e) => setSpeed(parseFloat(e.target.value))}
             onMouseUp={() => playWord(speed)} onTouchEnd={() => playWord(speed)}
-            style={{ flex: 1, accentColor: th.accent }} />
-          <button id="hint-hear-voice" onClick={() => { setSpeed(1.0); playWord(1.0); }} disabled={playingChar} aria-label={t(language, "normalBtn")} title={t(language, "normalBtn")} className="speed-btn" style={{ background: th.card, borderColor: `${th.accent}55` }}>🔊</button>
+            style={{ width: "100%", accentColor: th.accent }} />
         </div>
-        {playingChar && <p style={{ color: th.sub, fontSize: "0.84rem", textAlign: "center", margin: "-8px 0 0 0" }}>{t(language, "playing")}</p>}
+        {playingChar && <p style={{ color: th.sub, fontSize: "0.84rem", textAlign: "center", margin: 0 }}>{t(language, "playing")}</p>}
 
         {phase === "listen" && (
-          <button onClick={handleRecord} style={{ background: th.accent, border: "none", borderRadius: "18px", padding: "22px", fontFamily: "Nunito, sans-serif", fontSize: "1.15rem", fontWeight: 900, color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", boxShadow: `0 4px 20px ${th.accent}44` }}>
-            <span style={{ fontSize: "1.4rem" }}>🎙️</span>
+          <button onClick={handleRecord} className="mic-cta" style={{ background: th.accent, border: "none", borderRadius: "18px", padding: "22px", fontFamily: "Nunito, sans-serif", fontSize: "1.15rem", fontWeight: 900, color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", boxShadow: `0 4px 20px ${th.accent}44` }}>
+            <MicIcon />
             {t(language, "nowYouTry")}
           </button>
         )}

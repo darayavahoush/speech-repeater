@@ -65,7 +65,7 @@ export default function ProgressScreen({ childId, character, language = "english
             {/* Stat cards */}
             <div style={{ display: "flex", gap: "10px", marginBottom: "14px" }}>
               {[
-                { label: t(language, "dayStreak"), value: `🔥 ${progress.streak}` },
+                { label: t(language, "dayStreak"), value: `${progress.streak}` },
                 { label: t(language, "wordsPractised"), value: progress.total_words },
                 { label: t(language, "accuracy"), value: `${progress.accuracy}%` },
               ].map((s) => (

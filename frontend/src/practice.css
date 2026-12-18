@@ -1,0 +1,9 @@
+/* Practice screen: two even columns, themed to the character colour */
+.practice-grid.practice-even { align-items: stretch; }
+.practice-panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 16px; border-radius: 24px; justify-content: center; }
+@media (min-width: 760px) { .practice-panel { padding: 24px; gap: 18px; } }
+.speed-row { display: flex; gap: 10px; }
+.speed-chip { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 10px; border-radius: 14px; border: 1.5px solid; font: 800 0.95rem Nunito, sans-serif; cursor: pointer; }
+.speed-chip:disabled { opacity: 0.6; cursor: not-allowed; }
+.mic-cta { min-height: 76px; }
+@media (min-width: 760px) { .mic-cta { min-height: 96px; } }
