@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
+import Splash from "./components/Splash";
 import { initMoonCursor, setCursorCharacter } from "./utils/moonCursor";
 import Homepage from "./components/Homepage";
 const Login = lazy(() => import("./components/Login"));
@@ -702,7 +703,7 @@ function AppInner() {
 
 export default function App() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<Splash />}>
       <AppInner />
     </Suspense>
   );

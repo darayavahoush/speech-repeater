@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { LIGHT_THEMES, DARK_THEMES, getSurface } from "../utils/themes";
-import logo from "../assets/images/logo.webp";
+import VaakifyMark from "./VaakifyMark";
+import ManasBadge from "./ManasBadge";
 import { API_BASE } from "../utils/config";
 
 /**
@@ -47,7 +48,7 @@ export default function ConsentScreen({ name, token, version, onAccepted, onDecl
     <div style={{ minHeight: "100vh", background: bg, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px" }}>
       <div style={{ width: "100%", maxWidth: "560px" }}>
         <div style={{ textAlign: "center", marginBottom: "20px" }}>
-          <img src={logo} alt="Vaakify" style={{ width: "56px", height: "56px", objectFit: "contain", marginBottom: "10px" }} />
+          <VaakifyMark size={56} style={{ display: "block", margin: "0 auto 10px auto" }} />
           <h1 style={{ fontFamily: font, fontSize: "1.6rem", fontWeight: 900, color: textColor, margin: "0 0 8px 0" }}>Parent or guardian, please read</h1>
           <p style={{ fontFamily: font, fontSize: "0.88rem", color: labelColor, margin: 0 }}>
             {name ? `Before ${name} starts, ` : "Before your child starts, "}we need an adult to agree to how voice recordings are used.
@@ -92,6 +93,7 @@ export default function ConsentScreen({ name, token, version, onAccepted, onDecl
             </button>
           </div>
         </div>
+        <div style={{ display: "flex", justifyContent: "center", marginTop: "22px" }}><ManasBadge /></div>
       </div>
     </div>
   );

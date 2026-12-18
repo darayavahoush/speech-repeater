@@ -7,6 +7,8 @@
 //  - respects "reduce motion": crescent only, no sparkles
 // Call initMoonCursor() once (returns a cleanup fn) and setCursorCharacter(name) whenever it changes.
 
+import { calmNow } from "./calm";
+
 const DEFAULT_COLORS = { a: "#F5C04A", b: "#E8825A" };
 
 // Optional hand-picked colours per character (upper-case name -> [main, second]).
@@ -123,7 +125,7 @@ export function initMoonCursor() {
   };
 
   const spark = (px, py, spread, big) => {
-    if (reduce || live > 30) return;
+    if (reduce || calmNow() || live > 30) return;
     const el = document.createElement("i");
     el.className = "mc-sp";
     const ang = Math.random() * Math.PI * 2;

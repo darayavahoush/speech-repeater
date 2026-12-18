@@ -1,5 +1,6 @@
 import { useState } from "react";
-import logo from "../assets/images/logo.webp";
+import VaakifyMark from "./VaakifyMark";
+import ManasBadge from "./ManasBadge";
 import { getAccounts, forgetAccount } from "../utils/accounts";
 import { SoundWave, Cast } from "./AuthAside";
 import "../auth.css";
@@ -50,7 +51,7 @@ export default function WhoIsContinuing({ onPick, onAddAccount, onBack }) {
 
       {onBack && <button className="who-back" onClick={onBack}>← Home</button>}
 
-      <img className="who-logo" src={logo} alt="Vaakify" />
+      <VaakifyMark className="who-logo" size={72} />
       <h1 className="who-title">{managing ? "Manage profiles" : "Who's continuing?"}</h1>
       <p className="who-sub">{managing ? "Pick a profile to remove it from this device." : "Pick your profile to jump back in."}</p>
 
@@ -96,6 +97,7 @@ export default function WhoIsContinuing({ onPick, onAddAccount, onBack }) {
           : "You'll enter your password after picking a profile, so your progress stays private."}
       </p>
 
+      <ManasBadge style={{ position: "relative", zIndex: 1, marginTop: "26px" }} />
       <Cast />
     </div>
   );

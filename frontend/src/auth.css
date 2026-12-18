@@ -46,7 +46,7 @@
 .auth-shell { min-height: 100vh; display: flex; flex-direction: column; }
 .auth-aside { position: relative; overflow: hidden; text-align: center; color: var(--cream); padding: 16px 18px 40px; clip-path: ellipse(140% 100% at 50% 0); background: radial-gradient(520px 320px at 70% 80%, rgba(217,178,106,0.2), transparent 65%), linear-gradient(170deg, #2D1D18 0%, #1D1411 100%); }
 .auth-brand { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 10px; font: 600 1.5rem Fraunces, serif; color: var(--gold-soft); }
-.auth-brand img { width: 44px; height: 44px; object-fit: contain; }
+.auth-brand svg { width: 44px; height: 44px; }
 .auth-aside-body { display: none; }
 .auth-main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px 14px 18px; }
 .auth-form-wrap { width: 100%; max-width: 400px; position: relative; z-index: 1; }
@@ -54,7 +54,7 @@
 @media (min-width: 900px) {
   .auth-shell { flex-direction: row; }
   .auth-aside { flex: 0 0 46%; clip-path: none; text-align: left; padding: 40px 48px 0; display: flex; flex-direction: column; justify-content: space-between; }
-  .auth-brand img { width: 52px; height: 52px; }
+  .auth-brand svg { width: 52px; height: 52px; }
   .auth-aside-body { display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 1; margin-top: 8vh; }
   .auth-quote { font: 700 clamp(2rem, 3.2vw, 2.9rem)/1.08 Fraunces, serif; color: var(--cream); margin: 0; max-width: 11em; }
   .auth-quote-sub { font: 400 1.05rem/1.6 Nunito, sans-serif; color: var(--cream-dim); margin: 0; max-width: 24em; }
@@ -134,7 +134,7 @@
 /* ── Profile picker (night + gold) ── */
 .who-page { position: relative; min-height: 100vh; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px 150px; color: var(--cream); background: radial-gradient(700px 420px at 50% 28%, rgba(217,178,106,0.22), transparent 65%), radial-gradient(600px 400px at 85% 100%, rgba(217,178,106,0.12), transparent 70%), linear-gradient(170deg, #2D1D18 0%, #1D1411 100%); }
 .who-page .hp-wave { top: auto; bottom: 2%; height: 150px; opacity: 0.35; pointer-events: none; z-index: 0; }
-.who-logo { position: relative; z-index: 1; width: 76px; height: 76px; object-fit: contain; margin-bottom: 10px; filter: drop-shadow(0 0 22px rgba(217,178,106,0.45)); }
+.who-logo { position: relative; z-index: 1; width: 76px; height: 76px; margin-bottom: 10px; filter: drop-shadow(0 0 22px rgba(217,178,106,0.45)); }
 .who-title { position: relative; z-index: 1; font: 700 clamp(2rem, 5.4vw, 3rem)/1.1 Fraunces, serif; color: var(--cream); margin: 0 0 6px; text-align: center; }
 .who-sub { position: relative; z-index: 1; font: 500 1rem Nunito, sans-serif; color: var(--cream-dim); margin: 0 0 34px; text-align: center; }
 .who-row { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; max-width: 760px; }

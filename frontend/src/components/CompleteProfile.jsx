@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { LIGHT_THEMES, DARK_THEMES, getSurface } from "../utils/themes";
-import logo from "../assets/images/logo.webp";
+import VaakifyMark from "./VaakifyMark";
+import ManasBadge from "./ManasBadge";
 import { API_BASE } from "../utils/config";
 
 const BACKEND_URL = API_BASE;
@@ -109,7 +110,7 @@ export default function CompleteProfile({ name, token, needsMobile, needsEmail, 
     <div style={{ minHeight: "100vh", background: bg, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px" }}>
       <div style={{ width: "100%", maxWidth: "380px" }}>
         <div style={{ textAlign: "center", marginBottom: "14px" }}>
-          <img src={logo} alt="Vaakify" style={{ width: "56px", height: "56px", objectFit: "contain", marginBottom: "10px" }} />
+          <VaakifyMark size={56} style={{ display: "block", margin: "0 auto 10px auto" }} />
           <h1 style={{ fontFamily: font, fontSize: "1.7rem", fontWeight: 900, color: textColor, margin: "0 0 8px 0" }}>{title}</h1>
           <p style={{ fontFamily: font, fontSize: "0.88rem", color: labelColor, margin: 0 }}>
             {name ? `Hi ${name}! ` : ""}{blurb}
@@ -173,6 +174,7 @@ export default function CompleteProfile({ name, token, needsMobile, needsEmail, 
         <p style={{ textAlign: "center", marginTop: "18px" }}>
           <button onClick={onLogout} style={{ ...link, color: labelColor, textDecoration: "underline" }}>Not you? Log out</button>
         </p>
+        <div style={{ display: "flex", justifyContent: "center", marginTop: "22px" }}><ManasBadge /></div>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import "../auth.css";
 import { CHARACTERS } from "../assets/characters";
-import logo from "../assets/images/logo.webp";
+import VaakifyMark from "./VaakifyMark";
+import ManasBadge from "./ManasBadge";
 
 // A voice waveform in gold, echoing the line-art in the logo.
 export function SoundWave({ className = "" }) {
@@ -34,9 +35,10 @@ export default function AuthAside() {
   return (
     <aside className="auth-aside">
       <div className="auth-brand">
-        <img src={logo} alt="" />
+        <VaakifyMark size={44} />
         <span>Vaakify</span>
       </div>
+      <ManasBadge style={{ position: "relative", zIndex: 1, alignSelf: "flex-start", marginTop: "14px" }} />
       <div className="auth-aside-body">
         <p className="auth-quote">Say it again, with someone in your corner.</p>
         <p className="auth-quote-sub">Your practice buddy is ready when you are.</p>

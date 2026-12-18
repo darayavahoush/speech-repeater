@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { LIGHT_THEMES, DARK_THEMES, getSurface } from "../utils/themes";
-import logo from "../assets/images/logo.webp";
+import VaakifyMark from "./VaakifyMark";
+import ManasBadge from "./ManasBadge";
 import { API_BASE } from "../utils/config";
 
 const BACKEND_URL = API_BASE;
@@ -127,7 +128,7 @@ export default function PhoneAuth({ onAuthed, onGoBack, darkMode }) {
     <div style={{ minHeight: "100vh", background: bgGradient, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px" }}>
       <div style={{ width: "100%", maxWidth: "380px" }}>
         <div style={{ textAlign: "center", marginBottom: "14px" }}>
-          <img src={logo} alt="Vaakify" style={{ width: "64px", height: "64px", objectFit: "contain", marginBottom: "10px", display: "block", marginLeft: "auto", marginRight: "auto" }} />
+          <VaakifyMark size={64} style={{ display: "block", margin: "0 auto 10px auto" }} />
           <h1 style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.9rem", fontWeight: 900, color: textColor, margin: "0 0 8px 0" }}>
             {step === "mobile" && "Sign in with phone"}
             {step === "code" && "Enter the code"}
@@ -245,6 +246,7 @@ export default function PhoneAuth({ onAuthed, onGoBack, darkMode }) {
             ← Back
           </button>
         </div>
+        <div style={{ display: "flex", justifyContent: "center", marginTop: "22px" }}><ManasBadge /></div>
       </div>
     </div>
   );

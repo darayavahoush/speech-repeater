@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { LIGHT_THEMES, DARK_THEMES, getSurface } from "../utils/themes";
 import { API_BASE } from "../utils/config";
-import logo from "../assets/images/logo.webp";
+import VaakifyMark from "./VaakifyMark";
+import ManasBadge from "./ManasBadge";
 
 function loadRazorpayCheckout() {
   if (window.Razorpay) return Promise.resolve(true);
@@ -146,8 +147,8 @@ export default function Paywall({ name, darkMode, sessionToken, expired, backLab
       <div style={{ width: "100%", maxWidth: "960px" }}>
 
         <div style={{ textAlign: "center", marginBottom: "36px" }}>
-          <div style={{ width: "56px", height: "56px", borderRadius: "50%", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 10px auto" }}>
-            <img src={logo} alt="Vaakify" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+          <div style={{ width: "56px", height: "56px", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 10px auto" }}>
+            <VaakifyMark size={56} style={{ display: "block", margin: "0 auto" }} />
           </div>
           <h1 style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.9rem", fontWeight: 900, color: textColor, margin: "0 0 8px 0" }}>
             {expired && name ? `${name}'s free trial has ended` : "Choose your plan"}
@@ -245,6 +246,7 @@ export default function Paywall({ name, darkMode, sessionToken, expired, backLab
         <p style={{ textAlign: "center", color: labelColor, fontSize: "0.8rem", marginTop: "14px", fontFamily: "Nunito, sans-serif" }}>
           One-time pass, no surprise auto-charges. Secure payment powered by Razorpay.
         </p>
+        <div style={{ display: "flex", justifyContent: "center", marginTop: "22px" }}><ManasBadge /></div>
       </div>
     </div>
   );

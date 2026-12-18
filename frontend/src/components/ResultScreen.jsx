@@ -7,6 +7,7 @@ import { friendlyPhoneme } from "../utils/phonemeMap";
 import { displayPhoneme } from "../utils/phonemeMapIndic";
 import { getTheme, getSurface } from "../utils/themes";
 import { API_BASE } from "../utils/config";
+import { calmNow } from "../utils/calm";
 
 export default function ResultScreen({ character, language = "english", result, onRetry, onNextWord, onDrill, childAudioUrl, darkMode }) {
   const char = CHARACTERS[character];
@@ -186,9 +187,9 @@ export default function ResultScreen({ character, language = "english", result, 
 
 // Counts up from 0 so the score feels earned. Jumps straight to the number with reduced motion.
 function useCountUp(target, ms = 1000) {
-  const [v, setV] = useState(() => (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? target : 0));
+  const [v, setV] = useState(() => (typeof window !== "undefined" && calmNow() ? target : 0));
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (calmNow()) return;
     let raf = 0, t0 = 0;
     const step = (now) => {
       if (!t0) t0 = now;

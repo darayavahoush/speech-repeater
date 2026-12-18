@@ -4,6 +4,8 @@
 //  - respects "reduce motion": nothing moves, layers stay still
 // Call initParallax() once (returns a cleanup fn).
 
+import { calmNow } from "./calm";
+
 const FAR_TILE = 640;   // must match --px-far-tile in parallax.css
 const NEAR_TILE = 480;  // must match --px-near-tile in parallax.css
 
@@ -22,6 +24,7 @@ export function initParallax() {
   const clamp = (v) => Math.max(-1, Math.min(1, v));
 
   const onMove = (e) => {
+    if (calmNow()) return;
     if (e.pointerType === "touch") return;
     if (performance.now() - tiltSeen < 1500) return;
     tx = clamp((e.clientX / window.innerWidth) * 2 - 1);
@@ -29,6 +32,7 @@ export function initParallax() {
     start();
   };
   const onTilt = (e) => {
+    if (calmNow()) return;
     if (e.gamma == null || e.beta == null) return;
     tiltSeen = performance.now();
     tx = clamp(e.gamma / 30);

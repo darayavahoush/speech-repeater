@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { LIGHT_THEMES, DARK_THEMES, getSurface } from "../utils/themes";
-import logo from "../assets/images/logo.webp";
+import VaakifyMark from "./VaakifyMark";
+import ManasBadge from "./ManasBadge";
 import GoogleAuthButton from "./GoogleAuthButton";
 import PasswordInput from "./PasswordInput";
 import { API_BASE } from "../utils/config";
@@ -142,8 +143,8 @@ export default function Signup({ onSignup, onGoToLogin, onGoToPhoneAuth, onSeePl
       <div style={{ width: "100%", maxWidth: "380px", position: "relative", zIndex: 1 }}>
 
         <div style={{ textAlign: "center", marginBottom: "14px" }}>
-          <div style={{ width: "64px", height: "64px", borderRadius: "50%", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 10px auto" }}>
-            <img src={logo} alt="Vaakify" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+          <div style={{ width: "64px", height: "64px", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 10px auto" }}>
+            <VaakifyMark size={56} style={{ display: "block", margin: "0 auto" }} />
           </div>
           <h1 style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.9rem", fontWeight: 900, color: textColor, margin: "0 0 6px 0" }}>
             Start your free trial
@@ -232,6 +233,7 @@ export default function Signup({ onSignup, onGoToLogin, onGoToPhoneAuth, onSeePl
             </button>
           </p>
         </div>
+        <div style={{ display: "flex", justifyContent: "center", marginTop: "22px" }}><ManasBadge /></div>
       </div>
       <style>{`
         input:-webkit-autofill,

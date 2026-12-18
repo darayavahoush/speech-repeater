@@ -2,7 +2,8 @@ import InstructionToggle from "./InstructionToggle";
 import { useState, useEffect } from "react";
 import { LANGUAGES } from "../utils/i18n";
 import { LIGHT_THEMES, DARK_THEMES, getSurface } from "../utils/themes";
-import logo from "../assets/images/logo.webp";
+import VaakifyMark from "./VaakifyMark";
+import ManasBadge from "./ManasBadge";
 
 const LANG_THEMES_LIGHT = {
   english: { bg: "#EEF4FB", accent: "#5B9BD5", text: "#1A3A5C", card: "#DDEAF7" },
@@ -38,7 +39,7 @@ export default function LanguageSelect({ onSelect, darkMode, englishUi, onInstru
 
         {/* Logo / Title */}
         <div style={{ textAlign: "center", marginBottom: "18px" }}>
-          <img src={logo} alt="Vaakify" style={{ width: "72px", height: "72px", objectFit: "contain", marginBottom: "12px", display: "block", marginLeft: "auto", marginRight: "auto" }} />
+          <VaakifyMark size={72} style={{ display: "block", margin: "0 auto 12px auto" }} />
           <h1 style={{ fontFamily: "Nunito, sans-serif", fontSize: "2.2rem", fontWeight: 900, color: theme.text, margin: "0 0 8px 0", transition: "color 0.5s" }}>
             Vaakify
           </h1>
@@ -106,6 +107,7 @@ export default function LanguageSelect({ onSelect, darkMode, englishUi, onInstru
             ? (englishUi ? "Continue →" : selected === "hindi" ? "आगे बढ़ें →" : selected === "kannada" ? "ಮುಂದುವರಿಯಿರಿ →" : "Continue →")
             : "Select a language to continue"}
         </button>
+        <div style={{ display: "flex", justifyContent: "center", marginTop: "22px" }}><ManasBadge /></div>
       </div>
     </div>
   );
