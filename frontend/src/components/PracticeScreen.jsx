@@ -204,7 +204,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
             const current = imgs[idx];
             return (
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", width: "100%" }}>
-                <div className="fx-tilt" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", minHeight: "clamp(200px, 34dvh, 320px)", width: "100%", background: "rgba(255,250,240,0.95)", borderRadius: "22px", padding: "14px" }}>
+                <div className="fx-tilt" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", minHeight: "clamp(150px, 27dvh, 280px)", width: "100%", background: "rgba(255,250,240,0.95)", borderRadius: "22px", padding: "14px" }}>
                   {current?.pair ? (
                     <>
                       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
@@ -220,7 +220,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
                       )}
                     </>
                   ) : current ? (
-                    <img src={"data:image/png;base64," + current.image_base64} alt={current.label} style={{ width: "clamp(140px, 24dvh, 240px)", height: "clamp(140px, 24dvh, 240px)", objectFit: "contain", borderRadius: "16px" }} />
+                    <img src={"data:image/png;base64," + current.image_base64} alt={current.label} style={{ width: "clamp(120px, 21dvh, 220px)", height: "clamp(120px, 21dvh, 220px)", objectFit: "contain", borderRadius: "16px" }} />
                   ) : sentencePics.length > 0 ? (
                     <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", justifyContent: "center", alignItems: "flex-end" }}>
                       {sentencePics.map((p) => (
@@ -250,7 +250,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
           })()}
 
           <div style={{ textAlign: "center" }}>
-            <p className="fx-pop clickable" role="button" tabIndex={0} title={t(language, "playing")} onClick={() => { if (!playingChar) { setSpeed(1.0); playWord(1.0); } }} onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && !playingChar) { e.preventDefault(); setSpeed(1.0); playWord(1.0); } }} style={{ display: "inline-block", fontFamily: "Nunito, sans-serif", fontSize: "clamp(2.6rem, 6dvh, 3.4rem)", fontWeight: 800, color: th.text, margin: 0, letterSpacing: "0.01em" }}>{wordData?.word}</p>
+            <p className="fx-pop clickable" role="button" tabIndex={0} title={t(language, "playing")} onClick={() => { if (!playingChar) { setSpeed(1.0); playWord(1.0); } }} onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && !playingChar) { e.preventDefault(); setSpeed(1.0); playWord(1.0); } }} style={{ display: "inline-block", fontFamily: "Nunito, sans-serif", fontSize: "clamp(2.2rem, 5.4dvh, 3.2rem)", fontWeight: 800, color: th.text, margin: 0, letterSpacing: "0.01em" }}>{wordData?.word}</p>
           </div>
 
           <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", justifyContent: "center" }}>
@@ -277,15 +277,15 @@ export default function PracticeScreen({ character, language = "english", wordDa
         </div>
 
         {selectedPhoneme && (
-          <div style={{ width: "100%", boxSizing: "border-box", background: getSurface(darkMode, 0.7), border: `1.5px solid ${th.accent}33`, borderRadius: "16px", padding: "24px 20px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "20px" }}>
+          <div style={{ width: "100%", boxSizing: "border-box", background: getSurface(darkMode, 0.7), border: `1.5px solid ${th.accent}33`, borderRadius: "16px", padding: "14px 16px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "10px" }}>
             {cardLoading && <p style={{ color: th.sub, fontSize: "0.8rem", margin: 0, textAlign: "center" }}>{t(language, "loading")}</p>}
             {!cardLoading && phonemeCard && (
               <>
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "16px", width: "100%", minHeight: "180px" }}>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", width: "100%" }}>
                   {phonemeCard.mouth_svg && (
-                    <div style={{ width: "260px", height: "210px", flexShrink: 0 }} dangerouslySetInnerHTML={{ __html: phonemeCard.mouth_svg }} />
+                    <div className="mouth-svg" dangerouslySetInnerHTML={{ __html: phonemeCard.mouth_svg }} />
                   )}
-                  <p style={{ color: th.sub, fontSize: "1.05rem", margin: 0, lineHeight: 1.7, textAlign: "center", borderLeft: "none", paddingLeft: 0, width: "100%" }}>
+                  <p style={{ color: th.sub, fontSize: "1rem", margin: 0, lineHeight: 1.5, textAlign: "center", borderLeft: "none", paddingLeft: 0, width: "100%" }}>
                     {phonemeCard.tip}
                   </p>
                 </div>
@@ -303,6 +303,19 @@ export default function PracticeScreen({ character, language = "english", wordDa
         </div>
 
         <div className="practice-panel fx-spot fx-in" style={{ background: `linear-gradient(165deg, ${th.card}AA 0%, ${th.bg} 100%)`, border: `1.5px solid ${th.accent}55` }}>
+        {phase !== "loading" && (
+          <div className={`buddy-stage${playingChar ? " talking" : ""}`} style={{ "--wa": th.accent }}>
+            <img className="buddy-img clickable" src={char.image} alt="" onClick={() => { if (!playingChar) { setSpeed(1.0); playWord(1.0); } }} />
+            <div className="buddy-side">
+              <p className="buddy-bubble" style={{ margin: 0, background: th.card, borderColor: `${th.accent}66`, color: th.text }}>
+                {phase === "record" && isRecording ? t(language, "buddyRecording") : t(language, "buddyListen", char.name)}
+              </p>
+              <div className="wait-eq" aria-hidden="true">
+                {Array.from({ length: 9 }, (_, k) => <i key={k} style={{ "--k": k }} />)}
+              </div>
+            </div>
+          </div>
+        )}
         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           <div className="speed-row">
             <button onClick={() => { setSpeed(0.5); playWord(0.5); }} disabled={playingChar} className="speed-chip fx-pop" style={{ background: th.card, borderColor: `${th.accent}55`, color: th.text }}>
@@ -381,6 +394,9 @@ export default function PracticeScreen({ character, language = "english", wordDa
             language={language}
             color={th.text}
             subColor={th.sub}
+            accent={th.accent}
+            cardBg={th.card}
+            tiles={(wordData?.phonemes || []).map((p) => (language === "english" ? friendlyPhoneme(p) : (displayPhoneme(p, language)?.label || p)))}
             status={waitStage === 0 ? t(language, "listening", char.name) : t(language, waitStage === 1 ? "waitLonger" : "waitLongest")}
           />
         )}

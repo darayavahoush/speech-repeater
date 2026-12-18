@@ -330,6 +330,10 @@ const EXTRA = {
     "tut7": "If a sound needs a bit more work, we'll do some extra practice together to help you master it.",
     hearName: (name) => `🔊 Hear ${name}`,
     listening: (name) => `Got it! ${name} is listening... 🎧`,
+    buddyListen: (name) => `Listen to ${name}, then tap the mic!`,
+    buddyRecording: "I'm listening... say it now!",
+    menuTitle: "Menu",
+    waitCaps: (name) => [`${name} is listening carefully 🎧`, "Tap the sounds while you wait! 👆", "Almost there... ✨"],
   },
   hindi: {
     "robotic": "रोबोट",
@@ -401,6 +405,10 @@ const EXTRA = {
     "tut7": "अगर किसी आवाज़ में मुश्किल हो, तो हम मिलकर उसका और अभ्यास करेंगे।",
     hearName: (name) => `🔊 ${name} को सुनें`,
     listening: (name) => `ठीक है! ${name} सुन रहा है... 🎧`,
+    buddyListen: (name) => `पहले ${name} को सुनो, फिर माइक दबाओ!`,
+    buddyRecording: "मैं सुन रहा हूँ... अब बोलो!",
+    menuTitle: "मेनू",
+    waitCaps: (name) => [`${name} ध्यान से सुन रहा है 🎧`, "इंतज़ार करते हुए आवाज़ें दबाओ! 👆", "बस होने ही वाला है... ✨"],
   },
   kannada: {
     "robotic": "ರೋಬೋಟ್",
@@ -472,6 +480,10 @@ const EXTRA = {
     "tut7": "ಯಾವುದಾದರೂ ಧ್ವನಿ ಕಷ್ಟವಾದರೆ, ನಾವು ಜೊತೆಯಾಗಿ ಅದನ್ನು ಇನ್ನಷ್ಟು ಅಭ್ಯಾಸ ಮಾಡೋಣ.",
     hearName: (name) => `🔊 ${name} ಅನ್ನು ಕೇಳಿ`,
     listening: (name) => `ಸರಿ! ${name} ಕೇಳುತ್ತಿದ್ದಾರೆ... 🎧`,
+    buddyListen: (name) => `ಮೊದಲು ${name} ಅವರನ್ನು ಕೇಳಿ, ನಂತರ ಮೈಕ್ ಒತ್ತಿ!`,
+    buddyRecording: "ನಾನು ಕೇಳುತ್ತಿದ್ದೇನೆ... ಈಗ ಹೇಳಿ!",
+    menuTitle: "ಮೆನು",
+    waitCaps: (name) => [`${name} ಗಮನವಿಟ್ಟು ಕೇಳುತ್ತಿದ್ದಾರೆ 🎧`, "ಕಾಯುತ್ತಿರುವಾಗ ಶಬ್ದಗಳನ್ನು ಒತ್ತಿ! 👆", "ಇನ್ನೇನು ಮುಗಿಯಿತು... ✨"],
   },
 };
 for (const lang in EXTRA) Object.assign(UI[lang], EXTRA[lang]);

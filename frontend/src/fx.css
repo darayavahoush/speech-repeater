@@ -25,7 +25,7 @@
 .fx-cta::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,0.35), transparent); transform: skewX(-18deg); animation: fxSweep 3.2s ease-in-out infinite; pointer-events: none; }
 
 /* ── Waiting stage (lilac-chaser illusion) ── */
-.wait-stage { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 14px 8px 6px; }
+.wait-stage { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 6px 2px; width: 100%; }
 .chaser { --sz: clamp(190px, 30dvh, 250px); position: relative; width: var(--sz); height: var(--sz); border-radius: 50%; background: radial-gradient(circle at 50% 40%, #e6e3dd, #c2beb6); box-shadow: 0 12px 32px rgba(0,0,0,0.35), inset 0 0 0 3px rgba(255,255,255,0.35); }
 .chaser i { position: absolute; left: 50%; top: 50%; width: calc(var(--sz) * 0.14); height: calc(var(--sz) * 0.14); margin: calc(var(--sz) * -0.07); border-radius: 50%; background: radial-gradient(circle, #ff52cc 55%, #ff8ade 100%); filter: blur(0.8px); transform: rotate(calc(var(--i) * 30deg)) translateY(calc(var(--sz) * -0.34)); animation: chase 1.2s linear infinite; animation-delay: calc(var(--i) * -0.1s); }
 @keyframes chase { 0%, 8% { opacity: 0; } 8.01%, 100% { opacity: 1; } }
@@ -49,9 +49,10 @@
 .rs-star.off { filter: grayscale(1) opacity(0.35); }
 .rs-says { margin: 0; font: 700 0.85rem Nunito, sans-serif; letter-spacing: 0.06em; opacity: 0.85; }
 .rs-msg { margin: 0; font: 800 clamp(1.15rem, 2.6vw, 1.5rem)/1.35 Nunito, sans-serif; }
-.rs-ring { position: relative; width: 112px; height: 112px; flex: none; }
+.rs-ring { --r: 124px; position: relative; width: var(--r); height: var(--r); flex: none; }
 .rs-ring svg { width: 100%; height: 100%; rotate: -90deg; }
-.rs-ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 900 1.9rem Nunito, sans-serif; }
+.rs-ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 900 calc(var(--r) * 0.3)/1 Nunito, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.rs-ring b small { font-size: 0.55em; margin-left: 1px; font-weight: 800; }
 .rs-chip { animation: starPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.9s both; }
 .rs-ph { animation: chipIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(0.35s + var(--d, 0) * 0.09s); transition: scale 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
 .rs-ph:hover { scale: 1.12; rotate: -2deg; }
@@ -84,3 +85,44 @@
 .dock-trigger:hover .dock-badge { rotate: 180deg; }
 @keyframes dockRing { 0%, 100% { box-shadow: 0 0 0 2px var(--ring), 0 8px 22px -8px var(--ring); } 50% { box-shadow: 0 0 0 2px var(--ring), 0 0 0 8px color-mix(in srgb, var(--ring) 18%, transparent), 0 8px 22px -8px var(--ring); } }
 @media (prefers-reduced-motion: reduce) { .dock-avatar, .dock-disc img { animation: none !important; } }
+
+
+/* ── Waiting scene: buddy on a glowing stage, orbiting sparkles, a live "sound bar", tappable sound tiles ── */
+.wait-scene { --sz: clamp(124px, 21dvh, 200px); position: relative; width: var(--sz); height: var(--sz); display: flex; align-items: center; justify-content: center; }
+.wait-glow { position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(circle, var(--wa) 0%, transparent 68%); opacity: 0.55; animation: waitGlow 2.6s ease-in-out infinite; }
+.wait-orbit { position: absolute; inset: 0; animation: orbitSpin 9s linear infinite; }
+.wait-orbit i { position: absolute; left: 50%; top: 50%; width: 1.2rem; height: 1.2rem; margin: -0.6rem; font-style: normal; font-size: 1.15rem; line-height: 1.2rem; text-align: center; color: var(--wa); transform: rotate(var(--a)) translateY(calc(var(--sz) * -0.46)) rotate(calc(var(--a) * -1)); }
+.wait-orbit i span { display: block; animation: orbitUp 9s linear infinite; }
+.wait-orbit i:nth-child(even) { color: #F3D27A; }
+.wait-buddy { position: relative; width: 56%; height: 56%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,0.4)); animation: waitBreath 2.2s ease-in-out infinite; }
+.wait-buddy.hop { animation: waitHop 0.5s ease-out; }
+.wait-eq { display: flex; align-items: flex-end; justify-content: center; gap: 5px; height: 22px; }
+.wait-eq i { width: 6px; border-radius: 3px; background: var(--wa); height: 100%; transform-origin: 50% 100%; animation: eqBar 0.9s ease-in-out infinite; animation-delay: calc(var(--k) * -0.13s); opacity: 0.9; }
+.wait-tiles { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.wait-tile { min-width: 48px; min-height: 48px; padding: 6px 14px; border-radius: 14px; border: 1.5px solid; font: 800 1.35rem/1 Nunito, sans-serif; cursor: pointer; transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease; }
+.wait-tile.lit { transform: translateY(-4px) scale(1.08); box-shadow: 0 8px 20px -6px var(--wa); }
+.wait-tile.pop { animation: tilePop 0.35s ease-out; }
+@keyframes waitGlow { 0%, 100% { transform: scale(0.92); opacity: 0.4; } 50% { transform: scale(1.06); opacity: 0.7; } }
+@keyframes orbitSpin { to { rotate: 360deg; } }
+@keyframes orbitUp { to { rotate: -360deg; } }
+@keyframes waitHop { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-16px) scale(1.06, 0.96); } 70% { transform: translateY(0) scale(0.96, 1.05); } 100% { transform: translateY(0) scale(1); } }
+@keyframes eqBar { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
+@keyframes tilePop { 0% { transform: scale(1); } 40% { transform: scale(1.22) rotate(-4deg); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .wait-glow, .wait-orbit, .wait-orbit i, .wait-buddy, .wait-eq i, .wait-tile { animation: none !important; transition: none; } }
+
+/* ── Practice: buddy stage fills the quiet space in the right panel ── */
+.buddy-stage { flex: 1 1 auto; min-height: 96px; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 4px 2px; }
+.buddy-img { flex: none; width: clamp(84px, 16dvh, 150px); height: clamp(84px, 16dvh, 150px); object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,0.35)); animation: waitBreath 2.6s ease-in-out infinite; }
+.buddy-stage.talking .buddy-img { animation: waitHop 0.6s ease-in-out infinite; }
+.buddy-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.buddy-bubble { position: relative; padding: 12px 16px; border-radius: 18px 18px 18px 4px; border: 1.5px solid; font: 800 1.02rem/1.35 Nunito, sans-serif; max-width: 260px; }
+.buddy-stage .wait-eq { height: 22px; justify-content: flex-start; opacity: 0.35; transition: opacity 0.2s ease; }
+.buddy-stage.talking .wait-eq { opacity: 1; }
+@media (max-width: 759px) { .buddy-stage { display: none; } }
+@media (prefers-reduced-motion: reduce) { .buddy-img, .buddy-stage.talking .buddy-img { animation: none !important; } }
+
+/* phones: a smaller hero so the score and the Next button come into view sooner */
+@media (max-width: 759px) {
+  .rs-hero { padding: 14px 14px; gap: 8px; }
+  .rs-char { width: clamp(96px, 16dvh, 150px); height: clamp(96px, 16dvh, 150px); }
+}

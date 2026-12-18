@@ -94,7 +94,7 @@ export default function ResultScreen({ character, language = "english", result, 
                   <circle cx="56" cy="56" r="46" fill="none" stroke={`${th.accent}26`} strokeWidth="9" />
                   <circle cx="56" cy="56" r="46" fill="none" stroke={scoreColor} strokeWidth="9" strokeLinecap="round" strokeDasharray={RING} strokeDashoffset={RING * (1 - shown / 100)} />
                 </svg>
-                <b style={{ color: scoreColor }}>{shown}%</b>
+                <b style={{ color: scoreColor }}>{shown}<small>%</small></b>
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p style={{ ...label, margin: "0 0 8px 0" }}>{t(language, "overallScore")}</p>

@@ -3,8 +3,11 @@
 .practice-panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 16px; border-radius: 24px; justify-content: center; }
 @media (min-width: 760px) { .practice-panel { padding: 24px; gap: 18px; } }
 .speed-row { display: flex; gap: 10px; }
-.speed-chip { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 16px 10px; border-radius: 16px; border: 1.5px solid; font: 700 1.05rem Nunito, sans-serif; transition: transform 0.12s ease; cursor: pointer; }
+.speed-chip { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 10px; min-height: 52px; border-radius: 16px; border: 1.5px solid; font: 700 1.05rem Nunito, sans-serif; transition: transform 0.12s ease; cursor: pointer; }
 .speed-chip:disabled { opacity: 0.6; cursor: not-allowed; }
 .mic-cta { min-height: 76px; }
 @media (min-width: 760px) { .mic-cta { min-height: 96px; } }
 .speed-chip:not(:disabled):hover { transform: translateY(-2px); }
+.mouth-svg { width: clamp(170px, 30dvh, 260px); aspect-ratio: 260 / 210; flex: none; }
+.mouth-svg svg { width: 100%; height: 100%; }
+.practice-even > .practice-col > div:first-child { flex: 1 1 auto; justify-content: center; }
