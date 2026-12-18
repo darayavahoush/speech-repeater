@@ -22,3 +22,39 @@ def test_prompt_cleans_whitespace_and_caps_length():
 def test_word_prompt_forbids_abstract_pictures():
     p = build_prompt("blink")
     assert "eyes shut" in p and "never draw only abstract" in p
+
+
+def test_scene_replaces_word_wording():
+    p = build_prompt("blink", scene="A smiling child, close-up, eyes shut.")
+    assert p.endswith("Draw exactly this scene: A smiling child, close-up, eyes shut.")
+    assert "It shows:" not in p
+
+
+def test_describer_is_off_without_settings(monkeypatch):
+    from app.services.image import scene
+    monkeypatch.delenv("AZURE_SCENE_DEPLOYMENT", raising=False)
+    assert scene.describe_scene("blink") is None
+
+
+def test_describer_returns_clean_scene_and_survives_errors(monkeypatch):
+    from app.services.image import scene
+    for k, v in {"AZURE_IMAGE_ENDPOINT": "https://x.openai.azure.com", "AZURE_IMAGE_KEY": "k", "AZURE_SCENE_DEPLOYMENT": "scene"}.items():
+        monkeypatch.setenv(k, v)
+    sent = {}
+
+    class Res:
+        def raise_for_status(self): pass
+        def json(self): return {"choices": [{"message": {"content": ' "A child\n with eyes shut." '}}]}
+
+    def fake_post(url, **kw):
+        sent.update(url=url, **kw)
+        return Res()
+
+    monkeypatch.setattr(scene.requests, "post", fake_post)
+    assert scene.describe_scene("blink") == "A child with eyes shut."
+    assert sent["url"].endswith("/openai/v1/chat/completions") and sent["json"]["model"] == "scene"
+    assert 'The word is: "blink"' in sent["json"]["messages"][1]["content"]
+
+    def boom(url, **kw): raise RuntimeError("down")
+    monkeypatch.setattr(scene.requests, "post", boom)
+    assert scene.describe_scene("blink") is None

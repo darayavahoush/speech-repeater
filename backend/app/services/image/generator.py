@@ -10,6 +10,7 @@ import requests
 from app.core.database import SessionLocal, engine
 from app.core.models import GeneratedImage
 from app.services.image.card_prompt import build_prompt
+from app.services.image.scene import describe_scene
 
 _table_ready = False
 
@@ -39,10 +40,11 @@ def card_for_ex(text: str, language: str, english: str, allow_new: bool = True, 
     deployment = os.getenv("AZURE_IMAGE_DEPLOYMENT")
     if not (allow_new and endpoint and api_key and deployment):
         return None, False
+    scene = describe_scene(english, is_sentence)  # None if not configured or it fails: then the plain prompt is used
     try:
         res = requests.post(f"{endpoint.rstrip('/')}/openai/v1/images/generations",
                             headers={"api-key": api_key},
-                            json={"model": deployment, "prompt": build_prompt(english, is_sentence), "size": "1024x1024"},
+                            json={"model": deployment, "prompt": build_prompt(english, is_sentence, scene), "size": "1024x1024"},
                             timeout=120)
         res.raise_for_status()
         raw = base64.b64decode(res.json()["data"][0]["b64_json"])
