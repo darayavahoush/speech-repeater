@@ -22,7 +22,9 @@
     <meta name="twitter:description" content="An animated speech-practice companion for kids, with phoneme-level feedback in English, Hindi, and Kannada." />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Sans+Kannada:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Indic-script fonts load without blocking first paint -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Sans+Kannada:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Sans+Kannada:wght@400;600;700;800&display=swap"></noscript>
     <link rel="canonical" href="https://vaakify.manaslearning.com/" />
     <meta property="og:site_name" content="Vaakify" />
     <script type="application/ld+json">
@@ -38,7 +40,6 @@
     }
     </script>
     <meta name="msvalidate.01" content="B0E133F1B824F44116EC6351D7E3D205" />
-    <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
   </head>
   <body>
     <div id="root">

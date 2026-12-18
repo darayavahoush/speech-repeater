@@ -1,4 +1,4 @@
-import { GoogleLogin } from "@react-oauth/google";
+import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
 import { useState } from "react";
 import { API_BASE } from "../utils/config";
 
@@ -40,13 +40,15 @@ export default function GoogleAuthButton({ onSuccess, onError, darkMode }) {
 
   return (
     <div style={{ display: "flex", justifyContent: "center", opacity: loading ? 0.6 : 1, pointerEvents: loading ? "none" : "auto" }}>
-      <GoogleLogin
-        onSuccess={handleCredential}
-        onError={() => onError("Google sign-in was cancelled or failed.")}
-        theme={darkMode ? "filled_black" : "outline"}
-        shape="pill"
-        width="300"
-      />
+      <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
+        <GoogleLogin
+          onSuccess={handleCredential}
+          onError={() => onError("Google sign-in was cancelled or failed.")}
+          theme={darkMode ? "filled_black" : "outline"}
+          shape="pill"
+          width="300"
+        />
+      </GoogleOAuthProvider>
     </div>
   );
 }

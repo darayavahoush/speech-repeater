@@ -1,31 +1,31 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { initMoonCursor, setCursorCharacter } from "./utils/moonCursor";
 import Homepage from "./components/Homepage";
-import Login from "./components/Login";
-import Signup from "./components/Signup";
-import PhoneAuth from "./components/PhoneAuth";
-import Paywall from "./components/Paywall";
-import VerifyEmail from "./components/VerifyEmail";
-import CharacterSelect from "./components/CharacterSelect";
-import LanguageSelect from "./components/LanguageSelect";
-import Sidebar from "./components/Sidebar";
-import Tutorial from "./components/Tutorial";
-import SpotlightHint from "./components/SpotlightHint";
+const Login = lazy(() => import("./components/Login"));
+const Signup = lazy(() => import("./components/Signup"));
+const PhoneAuth = lazy(() => import("./components/PhoneAuth"));
+const Paywall = lazy(() => import("./components/Paywall"));
+const VerifyEmail = lazy(() => import("./components/VerifyEmail"));
+const CharacterSelect = lazy(() => import("./components/CharacterSelect"));
+const LanguageSelect = lazy(() => import("./components/LanguageSelect"));
+const Sidebar = lazy(() => import("./components/Sidebar"));
+const Tutorial = lazy(() => import("./components/Tutorial"));
+const SpotlightHint = lazy(() => import("./components/SpotlightHint"));
 import { getStoredDarkMode, setStoredDarkMode } from "./utils/themes";
-import TherapistInput from "./components/TherapistInput";
-import PracticeScreen from "./components/PracticeScreen";
-import ResultScreen from "./components/ResultScreen";
-import SentenceResult from "./components/SentenceResult";
-import DrillScreen from "./components/DrillScreen";
-import ProgressScreen from "./components/ProgressScreen";
-import Settings from "./components/Settings";
-import LegalPage from "./components/LegalPage";
-import ConsentScreen from "./components/ConsentScreen";
+const TherapistInput = lazy(() => import("./components/TherapistInput"));
+const PracticeScreen = lazy(() => import("./components/PracticeScreen"));
+const ResultScreen = lazy(() => import("./components/ResultScreen"));
+const SentenceResult = lazy(() => import("./components/SentenceResult"));
+const DrillScreen = lazy(() => import("./components/DrillScreen"));
+const ProgressScreen = lazy(() => import("./components/ProgressScreen"));
+const Settings = lazy(() => import("./components/Settings"));
+const LegalPage = lazy(() => import("./components/LegalPage"));
+const ConsentScreen = lazy(() => import("./components/ConsentScreen"));
 import { inputWord, translateWord } from "./utils/api";
 import { t as tr, setEnglishInstructions } from "./utils/i18n";
 import { API_BASE } from "./utils/config";
 import WhoIsContinuing from "./components/WhoIsContinuing";
-import CompleteProfile from "./components/CompleteProfile";
+const CompleteProfile = lazy(() => import("./components/CompleteProfile"));
 import { getAccounts, rememberAccount, forgetAccount, saveSession, getSession, clearSession, setLastActive, getLastActive, clearLastActive } from "./utils/accounts";
 
 const BACKEND_URL = API_BASE;
@@ -52,7 +52,7 @@ const SCREENS = {
   CONSENT: "consent",
 };
 
-export default function App() {
+function AppInner() {
   const [screen, setScreen] = useState(() => {
     const path = window.location.pathname.replace(/\/+$/, "");
     if (path === "/privacy") return SCREENS.PRIVACY;
@@ -697,5 +697,13 @@ export default function App() {
         </button>
       )}
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <Suspense fallback={null}>
+      <AppInner />
+    </Suspense>
   );
 }
