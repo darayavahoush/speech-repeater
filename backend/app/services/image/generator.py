@@ -44,7 +44,8 @@ def card_for_ex(text: str, language: str, english: str, allow_new: bool = True, 
     try:
         res = requests.post(f"{endpoint.rstrip('/')}/openai/v1/images/generations",
                             headers={"api-key": api_key},
-                            json={"model": deployment, "prompt": build_prompt(english, is_sentence, scene, hint), "size": "1024x1024"},
+                            json={"model": deployment, "prompt": build_prompt(english, is_sentence, scene, hint), "size": "1024x1024",
+                                  "quality": os.getenv("AZURE_IMAGE_QUALITY", "medium")},
                             timeout=120)
         res.raise_for_status()
         raw = base64.b64decode(res.json()["data"][0]["b64_json"])
