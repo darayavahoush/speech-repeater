@@ -185,3 +185,7 @@
 .crash p { font: 500 1.05rem Nunito, sans-serif; color: #D9C6B2; margin: 0; }
 .crash button { margin-top: 10px; min-height: 48px; padding: 0 28px; border: none; border-radius: 14px; background: linear-gradient(100deg, #E8825A, #E8B84B); color: #2A1A12; font: 800 1rem Nunito, sans-serif; cursor: pointer; }
 .crash button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.net-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 300; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; background: #2B201D; color: #FBF1DF; border-bottom: 3px solid #E8B84B; font: 700 0.95rem/1.4 Nunito, sans-serif; text-align: center; }
+.net-banner.net-down { border-bottom-color: #E8825A; }
+.net-banner button { min-height: 44px; padding: 0 20px; border: none; border-radius: 12px; background: linear-gradient(100deg, #E8825A, #E8B84B); color: #2A1A12; font: 800 0.95rem Nunito, sans-serif; cursor: pointer; }
+.net-banner button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }

@@ -12,11 +12,16 @@ import App from './App.jsx'
 import TextSizeButton from './components/TextSizeButton.jsx'
 import CalmButton from './components/CalmButton.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import BackendBanner from './components/BackendBanner.jsx'
+import { installBackendWatch } from './utils/backendWatch'
+import { prefetchScreens } from './utils/prefetch'
+import { API_BASE } from './utils/config'
 
 
 initCalm()
 initParallax()
 initSpotlight()
+installBackendWatch(API_BASE)
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -25,5 +30,8 @@ createRoot(document.getElementById('root')).render(
     </ErrorBoundary>
     <TextSizeButton />
     <CalmButton />
+    <BackendBanner />
   </StrictMode>,
 )
+
+prefetchScreens()

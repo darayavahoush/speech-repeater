@@ -2,7 +2,7 @@
 // Content-Security-Policy can forbid inline scripts.
 
 // Calm mode: apply the saved choice before first paint so nothing flashes or moves.
-try { if (localStorage.getItem("calm") === "1") document.documentElement.setAttribute("data-calm", ""); } catch (e) { /* private mode */ }
+try { if (localStorage.getItem("calm") === "1") document.documentElement.setAttribute("data-calm", ""); } catch { /* private mode */ }
 
 // Indic-script fonts load without blocking first paint: the stylesheet starts as media=print,
 // then switches to all once it has arrived.

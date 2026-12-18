@@ -536,6 +536,30 @@ const FIXES = {
 };
 for (const lang in FIXES) Object.assign(UI[lang], FIXES[lang]);
 
+// Messages shown when the backend is slow to start, unreachable, or the device is offline.
+// Hindi and Kannada here are first drafts: please have a native speaker read them.
+const NET = {
+  english: {
+    netWaking: "Your buddy is waking up. The first time can take up to a minute. 🌙",
+    netDown: "We can't reach Vaakify right now. Check your internet, then try again.",
+    netOffline: "No internet. Vaakify will carry on when you're back online.",
+    netRetry: "Try again",
+  },
+  hindi: {
+    netWaking: "आपका दोस्त जाग रहा है। पहली बार में एक मिनट तक लग सकता है। 🌙",
+    netDown: "अभी Vaakify से जुड़ नहीं पा रहे। इंटरनेट जाँचें, फिर दोबारा कोशिश करें।",
+    netOffline: "इंटरनेट नहीं है। वापस आने पर Vaakify आगे बढ़ेगा।",
+    netRetry: "दोबारा कोशिश करें",
+  },
+  kannada: {
+    netWaking: "ನಿಮ್ಮ ಗೆಳೆಯ ಎದ್ದೇಳುತ್ತಿದ್ದಾನೆ. ಮೊದಲ ಬಾರಿ ಒಂದು ನಿಮಿಷದವರೆಗೆ ಬೇಕಾಗಬಹುದು. 🌙",
+    netDown: "ಈಗ Vaakify ಗೆ ಸಂಪರ್ಕಿಸಲು ಆಗುತ್ತಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    netOffline: "ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ. ಮತ್ತೆ ಸಂಪರ್ಕ ಸಿಕ್ಕ ಕೂಡಲೇ Vaakify ಮುಂದುವರಿಯುತ್ತದೆ.",
+    netRetry: "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+  },
+};
+for (const lang in NET) Object.assign(UI[lang], NET[lang]);
+
 // The Calm and text-size buttons live outside <App>, so they read the language from here.
 // App keeps it in step with the screen: practice language in-app, English before sign-in.
 let shownLanguage = "english";
