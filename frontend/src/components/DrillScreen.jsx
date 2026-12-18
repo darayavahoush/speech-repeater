@@ -3,7 +3,8 @@ import { useState, useEffect } from "react";
 import { CHARACTERS } from "../assets/characters";
 import CharacterBackdrop from "./CharacterBackdrop";
 import { getPhonemeCard } from "../utils/api";
-import { useAudio } from "../hooks/useAudio";
+import { useAudio, audioFileName } from "../hooks/useAudio";
+import MicNotice from "./MicNotice";
 import { API_BASE } from "../utils/config";
 import { t, uiLang } from "../utils/i18n";
 
@@ -17,7 +18,7 @@ export default function DrillScreen({ character, language = "english", drillSequ
   const [result, setResult] = useState(null);
   const [playingChar, setPlayingChar] = useState(false);
   const [playingChild, setPlayingChild] = useState(false);
-  const { isRecording, audioBlob, audioUrl, startRecording, stopRecording, reset } = useAudio();
+  const { isRecording, audioBlob, audioUrl, micError, startRecording, stopRecording, reset } = useAudio();
 
   const current = drillSequence[currentIndex];
   const scoreColor = result ? (result.composite_score >= 80 ? "#A8FF6F" : result.composite_score >= 60 ? "#FFD166" : "#FF6B6B") : char.color;
@@ -54,7 +55,7 @@ export default function DrillScreen({ character, language = "english", drillSequ
     setPhase("loading");
     try {
       const form = new FormData();
-      form.append("audio", audioBlob, "recording.webm");
+      form.append("audio", audioBlob, audioFileName(audioBlob));
       form.append("target_word", current.example_word || current.phoneme);
       form.append("character", character);
       form.append("language", "english");
@@ -136,8 +137,9 @@ export default function DrillScreen({ character, language = "english", drillSequ
         </div>
 
         {/* Study phase */}
+        {phase === "study" && <MicNotice error={micError} language={language} color="#F0EFE8" background="rgba(255,255,255,0.08)" border={char.color} />}
         {phase === "study" && (
-          <button onClick={async () => { setPhase("record"); await startRecording(); }}
+          <button onClick={async () => { setPhase("record"); if (!(await startRecording())) setPhase("study"); }}
             style={{ background: char.color, border: "none", borderRadius: "16px", padding: "14px", fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 800, color: "#07090F", cursor: "pointer" }}>
             {t(language, "readyTry")}
           </button>
@@ -176,7 +178,7 @@ export default function DrillScreen({ character, language = "english", drillSequ
               style={{ background: char.color, border: "none", borderRadius: "16px", padding: "14px", fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 800, color: "#07090F", cursor: "pointer" }}>
               {t(language, "checkSound")}
             </button>
-            <button onClick={() => { reset(); startRecording(); }}
+            <button onClick={() => { reset(); startRecording().then((ok) => { if (!ok) setPhase("study"); }); }}
               style={{ background: "transparent", border: "1px solid #1E2B1A", borderRadius: "12px", padding: "12px", color: "#4A5548", fontSize: "0.85rem", cursor: "pointer" }}>
               {t(language, "tryAgain")}
             </button>

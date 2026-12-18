@@ -128,7 +128,7 @@ export default function Paywall({ name, darkMode, sessionToken, expired, backLab
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: bgGradient, display: "flex", flexDirection: "column", alignItems: "center", padding: "40px 20px", position: "relative" }}>
+    <div role="main" style={{ minHeight: "100vh", background: bgGradient, display: "flex", flexDirection: "column", alignItems: "center", padding: "40px 20px", position: "relative" }}>
       {onBack && (
         <button
           onClick={onBack}

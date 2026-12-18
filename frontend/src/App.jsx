@@ -23,7 +23,7 @@ const Settings = lazy(() => import("./components/Settings"));
 const LegalPage = lazy(() => import("./components/LegalPage"));
 const ConsentScreen = lazy(() => import("./components/ConsentScreen"));
 import { inputWord, translateWord } from "./utils/api";
-import { t as tr, setEnglishInstructions } from "./utils/i18n";
+import { t as tr, setEnglishInstructions, setShownLanguage } from "./utils/i18n";
 import { API_BASE } from "./utils/config";
 import WhoIsContinuing from "./components/WhoIsContinuing";
 const CompleteProfile = lazy(() => import("./components/CompleteProfile"));
@@ -52,6 +52,8 @@ const SCREENS = {
   COMPLETE_PROFILE: "complete_profile",
   CONSENT: "consent",
 };
+
+const LEGAL = [SCREENS.PRIVACY, SCREENS.TERMS];
 
 function AppInner() {
   const [screen, setScreen] = useState(() => {
@@ -101,6 +103,65 @@ function AppInner() {
     if (want !== "/" && here !== want) window.history.pushState({}, "", want);
     else if (want === "/" && legalPaths.includes(here)) window.history.replaceState({}, "", "/");
   }, [screen]);
+
+  // ── Page titles: one per screen, so screen readers and the browser's history list say where you are ──
+  const baseTitle = useRef(document.title);
+  useEffect(() => {
+    const names = {
+      [SCREENS.LOGIN]: "Sign in", [SCREENS.SIGNUP]: "Create account", [SCREENS.PHONE_AUTH]: "Sign in with phone",
+      [SCREENS.VERIFY_EMAIL]: "Verify your email", [SCREENS.PAYWALL]: "Plans", [SCREENS.LANGUAGE_SELECT]: "Choose a language",
+      [SCREENS.CHARACTER_SELECT]: "Choose a friend", [SCREENS.THERAPIST_INPUT]: "Choose a word", [SCREENS.PRACTICE]: "Practice",
+      [SCREENS.RESULT]: "Your result", [SCREENS.DRILL]: "Sound practice", [SCREENS.PROGRESS]: "Your progress",
+      [SCREENS.SETTINGS]: "Settings", [SCREENS.PRIVACY]: "Privacy Policy", [SCREENS.TERMS]: "Terms of Service",
+      [SCREENS.WHO]: "Who's continuing?", [SCREENS.COMPLETE_PROFILE]: "Finish your profile", [SCREENS.CONSENT]: "Parent consent",
+    };
+    document.title = names[screen] ? `${names[screen]} · Vaakify` : baseTitle.current;
+  }, [screen]);
+
+  // ── Phone Back button: step back inside the app instead of leaving the site ──
+  // Gates (consent, profile, verify, expired plan) and the first screens (homepage, language, word picker) have no
+  // target, so Back behaves normally there. One sentinel history entry is kept above the page while a target exists.
+  const sentinelRef = useRef(false);
+  const ignorePopRef = useRef(false);
+  const navRef = useRef(null);
+  const backTarget = (scr) => {
+    switch (scr) {
+      case SCREENS.WHO: case SCREENS.SIGNUP: return SCREENS.HOMEPAGE;
+      case SCREENS.LOGIN: return getAccounts().length ? SCREENS.WHO : SCREENS.HOMEPAGE;
+      case SCREENS.PHONE_AUTH: return phoneAuthReturnTo;
+      case SCREENS.PAYWALL: return trialStatus === "expired" ? null : (childId ? SCREENS.THERAPIST_INPUT : SCREENS.HOMEPAGE);
+      case SCREENS.CHARACTER_SELECT: return character ? SCREENS.THERAPIST_INPUT : SCREENS.LANGUAGE_SELECT;
+      case SCREENS.PRACTICE: case SCREENS.RESULT: case SCREENS.DRILL: case SCREENS.PROGRESS: case SCREENS.SETTINGS:
+        return SCREENS.THERAPIST_INPUT;
+      default: return null;
+    }
+  };
+  useEffect(() => {
+    if (LEGAL.includes(screen)) return; // legal pages already have their own history entry (see the effect above)
+    const has = !!backTarget(screen);
+    if (has && !sentinelRef.current) {
+      window.history.pushState({ vaakify: true }, "");
+      sentinelRef.current = true;
+    } else if (!has && sentinelRef.current) {
+      sentinelRef.current = false;
+      ignorePopRef.current = true;
+      window.history.back();
+    }
+  });
+  useEffect(() => {
+    const onPop = () => {
+      if (ignorePopRef.current) { ignorePopRef.current = false; return; }
+      const { screen: cur, goBack } = navRef.current;
+      if (LEGAL.includes(cur)) {
+        const path = window.location.pathname.replace(/\/+$/, "");
+        if (path !== "/privacy" && path !== "/terms") setScreen(SCREENS.HOMEPAGE);
+        return;
+      }
+      if (sentinelRef.current) { sentinelRef.current = false; goBack(); }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   const toggleDarkMode = () => {
     setDarkMode((prev) => {
@@ -208,6 +269,7 @@ function AppInner() {
   useEffect(() => {
     const inApp = [SCREENS.CHARACTER_SELECT, SCREENS.THERAPIST_INPUT, SCREENS.PRACTICE, SCREENS.RESULT, SCREENS.DRILL, SCREENS.PROGRESS].includes(screen);
     document.documentElement.lang = inApp ? ({ hindi: "hi", kannada: "kn" }[language] || "en") : "en";
+    setShownLanguage(inApp ? language : "english");
   }, [screen, language]);
   useEffect(() => { setCursorCharacter(character); }, [character]);
 
@@ -349,6 +411,18 @@ function AppInner() {
     setScreen(SCREENS.THERAPIST_INPUT);
   };
 
+  // Kept current after every render so the popstate listener (added once) always sees the latest screen.
+  useEffect(() => {
+    navRef.current = {
+      screen,
+      goBack: () => {
+        const target = backTarget(screen);
+        if (!target) return;
+        if (target === SCREENS.THERAPIST_INPUT && [SCREENS.PRACTICE, SCREENS.RESULT, SCREENS.DRILL].includes(screen)) handleNextWord();
+        else setScreen(target);
+      },
+    };
+  });
   const handleDrill = () => {
     if (drillSequence.length > 0) {
       setScreen(SCREENS.DRILL);
@@ -573,7 +647,7 @@ function AppInner() {
   }
 
   return (
-    <div key={screen} className="screen-transition" style={{ minHeight: "100vh", background: "transparent" }}>
+    <div key={screen} role="main" className="screen-transition" style={{ minHeight: "100vh", background: "transparent" }}>
       {screen === SCREENS.LANGUAGE_SELECT && (
         <LanguageSelect onSelect={handleLanguageSelect} englishUi={englishUi} onInstructionsChange={changeInstructions} darkMode={darkMode} />
       )}

@@ -115,7 +115,7 @@ export default function Login({ onLogin, onNeedsVerification, onGoToSignup, onGo
     const helpText = { fontFamily: "Nunito, sans-serif", fontSize: "0.85rem", color: darkMode ? "#B08F7A" : "#9A7A6A", margin: "0 0 18px 0", lineHeight: 1.5 };
     const isEmailStep = mode === "forgot-email";
     return (
-      <div style={{ minHeight: "100vh", background: bgGradient, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px" }}>
+      <div role="main" style={{ minHeight: "100vh", background: bgGradient, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px" }}>
         <div style={{ width: "100%", maxWidth: "380px" }}>
           <button onClick={isEmailStep ? backToLogin : () => { setError(""); setMode("forgot-email"); }} style={{ ...linkBtn, marginBottom: "16px" }}>
             ← {isEmailStep ? "Back to sign in" : "Use a different email"}
@@ -171,7 +171,7 @@ export default function Login({ onLogin, onNeedsVerification, onGoToSignup, onGo
   }
 
   return (
-    <div className="auth-shell" style={{ background: bgGradient }}>
+    <div role="main" className="auth-shell" style={{ background: bgGradient }}>
       <AuthAside />
       <div className="auth-main">
       <div className="auth-form-wrap">

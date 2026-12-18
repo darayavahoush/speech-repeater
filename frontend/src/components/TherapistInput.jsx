@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { CHARACTERS } from "../assets/characters";
 import CharacterBackdrop from "./CharacterBackdrop";
 import { useAudio } from "../hooks/useAudio";
+import MicNotice from "./MicNotice";
 import { inputWord, translateWord } from "../utils/api";
 import { t } from "../utils/i18n";
 import WordPicker from "./WordPicker";
@@ -24,7 +25,7 @@ export default function TherapistInput({ character, language = "english", onWord
   const [showTranslate, setShowTranslate] = useState(false);
   const [englishWord, setEnglishWord] = useState("");
   const [translating, setTranslating] = useState(false);
-  const { isRecording, audioBlob, startRecording, stopRecording, reset } = useAudio();
+  const { isRecording, audioBlob, micError, startRecording, stopRecording, reset } = useAudio();
   const char = CHARACTERS[character];
   const sentenceUi = SENTENCE_UI[language] || SENTENCE_UI.english;
   const canSubmit = mode === "voice" ? !!audioBlob : mode === "sentence" ? text.trim().split(/\s+/).length > 1 : !!text.trim();
@@ -144,6 +145,7 @@ export default function TherapistInput({ character, language = "english", onWord
                   </svg>
                 </div>
                 <p style={{ color: th.sub, fontSize: "0.85rem", fontWeight: 600 }}>{isRecording ? t(language, "recordStop") : t(language, "recordTap")}</p>
+                <MicNotice error={micError} language={language} color={th.text} border={th.accent} />
               </>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>

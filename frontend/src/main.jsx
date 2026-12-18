@@ -11,6 +11,7 @@ import { initSpotlight } from './utils/spotlight'
 import App from './App.jsx'
 import TextSizeButton from './components/TextSizeButton.jsx'
 import CalmButton from './components/CalmButton.jsx'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
 
 
 initCalm()
@@ -19,7 +20,9 @@ initSpotlight()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
     <TextSizeButton />
     <CalmButton />
   </StrictMode>,

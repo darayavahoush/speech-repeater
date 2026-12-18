@@ -45,7 +45,7 @@ export default function WhoIsContinuing({ onPick, onAddAccount, onBack }) {
   };
 
   return (
-    <div className="who-page">
+    <div role="main" className="who-page">
       <style>{CSS}</style>
       <SoundWave className="hp-wave" />
 

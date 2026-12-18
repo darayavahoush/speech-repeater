@@ -34,7 +34,7 @@ export default function LanguageSelect({ onSelect, darkMode, englishUi, onInstru
   }, [selected, darkMode]);
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "16px 14px", transition: "background 0.5s" }}>
+    <div role="main" style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "16px 14px", transition: "background 0.5s" }}>
       <div className="screen-l" style={{ width: "100%",  }}>
 
         {/* Logo / Title */}

@@ -125,7 +125,7 @@ export default function PhoneAuth({ onAuthed, onGoBack, darkMode }) {
   });
 
   return (
-    <div style={{ minHeight: "100vh", background: bgGradient, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px" }}>
+    <div role="main" style={{ minHeight: "100vh", background: bgGradient, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px" }}>
       <div style={{ width: "100%", maxWidth: "380px" }}>
         <div style={{ textAlign: "center", marginBottom: "14px" }}>
           <VaakifyMark size={64} style={{ display: "block", margin: "0 auto 10px auto" }} />

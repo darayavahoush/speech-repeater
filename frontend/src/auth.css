@@ -27,7 +27,7 @@
 .btn-gold:active { transform: scale(0.97); }
 .btn-outline-light { display: inline-block; border: 1.5px solid rgba(240,221,176,0.6); color: var(--cream); background: rgba(255,255,255,0.06); border-radius: 12px; font: 700 0.85rem Nunito, sans-serif; cursor: pointer; white-space: nowrap; }
 
-.btn-gold.sm, .btn-outline-light.sm { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; font-size: 0.85rem; border-radius: 12px; }
+.btn-gold.sm, .btn-outline-light.sm { display: inline-flex; align-items: center; min-height: 44px; height: 44px; padding: 0 16px; font-size: 0.85rem; border-radius: 12px; }
 .btn-ghost { display: inline-block; border: 1.5px solid rgba(240,221,176,0.45); color: var(--cream); border-radius: 14px; padding: 14px 26px; font: 700 1rem Nunito, sans-serif; text-decoration: none; background: rgba(255,255,255,0.04); }
 
 /* ── Homepage hero ── */
@@ -82,7 +82,7 @@
 .ft-body h3 { font: 700 1.25rem/1.25 Fraunces, serif; color: #2A211D; margin: 0 0 8px; }
 .ft-body p { font: 400 0.95rem/1.55 Nunito, sans-serif; color: #6A5A52; margin: 0; }
 .ft-tile { display: inline-flex; align-items: center; justify-content: center; min-width: 52px; height: 52px; padding: 0 12px; border-radius: 14px; background: #fff; color: #3F78AE; font: 900 1.4rem Nunito, sans-serif; box-shadow: 0 3px 0 rgba(91,155,213,0.35); }
-.ft-tile.hot { background: #5B9BD5; color: #fff; transform: translateY(-4px); box-shadow: 0 7px 0 rgba(63,120,174,0.45); }
+.ft-tile.hot { background: #3F78AE; color: #fff; transform: translateY(-4px); box-shadow: 0 7px 0 rgba(63,120,174,0.45); }
 .ft-bubble { background: #fff; color: #5C3A82; padding: 7px 16px; border-radius: 16px 16px 16px 4px; font: 800 1rem Nunito, sans-serif; box-shadow: 0 2px 8px rgba(120,80,170,0.18); }
 
 .demo-card { max-width: 900px; margin: 0 auto; background: rgba(255,255,255,0.85); border: 1px solid rgba(0,0,0,0.06); border-radius: 28px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); box-shadow: 0 20px 44px -26px rgba(58,46,44,0.55); }
@@ -169,3 +169,19 @@
 /* ── Hero ring: sized from one variable so the whole circle always fits ── */
 .hp-stage { --ring: clamp(250px, 31vw, 420px); overflow: visible !important; min-height: calc(var(--ring) + 28px) !important; padding-bottom: 14px; }
 .hp-ring { width: var(--ring) !important; top: 50% !important; }
+
+/* ── Footer links: readable colour, 44px tap area ── */
+.hp-foot-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: #6A5A52; font: 600 0.85rem Nunito, sans-serif; text-decoration: underline; }
+.hp-foot-link:hover { color: #3A2E2C; }
+.hp-foot-link:focus-visible { outline: 3px solid #E8B84B; outline-offset: 2px; border-radius: 4px; }
+
+/* ── Very narrow phones (320px): the three buddies shrink so the page never scrolls sideways ── */
+@media (max-width: 359px) { .cast { --c: 132px; --s: 90px; } }
+
+/* ── Microphone message and crash screen ── */
+.mic-notice { margin: 0; padding: 12px 14px; border: 2px solid; border-radius: 14px; font: 700 0.9rem/1.5 Nunito, sans-serif; text-align: center; }
+.crash { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px 20px; background: #2B201D; color: #FBF1DF; text-align: center; }
+.crash h1 { font: 600 clamp(1.5rem, 5vw, 2rem) Fraunces, serif; margin: 6px 0 0; }
+.crash p { font: 500 1.05rem Nunito, sans-serif; color: #D9C6B2; margin: 0; }
+.crash button { margin-top: 10px; min-height: 48px; padding: 0 28px; border: none; border-radius: 14px; background: linear-gradient(100deg, #E8825A, #E8B84B); color: #2A1A12; font: 800 1rem Nunito, sans-serif; cursor: pointer; }
+.crash button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }

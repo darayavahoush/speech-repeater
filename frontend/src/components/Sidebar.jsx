@@ -164,7 +164,7 @@ export default function Sidebar({ character, language, currentScreen, onSwitchCh
                 border: `1.5px solid ${c.id === character ? getTheme(c.id, darkMode).accent : "rgba(0,0,0,0.08)"}`,
                 borderRadius: "12px", padding: "8px 4px", cursor: "pointer", transition: "all 0.2s",
               }}>
-                <img src={c.image} alt={c.name} style={{ width: "36px", height: "36px", objectFit: "contain" }} />
+                <img src={c.image} alt="" style={{ width: "36px", height: "36px", objectFit: "contain" }} />
                 <span style={{ fontSize: "0.8rem", fontWeight: 600, color: getTheme(c.id, darkMode).text, fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
               </button>
             ))}

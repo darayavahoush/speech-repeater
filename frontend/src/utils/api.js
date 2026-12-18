@@ -1,3 +1,4 @@
+import { audioFileName } from "../hooks/useAudio";
 import { uiLang } from "./i18n";
 import { API_BASE } from "./config";
 import { getSession, getLastActive } from "./accounts";
@@ -19,8 +20,7 @@ export async function inputWord({ text, audio, character = "BOLT", language = "e
   if (text) form.append("text", text);
   if (audio) {
     // Convert blob to wav file for backend
-    const wavBlob = new Blob([audio], { type: "audio/webm" });
-    form.append("audio", wavBlob, "recording.webm");
+    form.append("audio", audio, audioFileName(audio));
   }
   form.append("character", character);
   form.append("language", language);
@@ -32,7 +32,7 @@ export async function inputWord({ text, audio, character = "BOLT", language = "e
 
 export async function evaluateAttempt({ audio, targetWord, character, language, condition, attemptNumber, sessionId, childId, attemptHistory }) {
   const form = new FormData();
-  form.append("audio", audio, "recording.wav");
+  form.append("audio", audio, audioFileName(audio));
   form.append("target_word", targetWord);
   form.append("character", character || "BOLT");
   form.append("language", language || "english");
@@ -101,7 +101,7 @@ export function playBase64Audio(base64) {
 
 export async function evaluateSentence({ audio, targetWord, character, language, childId }) {
   const form = new FormData();
-  form.append("audio", audio, "attempt.webm");
+  form.append("audio", audio, audioFileName(audio, "attempt"));
   form.append("target_word", targetWord);
   form.append("character", character || "BOLT");
   form.append("language", language || "english");

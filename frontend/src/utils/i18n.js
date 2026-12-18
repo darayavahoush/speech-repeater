@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from "react";
+
 // Vaakify — UI translations
 // English | हिन्दी | ಕನ್ನಡ
 
@@ -473,6 +475,83 @@ const EXTRA = {
   },
 };
 for (const lang in EXTRA) Object.assign(UI[lang], EXTRA[lang]);
+
+// Strings for the microphone messages, the error screen and the floating Calm / text-size buttons.
+// Hindi and Kannada here are first drafts: please have a native speaker read them.
+const FIXES = {
+  english: {
+    micDenied: "The microphone is blocked. Tap the lock icon next to the web address, allow the microphone, then tap again. 🎙️",
+    micNone: "No microphone found. Plug one in, or try a different device.",
+    micBusy: "Another app is using the microphone. Close it and try again.",
+    micUnsupported: "This browser can't record. Please open Vaakify in Chrome or Safari.",
+    micFailed: "The microphone stopped working. Let's try again.",
+    micRetry: "Try the microphone again",
+    calmOn: "Calm mode is on. Tap to bring back animations",
+    calmOff: "Calm mode is off. Tap to stop all movement",
+    calmTitleOn: "Calm mode on",
+    calmTitleOff: "Calm mode: stop all movement",
+    calmTag: "Calm",
+    calmTagOn: "Calm on",
+    textSize: (s) => `Text size ${s}. Tap to change`,
+    errorTitle: "Oops, something went wrong",
+    errorBody: "That's okay. Let's start again.",
+    errorRestart: "Start again",
+  },
+  hindi: {
+    micDenied: "माइक्रोफ़ोन बंद है। वेब पते के पास ताले के निशान पर टैप करें, माइक्रोफ़ोन की अनुमति दें, फिर दोबारा टैप करें। 🎙️",
+    micNone: "कोई माइक्रोफ़ोन नहीं मिला। माइक्रोफ़ोन लगाएँ या किसी दूसरे डिवाइस पर कोशिश करें।",
+    micBusy: "कोई और ऐप माइक्रोफ़ोन इस्तेमाल कर रहा है। उसे बंद करके फिर कोशिश करें।",
+    micUnsupported: "यह ब्राउज़र रिकॉर्ड नहीं कर सकता। कृपया Vaakify को Chrome या Safari में खोलें।",
+    micFailed: "माइक्रोफ़ोन काम करना बंद हो गया। चलो फिर से कोशिश करते हैं।",
+    micRetry: "माइक्रोफ़ोन फिर से आज़माएँ",
+    calmOn: "शांत मोड चालू है। एनिमेशन वापस लाने के लिए टैप करें",
+    calmOff: "शांत मोड बंद है। सारी हलचल रोकने के लिए टैप करें",
+    calmTitleOn: "शांत मोड चालू",
+    calmTitleOff: "शांत मोड: सारी हलचल रोकें",
+    calmTag: "शांत",
+    calmTagOn: "शांत चालू",
+    textSize: (s) => `टेक्स्ट का आकार ${s}। बदलने के लिए टैप करें`,
+    errorTitle: "ओहो, कुछ गड़बड़ हो गई",
+    errorBody: "कोई बात नहीं। चलो फिर से शुरू करते हैं।",
+    errorRestart: "फिर से शुरू करें",
+  },
+  kannada: {
+    micDenied: "ಮೈಕ್ರೊಫೋನ್ ಬ್ಲಾಕ್ ಆಗಿದೆ. ವೆಬ್ ವಿಳಾಸದ ಪಕ್ಕದ ಬೀಗದ ಚಿಹ್ನೆಯನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ, ಮೈಕ್ರೊಫೋನ್‌ಗೆ ಅನುಮತಿ ನೀಡಿ, ಮತ್ತೆ ಟ್ಯಾಪ್ ಮಾಡಿ. 🎙️",
+    micNone: "ಮೈಕ್ರೊಫೋನ್ ಸಿಗಲಿಲ್ಲ. ಒಂದನ್ನು ಜೋಡಿಸಿ ಅಥವಾ ಬೇರೆ ಸಾಧನದಲ್ಲಿ ಪ್ರಯತ್ನಿಸಿ.",
+    micBusy: "ಬೇರೆ ಆ್ಯಪ್ ಮೈಕ್ರೊಫೋನ್ ಬಳಸುತ್ತಿದೆ. ಅದನ್ನು ಮುಚ್ಚಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    micUnsupported: "ಈ ಬ್ರೌಸರ್ ರೆಕಾರ್ಡ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು Vaakify ಅನ್ನು Chrome ಅಥವಾ Safari ನಲ್ಲಿ ತೆರೆಯಿರಿ.",
+    micFailed: "ಮೈಕ್ರೊಫೋನ್ ಕೆಲಸ ನಿಲ್ಲಿಸಿತು. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸೋಣ.",
+    micRetry: "ಮೈಕ್ರೊಫೋನ್ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+    calmOn: "ಶಾಂತ ಮೋಡ್ ಆನ್ ಆಗಿದೆ. ಅನಿಮೇಷನ್ ಮರಳಿ ತರಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
+    calmOff: "ಶಾಂತ ಮೋಡ್ ಆಫ್ ಆಗಿದೆ. ಎಲ್ಲಾ ಚಲನೆ ನಿಲ್ಲಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
+    calmTitleOn: "ಶಾಂತ ಮೋಡ್ ಆನ್",
+    calmTitleOff: "ಶಾಂತ ಮೋಡ್: ಎಲ್ಲಾ ಚಲನೆ ನಿಲ್ಲಿಸಿ",
+    calmTag: "ಶಾಂತ",
+    calmTagOn: "ಶಾಂತ ಆನ್",
+    textSize: (s) => `ಅಕ್ಷರದ ಗಾತ್ರ ${s}. ಬದಲಾಯಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ`,
+    errorTitle: "ಅಯ್ಯೋ, ಏನೋ ತಪ್ಪಾಯಿತು",
+    errorBody: "ಪರವಾಗಿಲ್ಲ. ಮತ್ತೆ ಶುರು ಮಾಡೋಣ.",
+    errorRestart: "ಮತ್ತೆ ಶುರು ಮಾಡಿ",
+  },
+};
+for (const lang in FIXES) Object.assign(UI[lang], FIXES[lang]);
+
+// The Calm and text-size buttons live outside <App>, so they read the language from here.
+// App keeps it in step with the screen: practice language in-app, English before sign-in.
+let shownLanguage = "english";
+const langListeners = new Set();
+export function setShownLanguage(lang) {
+  if (lang === shownLanguage) return;
+  shownLanguage = lang;
+  langListeners.forEach((f) => f());
+}
+export function useShownLanguage() {
+  return useSyncExternalStore(
+    (cb) => { langListeners.add(cb); return () => langListeners.delete(cb); },
+    () => shownLanguage,
+    () => "english",
+  );
+}
 
 // Instructions can stay in English while the words practised are Hindi or Kannada.
 // App sets this on every render; `language` elsewhere still means the practice language.

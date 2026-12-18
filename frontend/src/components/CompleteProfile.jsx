@@ -107,7 +107,7 @@ export default function CompleteProfile({ name, token, needsMobile, needsEmail, 
     : "Every account needs an email address. We'll email you a code.";
 
   return (
-    <div style={{ minHeight: "100vh", background: bg, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px" }}>
+    <div role="main" style={{ minHeight: "100vh", background: bg, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px" }}>
       <div style={{ width: "100%", maxWidth: "380px" }}>
         <div style={{ textAlign: "center", marginBottom: "14px" }}>
           <VaakifyMark size={56} style={{ display: "block", margin: "0 auto 10px auto" }} />

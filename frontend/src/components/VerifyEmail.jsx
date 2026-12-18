@@ -67,7 +67,7 @@ export default function VerifyEmail({ email, name, onVerified, darkMode }) {
   const labelColor = darkMode ? "#B08F7A" : "#9A7A6A";
 
   return (
-    <div style={{ minHeight: "100vh", background: bgGradient, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px" }}>
+    <div role="main" style={{ minHeight: "100vh", background: bgGradient, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px" }}>
       <div style={{ width: "100%", maxWidth: "380px" }}>
 
         <div style={{ textAlign: "center", marginBottom: "14px" }}>

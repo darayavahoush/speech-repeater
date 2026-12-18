@@ -4,6 +4,7 @@ import WaitingStage from "./WaitingStage";
 import CharacterBackdrop from "./CharacterBackdrop";
 import CharacterDock from "./CharacterDock";
 import { useAudio } from "../hooks/useAudio";
+import MicNotice from "./MicNotice";
 import { evaluateAttempt, evaluateSentence } from "../utils/api";
 import { friendlyPhoneme, phonemeExample } from "../utils/phonemeMap";
 import { displayPhoneme } from "../utils/phonemeMapIndic";
@@ -46,7 +47,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
   const [playingChild, setPlayingChild] = useState(false);
   const [speed, setSpeed] = useState(1.0);
   const [playingPhoneme, setPlayingPhoneme] = useState(null);
-  const { isRecording, audioBlob, audioUrl, startRecording, stopRecording, reset } = useAudio();
+  const { isRecording, audioBlob, audioUrl, micError, startRecording, stopRecording, reset } = useAudio();
   const char = CHARACTERS[character];
   const th = getTheme(character, darkMode);
   const [imageIndex, setImageIndex] = useState(0);
@@ -140,7 +141,8 @@ export default function PracticeScreen({ character, language = "english", wordDa
 
   const handleRecord = async () => {
     setPhase("record");
-    await startRecording();
+    // If the mic can't start (blocked, busy, none), go back to the button so the child isn't left on a blank panel.
+    if (!(await startRecording())) setPhase("listen");
   };
 
   const handleSubmit = async () => {
@@ -317,6 +319,9 @@ export default function PracticeScreen({ character, language = "english", wordDa
         </div>
         {playingChar && <p style={{ color: th.sub, fontSize: "0.84rem", textAlign: "center", margin: 0 }}>{t(language, "playing")}</p>}
 
+        {(phase === "listen" || (phase === "record" && !isRecording && !audioBlob)) && (
+          <MicNotice error={micError} language={language} color={th.text} border={th.accent} />
+        )}
         {phase === "listen" && (
           <button onClick={handleRecord} className="mic-cta fx-pop fx-cta" style={{ "--acc": th.accent, background: th.accent, border: "none", borderRadius: "18px", padding: "22px", fontFamily: "Nunito, sans-serif", fontSize: "1.15rem", fontWeight: 800, color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", boxShadow: `0 4px 20px ${th.accent}44` }}>
             <MicIcon />
@@ -364,7 +369,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
             <button onClick={handleSubmit} style={{ background: th.accent, border: "none", borderRadius: "16px", padding: "20px", fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 800, color: "#fff", cursor: "pointer", boxShadow: `0 4px 20px ${th.accent}44` }}>
               {t(language, "checkAnswer")}
             </button>
-            <button id="hint-mic-button" onClick={() => { reset(); setSubmitError(false); setNoSpeech(false); setPhase("record"); startRecording(); }} style={{ background: "transparent", border: `1.5px solid ${th.accent}44`, borderRadius: "12px", padding: "12px", color: th.sub, fontSize: "0.85rem", cursor: "pointer", fontFamily: "Nunito, sans-serif", fontWeight: 600 }}>
+            <button id="hint-mic-button" onClick={() => { reset(); setSubmitError(false); setNoSpeech(false); setPhase("record"); startRecording().then((ok) => { if (!ok) setPhase("listen"); }); }} style={{ background: "transparent", border: `1.5px solid ${th.accent}44`, borderRadius: "12px", padding: "12px", color: th.sub, fontSize: "0.85rem", cursor: "pointer", fontFamily: "Nunito, sans-serif", fontWeight: 600 }}>
               {t(language, "tryAgain")}
             </button>
           </div>

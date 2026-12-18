@@ -156,6 +156,7 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
         </div>
       </header>
 
+      <main id="main">
       {/* Features */}
       <section style={{ maxWidth: "1100px", margin: "0 auto", padding: "clamp(48px, 10vw, 80px) clamp(18px, 5vw, 32px)" }}>
         <h2 className="hp-h2">Practice that actually listens</h2>
@@ -260,9 +261,9 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
               }}>
                 {i + 1}
               </div>
-              <h4 style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "1rem", color: "#2A211D", margin: "0 0 6px 0" }}>
+              <h3 style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "1rem", color: "#2A211D", margin: "0 0 6px 0" }}>
                 {step.title}
-              </h4>
+              </h3>
               <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "0.85rem", color: "#777", lineHeight: 1.5, margin: 0 }}>
                 {step.body}
               </p>
@@ -302,6 +303,8 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
         <button onClick={onGetStarted} className="btn-gold">Start free trial</button>
       </section>
 
+      </main>
+
       {/* Footer */}
       <footer style={{
         maxWidth: "1100px", margin: "0 auto", padding: "32px",
@@ -320,12 +323,12 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "18px", flexWrap: "wrap" }}>
           {onSeePrivacy && (
-            <a href="/privacy" onClick={(e) => { e.preventDefault(); onSeePrivacy(); }} style={{ color: "#999", fontFamily: "Nunito, sans-serif", fontSize: "0.8rem", textDecoration: "underline" }}>Privacy Policy</a>
+            <a href="/privacy" className="hp-foot-link" onClick={(e) => { e.preventDefault(); onSeePrivacy(); }}>Privacy Policy</a>
           )}
           {onSeeTerms && (
-            <a href="/terms" onClick={(e) => { e.preventDefault(); onSeeTerms(); }} style={{ color: "#999", fontFamily: "Nunito, sans-serif", fontSize: "0.8rem", textDecoration: "underline" }}>Terms of Service</a>
+            <a href="/terms" className="hp-foot-link" onClick={(e) => { e.preventDefault(); onSeeTerms(); }}>Terms of Service</a>
           )}
-          <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "0.8rem", color: "#999", margin: 0 }}>
+          <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "0.8rem", color: "#6A5A52", margin: 0 }}>
             © {new Date().getFullYear()} Vaakify. All rights reserved.
           </p>
         </div>
