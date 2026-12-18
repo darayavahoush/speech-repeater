@@ -191,3 +191,7 @@
 .net-banner.net-down { border-bottom-color: #E8825A; }
 .net-banner button { min-height: 44px; padding: 0 20px; border: none; border-radius: 12px; background: linear-gradient(100deg, #E8825A, #E8B84B); color: #2A1A12; font: 800 0.95rem Nunito, sans-serif; cursor: pointer; }
 .net-banner button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* Who's continuing shows all six friends: size them by width as well as height so they never overflow */
+.who-page .cast-all { --c: min(clamp(96px, 16.5dvh, 200px), 17vw); --s: min(clamp(68px, 11.5dvh, 136px), 12.5vw); }
+@media (max-width: 520px) { .who-page .cast-all { --c: min(clamp(110px, 20dvh, 170px), 21vw); --s: min(clamp(76px, 14dvh, 118px), 14.5vw); } }

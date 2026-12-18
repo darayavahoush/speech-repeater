@@ -20,12 +20,26 @@ export function SoundWave({ className = "" }) {
   );
 }
 
-export function Cast() {
+export function Cast({ all = false }) {
+  const C = CHARACTERS;
+  if (all) {
+    // Who's continuing: the whole friend group, the two tallest in the middle.
+    return (
+      <div className="cast cast-all">
+        <img className="cast-s" src={C.MIRA.image} alt={C.MIRA.name} />
+        <img className="cast-s" src={C.ZARA.image} alt={C.ZARA.name} />
+        <img className="cast-c" src={C.BOLT.image} alt={C.BOLT.name} />
+        <img className="cast-c" src={C.BEEP.image} alt={C.BEEP.name} />
+        <img className="cast-s" src={C.ECHO.image} alt={C.ECHO.name} />
+        <img className="cast-s" src={C.NOVA.image} alt={C.NOVA.name} />
+      </div>
+    );
+  }
   return (
     <div className="cast">
-      <img className="cast-s" src={CHARACTERS.ZARA.image} alt={CHARACTERS.ZARA.name} />
-      <img className="cast-c" src={CHARACTERS.BOLT.image} alt={CHARACTERS.BOLT.name} />
-      <img className="cast-s" src={CHARACTERS.BEEP.image} alt={CHARACTERS.BEEP.name} />
+      <img className="cast-s" src={C.ZARA.image} alt={C.ZARA.name} />
+      <img className="cast-c" src={C.BOLT.image} alt={C.BOLT.name} />
+      <img className="cast-s" src={C.BEEP.image} alt={C.BEEP.name} />
     </div>
   );
 }

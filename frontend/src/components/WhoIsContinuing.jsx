@@ -100,7 +100,7 @@ export default function WhoIsContinuing({ onPick, onAddAccount, onBack }) {
 
       <ManasBadge style={{ position: "relative", zIndex: 1, marginTop: "clamp(10px, 2dvh, 20px)" }} />
       </div>
-      <Cast />
+      <Cast all />
     </div>
   );
 }
