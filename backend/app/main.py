@@ -59,6 +59,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Browsers report Content-Security-Policy violations here while the frontend policy is in report-only mode.
+@app.post("/csp-report")
+async def csp_report(request: Request):
+    from app.services.csp_report import summarise_report
+    if ratelimit.enforce(request, "csp-report", per_ip=(60, 3600)) is None:
+        line = summarise_report((await request.body())[:4096])
+        if line:
+            print(f"CSP report: {line}")
+    return Response(status_code=204)
+
 print("Loading Whisper model...")
 whisper = WhisperModel(settings.WHISPER_MODEL, device=settings.WHISPER_DEVICE, compute_type=settings.WHISPER_COMPUTE_TYPE, cpu_threads=int(os.getenv("CPU_THREADS", "2")))
 print("Whisper loaded.")
