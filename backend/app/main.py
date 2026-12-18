@@ -669,6 +669,10 @@ def evaluate(
             whisper_lang = "hi" if language == "hindi" else "kn" if language == "kannada" else "en"
             segments, _ = whisper.transcribe(tmp_path, language=whisper_lang, condition_on_previous_text=False, beam_size=1, temperature=0.0)
             transcript = " ".join([s.text.strip() for s in segments]).strip().lower()
+        # Whisper adds punctuation ("tova!"); it must not be scored as a sound. Only punctuation
+        # and symbols go: vowel signs in Hindi/Kannada are marks, not punctuation, and stay.
+        import unicodedata
+        transcript = "".join(ch for ch in transcript if unicodedata.category(ch)[0] not in ("P", "S")).strip()
         print(f"Heard '{transcript}' for target '{target_word}'")
         target_phonemes = get_phonemes(target_word, language)
         detected_phonemes = get_phonemes(transcript, language) if transcript else []

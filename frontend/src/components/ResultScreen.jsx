@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CHARACTERS } from "../assets/characters";
 import CharacterBackdrop from "./CharacterBackdrop";
 import { playBase64Audio } from "../utils/api";
@@ -18,6 +18,12 @@ export default function ResultScreen({ character, language = "english", result, 
   const acousticTips = result?.acoustic_tips ?? [];
   const [playingChar, setPlayingChar] = useState(false);
   const [playingChild, setPlayingChild] = useState(false);
+  const wrongPhonemes = score < 80 ? [...new Set(matches.filter((m) => !m.correct).map((m) => m.expected))] : [];
+  const cardFor = usePhonemeCards(wrongPhonemes, language);
+  const [slide, setSlide] = useState(0);
+  const slideCount = 1 + wrongPhonemes.length;
+  const goSlide = (n) => setSlide(((n % slideCount) + slideCount) % slideCount);
+  const touchX = useRef(null);
 
   useEffect(() => { document.body.style.background = th.bg; document.body.style.transition = "background 0.5s ease"; }, [th.bg]);
 
@@ -70,20 +76,38 @@ export default function ResultScreen({ character, language = "english", result, 
       )}
       <div className="result-layout rs2">
 
-        <section className="rs-hero fx-spot fx-in" style={{ background: `linear-gradient(165deg, ${th.accent}38 0%, ${th.card} 55%, ${th.bg} 100%)`, borderColor: `${th.accent}66`, boxShadow: `0 10px 32px ${th.accent}26` }}>
-          <p className="rs-says" style={{ color: th.sub }}>{t(language, "characterSays", char.name)}</p>
-          <div className="rs-stage">
-            <div className="rs-glow" style={{ background: th.accent }} />
-            <span className="rs-spark" style={{ left: "18%", top: "10%", color: th.accent }}>✦</span>
-            <span className="rs-spark" style={{ right: "16%", top: "22%", color: "#F3D27A", animationDelay: "-0.8s" }}>✦</span>
-            <span className="rs-spark" style={{ left: "24%", bottom: "14%", color: "#F3D27A", animationDelay: "-1.4s" }}>✧</span>
-            <span className="rs-spark" style={{ right: "22%", bottom: "8%", color: th.accent, animationDelay: "-0.3s" }}>✧</span>
-            <img className="rs-char clickable" src={char.image} alt={char.name} title={char.name} onClick={playCharAudio} />
+        <section className="rs-hero fx-spot fx-in" style={{ background: `linear-gradient(165deg, ${th.accent}38 0%, ${th.card} 55%, ${th.bg} 100%)`, borderColor: `${th.accent}66`, boxShadow: `0 10px 32px ${th.accent}26` }} onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }} onTouchEnd={(e) => { if (touchX.current == null || slideCount < 2) return; const dx = e.changedTouches[0].clientX - touchX.current; touchX.current = null; if (Math.abs(dx) > 50) goSlide(slide + (dx < 0 ? 1 : -1)); }}>
+          <div className="rs-slides">
+            <div className="rs-slide" data-on={slide === 0 ? "" : undefined} aria-hidden={slide !== 0}>
+              <p className="rs-says" style={{ color: th.sub }}>{t(language, "characterSays", char.name)}</p>
+              <div className="rs-stage">
+                <div className="rs-glow" style={{ background: th.accent }} />
+                <span className="rs-spark" style={{ left: "18%", top: "10%", color: th.accent }}>✦</span>
+                <span className="rs-spark" style={{ right: "16%", top: "22%", color: "#F3D27A", animationDelay: "-0.8s" }}>✦</span>
+                <span className="rs-spark" style={{ left: "24%", bottom: "14%", color: "#F3D27A", animationDelay: "-1.4s" }}>✧</span>
+                <span className="rs-spark" style={{ right: "22%", bottom: "8%", color: th.accent, animationDelay: "-0.3s" }}>✧</span>
+                <img className="rs-char clickable" src={char.image} alt={char.name} title={char.name} onClick={playCharAudio} />
+              </div>
+              <div className="rs-stars" role="img" aria-label={`${stars} / 3`}>
+                {[0, 1, 2].map((i) => <span key={i} className={`rs-star${i < stars ? "" : " off"}`} style={{ "--d": i }}>⭐</span>)}
+              </div>
+              <p className="rs-msg" style={{ color: th.text }}>{encouragement.message}</p>
+            </div>
+            {wrongPhonemes.map((ph, i) => (
+              <FixSlide key={ph} ph={ph} card={cardFor(ph)} th={th} language={language} on={slide === i + 1} />
+            ))}
           </div>
-          <div className="rs-stars" role="img" aria-label={`${stars} / 3`}>
-            {[0, 1, 2].map((i) => <span key={i} className={`rs-star${i < stars ? "" : " off"}`} style={{ "--d": i }}>⭐</span>)}
-          </div>
-          <p className="rs-msg" style={{ color: th.text }}>{encouragement.message}</p>
+          {slideCount > 1 && (
+            <>
+              <button type="button" className="rs-arrow rs-arrow-l" onClick={() => goSlide(slide - 1)} aria-label={t(language, "prevSlide")} style={{ color: th.ink, borderColor: `${th.accent}66`, background: `${th.accent}22` }}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+              <button type="button" className="rs-arrow rs-arrow-r" onClick={() => goSlide(slide + 1)} aria-label={t(language, "nextSlide")} style={{ color: th.ink, borderColor: `${th.accent}66`, background: `${th.accent}22` }}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+              <div className="rs-dots" role="tablist">
+                {Array.from({ length: slideCount }, (_, i) => (
+                  <button key={i} type="button" role="tab" aria-selected={slide === i} aria-label={`${i + 1} / ${slideCount}`} onClick={() => goSlide(i)} style={{ background: slide === i ? th.accent : `${th.accent}44` }} />
+                ))}
+              </div>
+            </>
+          )}
         </section>
 
         <div className="result-col rs-left">
@@ -146,9 +170,6 @@ export default function ResultScreen({ character, language = "english", result, 
           </div>
         )}
 
-        {score < 80 && matches.filter(m => !m.correct).length > 0 && (
-          <PhonemeHelp matches={matches} char={char} th={th} language={language} darkMode={darkMode} />
-        )}
 
         {result?.feedback && score < 80 && (
           <div className="fx-in" style={{ ...card, "--d": 4 }}>
@@ -203,42 +224,37 @@ function useCountUp(target, ms = 1000) {
   return v;
 }
 
-function PhonemeHelp({ matches, char, th, language = "english", darkMode }) {
+// Fetches the "how to fix" card (mouth picture and tips) for each sound that went wrong.
+function usePhonemeCards(phonemes, language) {
   const [cards, setCards] = useState({});
-  const wrongPhonemes = matches.filter(m => !m.correct).map(m => m.expected);
-
+  const lang = uiLang(language);
+  const key = phonemes.join(",");
   useEffect(() => {
-    wrongPhonemes.forEach(async (ph) => {
-      if (!cards[ph]) {
-        try {
-          const res = await fetch(`${API_BASE}/phoneme-card/${ph}?language=${uiLang(language)}`);
-          const data = await res.json();
-          setCards(prev => ({ ...prev, [ph]: data }));
-        } catch {}
-      }
+    let live = true;
+    key.split(",").filter(Boolean).forEach(async (ph) => {
+      try {
+        const res = await fetch(`${API_BASE}/phoneme-card/${ph}?language=${lang}`);
+        const data = await res.json();
+        if (live) setCards((prev) => ({ ...prev, [`${lang}:${ph}`]: data }));
+      } catch { /* the slide still shows the sound name */ }
     });
-  }, [uiLang(language)]);
+    return () => { live = false; };
+  }, [key, lang]);
+  return (ph) => cards[`${lang}:${ph}`];
+}
 
-  if (wrongPhonemes.length === 0) return null;
-
+function FixSlide({ ph, card, th, language, on }) {
   return (
-    <div style={{ background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}33`, borderRadius: "16px", padding: "16px", display: "flex", flexDirection: "column", gap: "14px" }}>
-      <p style={{ color: th.sub, fontSize: "0.8rem", letterSpacing: "0.12em", margin: 0, fontWeight: 600, textTransform: language === "english" ? "uppercase" : "none" }}>{t(language, "howToFix")}</p>
-      {wrongPhonemes.map((ph, i) => {
-        const card = cards[ph];
-        return (
-          <div key={i} style={{ display: "flex", flexDirection: "column", gap: "10px", paddingBottom: "14px", borderBottom: i < wrongPhonemes.length - 1 ? `1px solid ${th.accent}22` : "none" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-              <span style={{ fontFamily: "JetBrains Mono, monospace", fontSize: "1.4rem", color: th.ink, fontWeight: 700 }}>/{ph}/</span>
-              {card && <span style={{ color: th.text, fontSize: "0.85rem", fontFamily: "Nunito, sans-serif", fontWeight: 600 }}>{card.name}</span>}
-            </div>
-            {card?.mouth_svg && <div style={{ width: "200px", height: "120px", alignSelf: "center" }} dangerouslySetInnerHTML={{ __html: card.mouth_svg }} />}
-            {card?.tip && <p style={{ color: th.text, fontSize: "0.85rem", margin: 0, lineHeight: 1.6, paddingLeft: "12px", borderLeft: `3px solid ${th.accent}` }}>{card.tip}</p>}
-            {card?.tongue && <p style={{ color: th.sub, fontSize: "0.8rem", margin: 0, lineHeight: 1.6, paddingLeft: "12px", borderLeft: `3px solid ${th.accent}88` }}><span style={{ fontWeight: 700 }}>{t(language, "tongue")}</span>{card.tongue}</p>}
-            {card?.example_word && <p style={{ color: th.sub, fontSize: "0.84rem", margin: 0 }}>{t(language, "exampleLabel")} <span style={{ color: th.text, fontFamily: "Nunito, sans-serif", fontWeight: 600 }}>{card.example_word}</span></p>}
-          </div>
-        );
-      })}
+    <div className="rs-slide rs-fix" data-on={on ? "" : undefined} aria-hidden={!on}>
+      <p className="rs-says" style={{ color: th.sub, textTransform: language === "english" ? "uppercase" : "none", letterSpacing: "0.12em" }}>{t(language, "howToFix")}</p>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", flexWrap: "wrap" }}>
+        <span style={{ fontFamily: "JetBrains Mono, monospace", fontSize: "1.6rem", color: th.ink, fontWeight: 700 }}>/{ph}/</span>
+        {card && <span style={{ color: th.text, fontSize: "0.95rem", fontFamily: "Nunito, sans-serif", fontWeight: 700 }}>{card.name}</span>}
+      </div>
+      {card?.mouth_svg && <div className="rs-mouth" dangerouslySetInnerHTML={{ __html: card.mouth_svg }} />}
+      {card?.tip && <p className="rs-fix-tip" style={{ color: th.text, borderLeft: `3px solid ${th.accent}` }}>{card.tip}</p>}
+      {card?.tongue && <p className="rs-fix-tip" style={{ color: th.sub, borderLeft: `3px solid ${th.accent}88` }}><span style={{ fontWeight: 700 }}>{t(language, "tongue")}</span>{card.tongue}</p>}
+      {card?.example_word && <p style={{ color: th.sub, fontSize: "0.88rem", margin: 0 }}>{t(language, "exampleLabel")} <span style={{ color: th.text, fontFamily: "Nunito, sans-serif", fontWeight: 700 }}>{card.example_word}</span></p>}
     </div>
   );
 }
