@@ -29,6 +29,15 @@ INDIAN_ACCENT_EQUIVALENTS = {
     frozenset(["IH", "IY"]),     # short/long i merge
     frozenset(["UW", "UH"]),     # oo vowel
     frozenset(["R", "RD"]),      # tapped r
+    frozenset(["DH", "D"]),      # "the", "this": dental d, same pattern as th -> d
+    frozenset(["DH", "T"]),      # softer dental stop for DH
+    frozenset(["EY", "EH"]),     # "say", "make" as a single clean e
+    frozenset(["OW", "AO"]),     # "go", "home" as a single clean o
+    frozenset(["ER", "AH"]),     # "-er" endings said as a plain a
+    frozenset(["AA", "AH"]),     # open a vowel (cup, car)
+    frozenset(["ZH", "JH"]),     # "vision", "measure" said with a j
+    frozenset(["ZH", "Z"]),      # "vision" said with a z
+    frozenset(["V", "B"]),       # v said with the lips close together (vah -> bah)
 }
 
 def _strip_diacritics(p: str) -> str:
