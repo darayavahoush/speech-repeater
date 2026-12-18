@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { CHARACTERS } from "../assets/characters";
 import { LANGUAGES } from "../utils/i18n";
 import { getTheme } from "../utils/themes";
-import logo from "../assets/images/logo.webp";
+import manasLogo from "../assets/images/manas-learning.webp";
+import VaakifyMark from "./VaakifyMark";
 import AboutSection from "./AboutSection";
 import { SoundWave } from "./AuthAside";
 import "../auth.css";
@@ -112,14 +113,15 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
     <div style={{ minHeight: "100vh", background: RAINBOW_GRADIENT, fontFamily: "Nunito, sans-serif" }}>
 
       <header className="hp-hero">
-        <nav style={{
-          display: "flex", alignItems: "center", justifyContent: "space-between",
-          padding: "16px clamp(18px, 5vw, 32px)", maxWidth: "1100px", margin: "0 auto", gap: "8px",
-          flexWrap: "wrap", rowGap: "10px",
-        }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <img src={logo} alt="" style={{ width: "44px", height: "44px", objectFit: "contain", flexShrink: 0 }} />
-            <span style={{ fontFamily: "Fraunces, serif", fontWeight: 600, fontSize: "1.45rem", color: "#F0DDB0" }}>Vaakify</span>
+        <nav className="hp-nav">
+          <div className="hp-brand">
+            <VaakifyMark size={56} />
+            <span className="hp-brand-name">Vaakify</span>
+            <span className="hp-brand-sep" aria-hidden="true" />
+            <a className="hp-parent" href="https://manaslearning.com" target="_blank" rel="noopener" aria-label="A Manas Learning initiative">
+              <img src={manasLogo} alt="Manas Learning" />
+              <span>A Manas Learning<br />initiative</span>
+            </a>
           </div>
           <div className="hp-nav-actions" style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "nowrap", minWidth: 0 }}>
             {onSeePlans && <button onClick={onSeePlans} className="btn-outline-light sm">Pricing</button>}
@@ -306,11 +308,15 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
         display: "flex", alignItems: "center", justifyContent: "space-between",
         flexWrap: "wrap", gap: "12px",
       }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <div style={{ width: "24px", height: "24px", borderRadius: "50%", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-            <img src={logo} alt="Vaakify" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+        <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <VaakifyMark size={28} />
+            <span style={{ fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.95rem", color: "#3A2E2C" }}>Vaakify</span>
           </div>
-          <span style={{ fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.9rem", color: "#3A2E2C" }}>Vaakify</span>
+          <a className="hp-foot-parent" href="https://manaslearning.com" target="_blank" rel="noopener">
+            <span>A Manas Learning initiative</span>
+            <img src={manasLogo} alt="Manas Learning" />
+          </a>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "18px", flexWrap: "wrap" }}>
           {onSeePrivacy && (

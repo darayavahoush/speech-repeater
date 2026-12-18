@@ -152,3 +152,20 @@
 .who-page .cast { position: absolute; left: 0; right: 0; bottom: 0; --c: clamp(120px, 20vw, 190px); --s: clamp(84px, 14vw, 130px); opacity: 0.9; pointer-events: none; z-index: 0; }
 @media (max-width: 520px) { .who-card { width: 142px; } .who-card .who-avatar { width: 84px; height: 84px; font-size: 2.4rem; } .who-page .cast { display: none; } .who-page { padding-bottom: 40px; } }
 @media (max-width: 520px) { .who-page .hp-wave { display: none; } }
+
+/* ── Homepage nav: brand pinned to the far left, actions to the far right ── */
+.hp-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; width: 100%; padding: 16px clamp(16px, 3.2vw, 44px); }
+.hp-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hp-brand-name { font: 600 clamp(1.5rem, 2.4vw, 1.9rem) Fraunces, serif; color: #F0DDB0; letter-spacing: 0.005em; }
+.hp-brand-sep { width: 1px; height: 34px; background: rgba(240,221,176,0.3); margin: 0 6px; }
+.hp-parent { display: inline-flex; align-items: center; gap: 9px; padding: 5px 14px 5px 7px; border-radius: 14px; background: #FBF1DF; color: #3A2E2C; text-decoration: none; font: 700 0.68rem/1.25 Nunito, sans-serif; letter-spacing: 0.02em; box-shadow: 0 6px 18px -8px rgba(0,0,0,0.6); transition: scale 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.hp-parent:hover { scale: 1.05; }
+.hp-parent img { height: 38px; width: auto; display: block; }
+.hp-foot-parent { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #6B5B52; font: 700 0.78rem Nunito, sans-serif; }
+.hp-foot-parent img { height: 30px; width: auto; }
+@media (max-width: 640px) { .hp-brand-sep { display: none; } .hp-parent { order: 3; } .hp-brand { flex-wrap: wrap; } }
+@media (max-width: 430px) { .hp-parent span { display: none; } .hp-parent { padding: 4px 8px; } }
+
+/* ── Hero ring: sized from one variable so the whole circle always fits ── */
+.hp-stage { --ring: clamp(250px, 31vw, 420px); overflow: visible !important; min-height: calc(var(--ring) + 28px) !important; padding-bottom: 14px; }
+.hp-ring { width: var(--ring) !important; top: 50% !important; }
