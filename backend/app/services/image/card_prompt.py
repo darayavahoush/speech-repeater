@@ -2,7 +2,9 @@
 
 WORD_PROMPT = ("A simple, friendly picture card for a young child's speech practice. Flat illustration, "
                "bold outlines, bright colours, plain white background, no text or letters. If it is an action "
-               "or a sound, show a friendly animal or child clearly doing it. It shows: {}")
+               "or a sound, show a friendly child or animal character clearly doing it, close up, so the action is obvious "
+               "(for example a child's face with eyes shut for 'blink'). Always include a character or a real object; "
+               "never draw only abstract shapes, balls, dots, motion lines or symbols. It shows: {}")
 
 SENTENCE_PROMPT = ("A simple, friendly picture card for a young child's speech practice. Flat illustration, "
                    "bold outlines, bright colours, plain white background, no text, letters or speech bubbles. "

@@ -17,3 +17,8 @@ def test_sentence_prompt_asks_for_whole_scene_without_text():
 def test_prompt_cleans_whitespace_and_caps_length():
     assert "a  dog\n runs" not in build_prompt("a  dog\n runs", True)
     assert len(build_prompt("x" * 500, True)) < len(build_prompt("", True)) + 210
+
+
+def test_word_prompt_forbids_abstract_pictures():
+    p = build_prompt("blink")
+    assert "eyes shut" in p and "never draw only abstract" in p

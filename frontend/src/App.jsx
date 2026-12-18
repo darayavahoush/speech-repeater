@@ -659,6 +659,11 @@ function AppInner() {
       )}
       {screen === SCREENS.PRACTICE && (
         <PracticeScreen
+          onRedraw={async () => {
+            const d = await inputWord({ text: wordData.word, character, language, redraw: true });
+            if (d?.image_base64) setWordData((w) => ({ ...w, image_base64: d.image_base64, images: d.images }));
+            return !!d?.image_base64;
+          }}
           character={character}
           language={language}
           wordData={wordData}

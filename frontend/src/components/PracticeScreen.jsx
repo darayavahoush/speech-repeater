@@ -32,7 +32,7 @@ const NO_SPEECH_MESSAGES = {
   kannada: "ಈ ಬಾರಿ ನನಗೆ ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. \"ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ\" ಒತ್ತಿ ಪದವನ್ನು ಸ್ವಲ್ಪ ಜೋರಾಗಿ ಹೇಳಿ!",
 };
 
-export default function PracticeScreen({ character, language = "english", wordData, sessionId, attemptNumber, attemptHistory = [], onResult, onSwitchCharacter, darkMode, childId }) {
+export default function PracticeScreen({ character, language = "english", wordData, sessionId, attemptNumber, attemptHistory = [], onResult, onSwitchCharacter, darkMode, childId, onRedraw }) {
   const [phase, setPhase] = useState("listen");
   const [waitStage, setWaitStage] = useState(0);
   const [submitError, setSubmitError] = useState(false);
@@ -178,6 +178,8 @@ export default function PracticeScreen({ character, language = "english", wordDa
     }
   };
 
+  const [redrawing, setRedrawing] = useState(false);
+  const REDRAW = { english: ["Wrong picture? Draw it again", "Drawing…"], hindi: ["गलत तस्वीर? दोबारा बनाओ", "बना रहे हैं…"], kannada: ["ತಪ್ಪು ಚಿತ್ರ? ಮತ್ತೆ ಬಿಡಿಸಿ", "ಬಿಡಿಸುತ್ತಿದ್ದೇವೆ…"] }[language] || ["Wrong picture? Draw it again", "Drawing…"];
   const sentencePics = wordData?.is_sentence
     ? (curatedFor(wordData.word)?.pics || sentencePictures(wordData.english_word || wordData.word))
     : [];
@@ -238,6 +240,9 @@ export default function PracticeScreen({ character, language = "english", wordDa
                   )}
                 </div>
                 
+                {current?.match_type === "ai_generated" && onRedraw && (
+                  <button type="button" disabled={redrawing} onClick={async () => { setRedrawing(true); try { await onRedraw(); } catch (e) { console.error(e); } finally { setRedrawing(false); } }} style={{ background: "transparent", border: `1.5px solid ${th.accent}55`, color: th.ink, borderRadius: "999px", padding: "6px 14px", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", cursor: redrawing ? "wait" : "pointer" }}>{redrawing ? REDRAW[1] : REDRAW[0]}</button>
+                )}
                 {imgs.length > 1 && (
                   <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                     <button onClick={() => setImageIndex(i => Math.max(0, i - 1))} disabled={idx === 0} style={{ width: "30px", height: "30px", borderRadius: "50%", border: `1.5px solid ${th.accent}44`, background: idx === 0 ? "transparent" : th.card, color: th.ink, cursor: idx === 0 ? "not-allowed" : "pointer", opacity: idx === 0 ? 0.3 : 1, fontSize: "1rem", display: "flex", alignItems: "center", justifyContent: "center" }}>←</button>

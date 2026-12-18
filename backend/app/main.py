@@ -548,6 +548,7 @@ def input_word(
     language: str = Form(default="english"),
     character: str = Form(default="BOLT"),
     mood: str = Form(default="instruction"),
+    redraw: str = Form(default=""),   # "1" draws the picture again, replacing the saved one (the "wrong picture?" button)
     curated: str = Form(default=""),  # "1" when the app already shows a hand-picked picture set for this sentence
 ):
     """
@@ -586,10 +587,12 @@ def input_word(
         image_result = get_image_for_phrase(english_word)
     trusted = any(img.get("match_type") not in UNTRUSTED_MATCHES for img in image_result.get("images", []))
     drawn_now = False
+    if redraw == "1":
+        trusted = False
     if not trusted and not (is_sentence and curated == "1"):
         # Image models cost money, so new cards are limited per visitor.
         allow_new = ratelimit.enforce(request, "image-gen", per_ip=(30, 3600)) is None
-        png, drawn_now = card_for_ex(word, language, english_word, allow_new, is_sentence)
+        png, drawn_now = card_for_ex(word, language, english_word, allow_new, is_sentence, redraw == "1")
         if png:
             card = {"label": word, "image_bytes": png, "match_type": "ai_generated", "pair": False}
             image_result = {"found": True, "image_bytes": png, "matched_word": word, "images": [card]}

@@ -19,7 +19,7 @@ def card_for(text: str, language: str, english: str, allow_new: bool = True, is_
     return card_for_ex(text, language, english, allow_new, is_sentence)[0]
 
 
-def card_for_ex(text: str, language: str, english: str, allow_new: bool = True, is_sentence: bool = False):
+def card_for_ex(text: str, language: str, english: str, allow_new: bool = True, is_sentence: bool = False, redraw: bool = False):
     """(PNG bytes or None, drawn_now). drawn_now is True only when the model was called for this request."""
     global _table_ready
     key = hashlib.sha256(f"{language}:{text.strip().lower()}".encode()).hexdigest()
@@ -28,7 +28,7 @@ def card_for_ex(text: str, language: str, english: str, allow_new: bool = True, 
             GeneratedImage.__table__.create(bind=engine, checkfirst=True)
             _table_ready = True
         with SessionLocal() as db:
-            row = db.get(GeneratedImage, key)
+            row = None if redraw else db.get(GeneratedImage, key)
             if row:
                 return row.png, False
     except Exception as e:
