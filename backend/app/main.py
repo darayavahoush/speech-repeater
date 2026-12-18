@@ -545,14 +545,16 @@ _PLAN_CACHE = {}  # (language, word) -> (time, plan): the picture lookup /pictur
 
 def _check_typed_word(request, text, word, language, is_sentence, redraw):
     """(word, None) to carry on, possibly with a Hinglish word turned into native script; (word, reply) to stop.
-    A made-up word stops before any voice or picture is made, so it costs nothing."""
-    if not text or is_sentence or redraw == "1":
+    A made-up word stops before any voice or picture is made, so it costs nothing. English words are checked
+    whether typed or spoken (`text` empty means the word came from the microphone); Hindi and Kannada are
+    typed only, because the speech model hears them as approximate English letters."""
+    if is_sentence or redraw == "1":
         return word, None
     if language == "english":
         from app.services import dictionary
         if not dictionary.is_known(word):
             return word, {"word_not_found": True, "word": word, "suggestions": dictionary.suggest(word)}
-    elif language in ("hindi", "kannada") and ratelimit.enforce(request, "word-check", per_ip=(240, 3600)) is None:
+    elif text and language in ("hindi", "kannada") and ratelimit.enforce(request, "word-check", per_ip=(240, 3600)) is None:
         # If the check cannot run (model not set up, error, rate limit) the word goes through unchanged.
         from app.services import indic_check
         verdict = indic_check.check(word, language, WORD_DICT)

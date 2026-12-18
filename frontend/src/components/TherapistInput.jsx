@@ -48,17 +48,18 @@ export default function TherapistInput({ character, language = "english", onWord
   // `override` is a suggested spelling the teacher tapped; the submit button passes a click event, which is ignored.
   const handleSubmit = async (override) => {
     const typed = typeof override === "string" ? override : text;
+    const sendText = mode !== "voice" || typeof override === "string"; // a tapped suggestion is text, even after recording
     setNotFound(null);
     setLoading(true);
     let handedOver = false;
     try {
-      const curated = mode !== "voice" && !!curatedFor(typed);
+      const curated = sendText && !!curatedFor(typed);
       // The drawing scene is only for a picture that really is being drawn, so ask first. Anything else
       // (a saved picture, a library picture, a word that is not a word) just shows the normal loading button.
-      if (mode !== "voice" && await pictureWillDraw({ text: typed, language, curated })) setSlow(true);
+      if (sendText && await pictureWillDraw({ text: typed, language, curated })) setSlow(true);
       const result = await inputWord({
-        text: mode !== "voice" ? typed : null,
-        audio: mode === "voice" ? audioBlob : null,
+        text: sendText ? typed : null,
+        audio: sendText ? null : audioBlob,
         character, language, mood: "instruction", curated,
       });
       if (result?.word_not_found) {
@@ -94,6 +95,24 @@ export default function TherapistInput({ character, language = "english", onWord
       }
     } catch (err) { console.error(err); } finally { setTranslating(false); }
   };
+
+    const noticeBox = notFound && (
+      <div role="alert" style={{ background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}55`, borderRadius: "14px", padding: "14px", marginBottom: "12px", color: th.text, fontFamily: "Nunito, sans-serif" }}>
+        {notFound.suggestions.length > 0 && !notFound.rejected ? (
+          <>
+            <p style={{ margin: "0 0 10px", fontWeight: 700, fontSize: "0.95rem" }}>{nfUi.ask}</p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+              {notFound.suggestions.map((sg) => (
+                <button key={sg} onClick={() => { setText(sg); handleSubmit(sg); }} style={{ background: th.accent, color: "#fff", border: "none", borderRadius: "999px", padding: "8px 16px", fontSize: "0.95rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>{sg}</button>
+              ))}
+              <button onClick={() => setNotFound({ ...notFound, rejected: true })} style={{ background: "transparent", color: th.sub, border: `1.5px solid ${th.accent}44`, borderRadius: "999px", padding: "8px 16px", fontSize: "0.9rem", fontWeight: 600, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>{nfUi.none}</button>
+            </div>
+          </>
+        ) : (
+          <p style={{ margin: 0, fontWeight: 700, fontSize: "0.95rem" }}>{notFound.word ? nfUi.msg(notFound.word) : "I couldn’t hear a word. Please record again."}</p>
+        )}
+      </div>
+    );
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "12px 14px", position: "relative" }}>
@@ -142,23 +161,7 @@ export default function TherapistInput({ character, language = "english", onWord
               style={{ width: "100%", background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}44`, borderRadius: "14px", padding: "16px", color: th.text, fontSize: "1.1rem", outline: "none", fontFamily: "Nunito, sans-serif", fontWeight: 700, marginBottom: "10px", boxSizing: "border-box" }}
               onKeyDown={(e) => e.key === "Enter" && text.trim() && handleSubmit()} />
 
-            {notFound && (
-              <div role="alert" style={{ background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}55`, borderRadius: "14px", padding: "14px", marginBottom: "12px", color: th.text, fontFamily: "Nunito, sans-serif" }}>
-                {notFound.suggestions.length > 0 && !notFound.rejected ? (
-                  <>
-                    <p style={{ margin: "0 0 10px", fontWeight: 700, fontSize: "0.95rem" }}>{nfUi.ask}</p>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-                      {notFound.suggestions.map((sg) => (
-                        <button key={sg} onClick={() => { setText(sg); handleSubmit(sg); }} style={{ background: th.accent, color: "#fff", border: "none", borderRadius: "999px", padding: "8px 16px", fontSize: "0.95rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>{sg}</button>
-                      ))}
-                      <button onClick={() => setNotFound({ ...notFound, rejected: true })} style={{ background: "transparent", color: th.sub, border: `1.5px solid ${th.accent}44`, borderRadius: "999px", padding: "8px 16px", fontSize: "0.9rem", fontWeight: 600, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>{nfUi.none}</button>
-                    </div>
-                  </>
-                ) : (
-                  <p style={{ margin: 0, fontWeight: 700, fontSize: "0.95rem" }}>{nfUi.msg(notFound.word)}</p>
-                )}
-              </div>
-            )}
+            {noticeBox}
 
             {/* Translate from English button — show for Hindi/Kannada */}
             {language !== "english" && (
@@ -220,6 +223,8 @@ export default function TherapistInput({ character, language = "english", onWord
             )}
           </div>
         )}
+
+        {mode === "voice" && noticeBox}
 
         <div className="pick-stage" aria-hidden="true">
           <img src={char.image} alt="" />
