@@ -8,6 +8,8 @@ import { t } from "../utils/i18n";
 import WordPicker from "./WordPicker";
 import CharacterDock from "./CharacterDock";
 import { getTheme, getSurface } from "../utils/themes";
+import DrawingOverlay from "./DrawingOverlay";
+import { curatedFor, bankChips } from "../utils/sentenceBank";
 
 // i18n labels carry leading emoji; this screen uses plain text instead
 const plain = (str) => String(str).replace(/^[^\p{L}\p{N}\p{M}]+|[^\p{L}\p{N}\p{M}.!?]+$/gu, "");
@@ -22,6 +24,8 @@ export default function TherapistInput({ character, language = "english", onWord
   const [mode, setMode] = useState("text");
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
+  const [slow, setSlow] = useState(false);       // the request is taking long enough that a picture is probably being drawn
+  const [pending, setPending] = useState(null);  // the finished result, held while the reveal plays
   const [showTranslate, setShowTranslate] = useState(false);
   const [englishWord, setEnglishWord] = useState("");
   const [translating, setTranslating] = useState(false);
@@ -35,14 +39,34 @@ export default function TherapistInput({ character, language = "english", onWord
 
   const handleSubmit = async () => {
     setLoading(true);
+    // Words and sentences that already have pictures come back fast; only after this delay do we show the drawing scene.
+    const slowTimer = setTimeout(() => setSlow(true), 1500);
+    let handedOver = false;
     try {
+      const curated = mode !== "voice" && !!curatedFor(text);
       const result = await inputWord({
         text: mode !== "voice" ? text : null,
         audio: mode === "voice" ? audioBlob : null,
-        character, language, mood: "instruction",
+        character, language, mood: "instruction", curated,
       });
-      onWordReady(result);
-    } catch (err) { console.error(err); } finally { setLoading(false); }
+      if (result?.image_generated && result.image_base64) {
+        handedOver = true;
+        setPending(result); // the overlay reveals the picture, then hands the word over
+      } else {
+        onWordReady(result);
+      }
+    } catch (err) { console.error(err); } finally {
+      clearTimeout(slowTimer);
+      setLoading(false);
+      if (!handedOver) setSlow(false);
+    }
+  };
+
+  const finishReveal = () => {
+    const r = pending;
+    setPending(null);
+    setSlow(false);
+    if (r) onWordReady(r);
   };
 
   const handleTranslate = async () => {
@@ -60,6 +84,15 @@ export default function TherapistInput({ character, language = "english", onWord
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "12px 14px", position: "relative" }}>
+      {(slow || pending) && (
+        <DrawingOverlay
+          language={language}
+          buddyName={char.name}
+          accent={th.accent}
+          image={pending ? `data:image/png;base64,${pending.image_base64}` : null}
+          onDone={finishReveal}
+        />
+      )}
       <CharacterBackdrop character={character || "BOLT"} />
       <div className="screen-l" style={{ width: "100%", position: "relative", zIndex: 1 }}>
 
@@ -124,7 +157,7 @@ export default function TherapistInput({ character, language = "english", onWord
               onKeyDown={(e) => e.key === "Enter" && canSubmit && handleSubmit()}
               style={{ width: "100%", background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}44`, borderRadius: "14px", padding: "16px", color: th.text, fontSize: "1.1rem", outline: "none", fontFamily: "Nunito, sans-serif", fontWeight: 700, marginBottom: "10px", boxSizing: "border-box" }} />
             <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-              {sentenceUi.examples.map(ex => (
+              {[...new Set([...sentenceUi.examples, ...bankChips(language, 6)])].slice(0, 6).map(ex => (
                 <button key={ex} onClick={() => setText(ex)} style={{ background: th.card, border: `1.5px solid ${th.accent}44`, borderRadius: "999px", padding: "8px 14px", color: th.text, fontSize: "0.9rem", fontWeight: 600, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>{ex}</button>
               ))}
             </div>

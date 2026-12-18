@@ -12,6 +12,7 @@ import { t, uiLang } from "../utils/i18n";
 import { getTheme, getSurface } from "../utils/themes";
 import { API_BASE } from "../utils/config";
 import { sentencePictures } from "../utils/sentencePictures";
+import { curatedFor } from "../utils/sentenceBank";
 import "../practice.css";
 
 // i18n labels carry a leading emoji; the screen uses icons instead
@@ -177,7 +178,9 @@ export default function PracticeScreen({ character, language = "english", wordDa
     }
   };
 
-  const sentencePics = wordData?.is_sentence ? sentencePictures(wordData.english_word || wordData.word) : [];
+  const sentencePics = wordData?.is_sentence
+    ? (curatedFor(wordData.word)?.pics || sentencePictures(wordData.english_word || wordData.word))
+    : [];
   const imageUrl = wordData?.image_base64 ? `data:image/png;base64,${wordData.image_base64}` : null;
 
   return (

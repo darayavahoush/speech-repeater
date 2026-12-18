@@ -9,15 +9,18 @@ import requests
 
 from app.core.database import SessionLocal, engine
 from app.core.models import GeneratedImage
+from app.services.image.card_prompt import build_prompt
 
-PROMPT = ("A simple, friendly picture card for a young child's speech practice. Flat illustration, "
-          "bold outlines, bright colours, plain white background, no text or letters. If it is an action "
-          "or a sound, show a friendly animal or child clearly doing it. It shows: {}")
 _table_ready = False
 
 
-def card_for(text: str, language: str, english: str, allow_new: bool = True):
+def card_for(text: str, language: str, english: str, allow_new: bool = True, is_sentence: bool = False):
     """PNG bytes, or None. Cached by the typed text, so each card is paid for once."""
+    return card_for_ex(text, language, english, allow_new, is_sentence)[0]
+
+
+def card_for_ex(text: str, language: str, english: str, allow_new: bool = True, is_sentence: bool = False):
+    """(PNG bytes or None, drawn_now). drawn_now is True only when the model was called for this request."""
     global _table_ready
     key = hashlib.sha256(f"{language}:{text.strip().lower()}".encode()).hexdigest()
     try:
@@ -27,19 +30,19 @@ def card_for(text: str, language: str, english: str, allow_new: bool = True):
         with SessionLocal() as db:
             row = db.get(GeneratedImage, key)
             if row:
-                return row.png
+                return row.png, False
     except Exception as e:
         print(f"Image cache error: {e}")
-        return None  # without a cache every request would be billed again
+        return None, False  # without a cache every request would be billed again
 
     endpoint, api_key = os.getenv("AZURE_IMAGE_ENDPOINT"), os.getenv("AZURE_IMAGE_KEY")
     deployment = os.getenv("AZURE_IMAGE_DEPLOYMENT")
     if not (allow_new and endpoint and api_key and deployment):
-        return None
+        return None, False
     try:
         res = requests.post(f"{endpoint.rstrip('/')}/openai/v1/images/generations",
                             headers={"api-key": api_key},
-                            json={"model": deployment, "prompt": PROMPT.format(english), "size": "1024x1024"},
+                            json={"model": deployment, "prompt": build_prompt(english, is_sentence), "size": "1024x1024"},
                             timeout=120)
         res.raise_for_status()
         raw = base64.b64decode(res.json()["data"][0]["b64_json"])
@@ -48,7 +51,7 @@ def card_for(text: str, language: str, english: str, allow_new: bool = True):
         with SessionLocal() as db:
             db.merge(GeneratedImage(key=key, text=text, language=language, png=png))
             db.commit()
-        return png
+        return png, True
     except Exception as e:
         print(f"Image generation error: {e}")
-        return None
+        return None, False

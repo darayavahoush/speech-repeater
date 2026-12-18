@@ -36,7 +36,7 @@ from app.services.session import make_session_token
 from app.services import ratelimit
 from app.services.access import require_access, has_consent, CONSENT_VERSION
 from app.services import azure_speech
-from app.services.image.generator import card_for
+from app.services.image.generator import card_for_ex
 
 # Library fallbacks that are often unrelated to what was typed.
 UNTRUSTED_MATCHES = {"semantic", "web", "pixabay", "wikimedia", "pixabay_vector", "generated", "concept", "openmoji_tag"}
@@ -548,6 +548,7 @@ def input_word(
     language: str = Form(default="english"),
     character: str = Form(default="BOLT"),
     mood: str = Form(default="instruction"),
+    curated: str = Form(default=""),  # "1" when the app already shows a hand-picked picture set for this sentence
 ):
     """
     Therapist inputs a word — either as text or voice.
@@ -584,10 +585,11 @@ def input_word(
     if not is_sentence:
         image_result = get_image_for_phrase(english_word)
     trusted = any(img.get("match_type") not in UNTRUSTED_MATCHES for img in image_result.get("images", []))
-    if not trusted:
+    drawn_now = False
+    if not trusted and not (is_sentence and curated == "1"):
         # Image models cost money, so new cards are limited per visitor.
         allow_new = ratelimit.enforce(request, "image-gen", per_ip=(30, 3600)) is None
-        png = card_for(word, language, english_word, allow_new)
+        png, drawn_now = card_for_ex(word, language, english_word, allow_new, is_sentence)
         if png:
             card = {"label": word, "image_bytes": png, "match_type": "ai_generated", "pair": False}
             image_result = {"found": True, "image_bytes": png, "matched_word": word, "images": [card]}
@@ -604,6 +606,7 @@ def input_word(
         "language": language,
         "character_audio_base64": __import__("base64").b64encode(audio_bytes).decode(),
         "image_found": image_result["found"],
+        "image_generated": drawn_now,
         "image_base64": __import__("base64").b64encode(image_result["image_bytes"]).decode() if image_result.get("image_bytes") else None,
         "matched_word": image_result.get("matched_word"),
         "images": images,
