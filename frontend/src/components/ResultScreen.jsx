@@ -127,7 +127,7 @@ export default function ResultScreen({ character, language = "english", result, 
               <button className="fx-pop" onClick={playChildAudio} disabled={playingChild || !childAudioUrl} style={{ flex: 1, background: "transparent", border: `1.5px solid ${th.accent}44`, borderRadius: "12px", padding: "14px", color: th.sub, fontSize: "0.9rem", cursor: "pointer", fontWeight: 700, fontFamily: "Nunito, sans-serif" }}>
                 {playingChild ? "..." : t(language, "yourVoice")}
               </button>
-              <button className="fx-pop" onClick={playCharAudio} disabled={playingChar} style={{ flex: 1, background: `${th.accent}14`, border: `1.5px solid ${th.accent}66`, borderRadius: "12px", padding: "14px", color: th.accent, fontSize: "0.9rem", cursor: "pointer", fontWeight: 700, fontFamily: "Nunito, sans-serif" }}>
+              <button className="fx-pop" onClick={playCharAudio} disabled={playingChar} style={{ flex: 1, background: `${th.accent}14`, border: `1.5px solid ${th.accent}66`, borderRadius: "12px", padding: "14px", color: th.ink, fontSize: "0.9rem", cursor: "pointer", fontWeight: 700, fontFamily: "Nunito, sans-serif" }}>
                 {playingChar ? "..." : `🔊 ${char.name}`}
               </button>
             </div>
@@ -169,7 +169,7 @@ export default function ResultScreen({ character, language = "english", result, 
                 {t(language, "tryAgainBtn")}
               </button>
               {result?.drill_sequence?.length > 0 && (
-                <button className="fx-pop" onClick={onDrill} style={{ background: surface, border: `1.5px solid ${th.accent}66`, borderRadius: "14px", padding: "14px", color: th.accent, fontSize: "0.95rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>
+                <button className="fx-pop" onClick={onDrill} style={{ background: surface, border: `1.5px solid ${th.accent}66`, borderRadius: "14px", padding: "14px", color: th.ink, fontSize: "0.95rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>
                   {t(language, "practiseSounds")}
                 </button>
               )}
@@ -229,7 +229,7 @@ function PhonemeHelp({ matches, char, th, language = "english", darkMode }) {
         return (
           <div key={i} style={{ display: "flex", flexDirection: "column", gap: "10px", paddingBottom: "14px", borderBottom: i < wrongPhonemes.length - 1 ? `1px solid ${th.accent}22` : "none" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-              <span style={{ fontFamily: "JetBrains Mono, monospace", fontSize: "1.4rem", color: th.accent, fontWeight: 700 }}>/{ph}/</span>
+              <span style={{ fontFamily: "JetBrains Mono, monospace", fontSize: "1.4rem", color: th.ink, fontWeight: 700 }}>/{ph}/</span>
               {card && <span style={{ color: th.text, fontSize: "0.85rem", fontFamily: "Nunito, sans-serif", fontWeight: 600 }}>{card.name}</span>}
             </div>
             {card?.mouth_svg && <div style={{ width: "200px", height: "120px", alignSelf: "center" }} dangerouslySetInnerHTML={{ __html: card.mouth_svg }} />}

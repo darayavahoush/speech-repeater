@@ -98,7 +98,7 @@ export default function TherapistInput({ character, language = "english", onWord
 
             {/* Translate from English button — show for Hindi/Kannada */}
             {language !== "english" && (
-              <button onClick={() => setShowTranslate(!showTranslate)} style={{ background: "transparent", border: `1.5px solid ${th.accent}44`, borderRadius: "10px", padding: "8px 14px", color: th.accent, fontSize: "0.84rem", fontWeight: 600, cursor: "pointer", fontFamily: "Nunito, sans-serif", marginBottom: "12px" }}>
+              <button onClick={() => setShowTranslate(!showTranslate)} style={{ background: "transparent", border: `1.5px solid ${th.accent}44`, borderRadius: "10px", padding: "8px 14px", color: th.ink, fontSize: "0.84rem", fontWeight: 600, cursor: "pointer", fontFamily: "Nunito, sans-serif", marginBottom: "12px" }}>
                 {plain(t(language, "translateFromEnglish"))}
               </button>
             )}

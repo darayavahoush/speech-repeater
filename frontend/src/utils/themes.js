@@ -6,9 +6,9 @@
  */
 
 export const LIGHT_THEMES = {
-  BOLT:  { bg: "#EEF4FB", bgGradient: "linear-gradient(160deg, #EAF2FC 0%, #D2E4F7 55%, #BFD8F2 100%)", card: "#DDEAF7", text: "#1A3A5C", sub: "#4A7AA5", accent: "#5B9BD5" },
+  BOLT:  { bg: "#EEF4FB", bgGradient: "linear-gradient(160deg, #EAF2FC 0%, #D2E4F7 55%, #BFD8F2 100%)", card: "#DDEAF7", text: "#1A3A5C", sub: "#416C92", accent: "#5B9BD5" },
   ZARA:  { bg: "#F5EEFB", bgGradient: "linear-gradient(160deg, #F7EEFC 0%, #E9D3F5 55%, #DCC0F0 100%)", card: "#EDD8F7", text: "#3A1A5C", sub: "#7A4AA5", accent: "#B57ED5" },
-  NOVA:  { bg: "#EEF7EF", bgGradient: "linear-gradient(160deg, #EEFAF0 0%, #D0EDD8 55%, #B9E4C4 100%)", card: "#D5EDDA", text: "#1A3A1C", sub: "#3A7A4A", accent: "#6BBF7A" },
+  NOVA:  { bg: "#EEF7EF", bgGradient: "linear-gradient(160deg, #EEFAF0 0%, #D0EDD8 55%, #B9E4C4 100%)", card: "#D5EDDA", text: "#1A3A1C", sub: "#357044", accent: "#6BBF7A" },
   BEEP:  { bg: "#FDF6E8", bgGradient: "linear-gradient(160deg, #FEF9EC 0%, #FBE8B6 55%, #F7DA8C 100%)", card: "#FAE8B8", text: "#3A2A00", sub: "#7A5A10", accent: "#E8B84B" },
   ECHO:  { bg: "#FBF0EC", bgGradient: "linear-gradient(160deg, #FDF1EC 0%, #F6D2C0 55%, #F0B79D 100%)", card: "#F5D5C8", text: "#3A1200", sub: "#8A3A20", accent: "#E87B5A" },
   MIRA:  { bg: "#EAF7F7", bgGradient: "linear-gradient(160deg, #ECFAFA 0%, #C4EDED 55%, #A3E1E1 100%)", card: "#C8EAEA", text: "#003A3A", sub: "#1A6A6A", accent: "#4ABFBF" },
@@ -24,6 +24,13 @@ export const DARK_THEMES = {
   MIRA:  { bg: "#0A1B1B", bgGradient: "linear-gradient(160deg, #0A1B1B 0%, #0F2323 55%, #122B2B 100%)", card: "#122B2B", text: "#BFEFEF", sub: "#6FC7C7", accent: "#4ABFBF" },
   DEFAULT: { bg: "#1A1512", bgGradient: "linear-gradient(160deg, #2A1418 0%, #2A2014 30%, #262A14 55%, #14261E 75%, #14232A 100%)", card: "#241D19", text: "#F0DCCF", sub: "#B08F7A", accent: "#E8825A" },
 };
+
+
+// `ink` is the accent as TEXT or a small icon: darkened in the light themes so it reads at 4.5:1
+// on the page and card colours (the plain accent is only ~1.5-2.7:1 there; use it for fills and borders).
+const LIGHT_INK = { BOLT: "#3F6B94", ZARA: "#78548E", NOVA: "#3F7048", BEEP: "#7E6429", ECHO: "#8E4B37", MIRA: "#2A6C6C", DEFAULT: "#A75E41" };
+for (const k of Object.keys(LIGHT_THEMES)) LIGHT_THEMES[k].ink = LIGHT_INK[k];
+for (const k of Object.keys(DARK_THEMES)) DARK_THEMES[k].ink = DARK_THEMES[k].accent;
 
 export function getTheme(character, darkMode) {
   const palette = darkMode ? DARK_THEMES : LIGHT_THEMES;

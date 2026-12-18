@@ -52,7 +52,7 @@ function Tile({ word, selected, onPick, th }) {
           style={{ width: "100%", maxWidth: "76px", aspectRatio: "1 / 1", objectFit: "contain" }}
         />
       ) : (
-        <div style={{ width: "76px", height: "76px", borderRadius: "12px", background: `${th.accent}22`, color: th.accent, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "2rem", fontWeight: 900 }}>
+        <div style={{ width: "76px", height: "76px", borderRadius: "12px", background: `${th.accent}22`, color: th.ink, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "2rem", fontWeight: 900 }}>
           {word.label.trim().charAt(0)}
         </div>
       )}

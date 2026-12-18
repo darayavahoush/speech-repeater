@@ -7,7 +7,7 @@
 .sb-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 16px 12px; display: flex; flex-direction: column; gap: 6px; overscroll-behavior: contain; }
 .sb-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 4px 12px 4px 8px; border-radius: 14px; border: 1.5px solid transparent; background: transparent; color: var(--sb-text); font: 700 0.9rem Nunito, sans-serif; text-align: start; cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; }
 .sb-row:hover { background: var(--sb-card); border-color: var(--sb-line); }
-.sb-ico { flex: none; width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--sb-card); color: var(--sb-accent); }
+.sb-ico { flex: none; width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--sb-card); color: var(--sb-ink); }
 .sb-lbl { flex: 1; min-width: 0; }
 .sb-row.accent { background: var(--sb-card); border-color: var(--sb-line); }
 .sb-label { margin: 10px 0 2px; padding-inline: 4px; display: flex; justify-content: space-between; gap: 8px; font: 700 0.72rem Nunito, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sb-sub); }

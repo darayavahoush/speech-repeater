@@ -42,7 +42,7 @@ export default function Sidebar({ character, language, currentScreen, onSwitchCh
         aria-label={t(language, "menuTitle")}
         style={{
           "--sb-bg": darkMode ? "rgba(24,19,16,0.98)" : "rgba(255,255,255,0.98)",
-          "--sb-text": th.text, "--sb-sub": th.sub, "--sb-card": th.card, "--sb-accent": th.accent,
+          "--sb-text": th.text, "--sb-sub": th.sub, "--sb-card": th.card, "--sb-accent": th.accent, "--sb-ink": th.ink,
           "--sb-line": `${th.accent}38`,
           "--sb-danger": darkMode ? "#FF9C93" : "#B3261E",
           "--sb-danger-bg": darkMode ? "rgba(255,120,110,0.08)" : "rgba(179,38,30,0.05)",
