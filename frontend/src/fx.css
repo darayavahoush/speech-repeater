@@ -126,3 +126,12 @@
   .rs-hero { padding: 14px 14px; gap: 8px; }
   .rs-char { width: clamp(96px, 16dvh, 150px); height: clamp(96px, 16dvh, 150px); }
 }
+
+/* Result screen on phones: the main buttons stay pinned at the bottom, so the next step is
+   always one tap away however long the feedback above is. */
+@media (max-width: 899px) {
+  .rs2 { padding-bottom: 170px; }
+  .rs-actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; box-sizing: border-box; max-width: 520px; margin: 0 auto !important; flex-direction: row !important; flex-wrap: wrap; gap: 8px !important; padding: 22px 14px calc(10px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, var(--bar) 72%, transparent); }
+  .rs-actions > button { flex: 1 1 calc(50% - 4px); min-width: 0; padding: 10px 8px !important; font-size: 0.85rem !important; line-height: 1.25; border-radius: 12px !important; }
+  .rs-actions > button.fx-cta, .rs-actions > button#hint-result-action { flex-basis: 100%; padding: 15px !important; font-size: 1.1rem !important; }
+}

@@ -157,7 +157,7 @@ export default function ResultScreen({ character, language = "english", result, 
           </div>
         )}
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "4px" }}>
+        <div className="rs-actions" style={{ "--bar": th.bg, display: "flex", flexDirection: "column", gap: "10px", marginTop: "4px" }}>
           {encouragement.action === "next_word" && (
             <button id="hint-result-action" className="fx-pop fx-cta" onClick={onNextWord} style={{ "--acc": th.accent, background: th.accent, border: "none", borderRadius: "18px", padding: "18px", fontFamily: "Nunito, sans-serif", fontSize: "1.2rem", fontWeight: 800, color: "#fff", cursor: "pointer", boxShadow: `0 4px 20px ${th.accent}44` }}>
               {t(language, "nextWord")}

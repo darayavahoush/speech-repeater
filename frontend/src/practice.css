@@ -11,3 +11,13 @@
 .mouth-svg { width: clamp(170px, 30dvh, 260px); aspect-ratio: 260 / 210; flex: none; }
 .mouth-svg svg { width: 100%; height: 100%; }
 .practice-even > .practice-col > div:first-child { flex: 1 1 auto; justify-content: center; }
+
+/* Phones while the recording is analysed: keep the word card short and drop the speed controls,
+   so the buddy and the sound tiles are on screen without scrolling. */
+@media (max-width: 759px) {
+  .practice-grid.is-loading .practice-controls { display: none !important; }
+  .practice-grid.is-loading .fx-tilt { min-height: 0 !important; padding-block: 8px !important; }
+  .practice-grid.is-loading .fx-tilt img { width: 92px !important; height: 92px !important; }
+  .practice-grid.is-loading .practice-panel { padding: 12px; gap: 8px; }
+  .practice-grid.is-loading .wait-scene { --sz: 132px; }
+}

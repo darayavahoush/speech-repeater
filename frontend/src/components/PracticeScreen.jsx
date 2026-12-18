@@ -196,7 +196,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
         </div>
         </div>
 
-        <div className="practice-grid practice-even">
+        <div className={`practice-grid practice-even${phase === "loading" ? " is-loading" : ""}`}>
         <div className="practice-col">
         <div className="fx-spot fx-lift fx-in" style={{ width: "100%", boxSizing: "border-box", background: `linear-gradient(165deg, ${th.accent}40 0%, ${th.card} 50%, ${th.bg} 100%)`, border: `1.5px solid ${th.accent}77`, borderRadius: "24px", padding: "16px", display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", boxShadow: `0 10px 32px ${th.accent}26` }}>
           {(() => {
@@ -317,7 +317,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
             </div>
           </div>
         )}
-        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+        <div className="practice-controls" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           <div className="speed-row">
             <button onClick={() => { setSpeed(0.5); playWord(0.5); }} disabled={playingChar} className="speed-chip fx-pop" style={{ background: th.card, borderColor: `${th.accent}55`, color: th.text }}>
               <SpeakerIcon /> {plain(t(language, "slowestBtn"))}
