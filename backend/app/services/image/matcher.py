@@ -356,6 +356,136 @@ def _make_text_image(word: str):
     except Exception:
         return None
 
+# ───────────────────────── extra layers so any word gets a picture ─────────────────────────
+
+OPENMOJI_INDEX_PATH = Path(__file__).resolve().parents[3] / "data" / "openmoji_index.json"  # backend/data (/app/data in Docker)
+OPENMOJI_PNG = "https://raw.githubusercontent.com/hfg-gmuend/openmoji/master/color/618x618/{hex}.png"
+_openmoji: dict = {}
+_concepts: dict = {}
+
+
+def word_variants(word: str) -> list:
+    """The word plus its plain forms: growling -> growl, dogs -> dog, tried -> try."""
+    w = word.strip().lower()
+    out = [w]
+    def add(x):
+        if len(x) >= 3 and x not in out:
+            out.append(x)
+    if w.endswith("ing") and len(w) > 5:
+        b = w[:-3]
+        add(b); add(b + "e")
+        if len(b) > 2 and b[-1] == b[-2]:
+            add(b[:-1])
+    if w.endswith("ies"):
+        add(w[:-3] + "y")
+    if w.endswith("es"):
+        add(w[:-2])
+    if w.endswith("s") and not w.endswith("ss"):
+        add(w[:-1])
+    if w.endswith("ied"):
+        add(w[:-3] + "y")
+    if w.endswith("ed"):
+        add(w[:-2]); add(w[:-1])
+        if len(w) > 4 and w[-3] == w[-4]:
+            add(w[:-3])
+    return out
+
+
+def _load_openmoji() -> dict:
+    global _openmoji
+    if not _openmoji:
+        try:
+            with open(OPENMOJI_INDEX_PATH) as f:
+                _openmoji = json.load(f)
+        except Exception as e:
+            print(f"OpenMoji index unavailable: {e}")
+            _openmoji = {"exact": {}, "tag": {}}
+    return _openmoji
+
+
+def openmoji_lookup(word: str, tier: str):
+    """Hex code of an OpenMoji emoji for the word (or its plain forms), or None.
+    tier "exact": the emoji is called exactly this. tier "tag": it merely mentions it."""
+    table = _load_openmoji().get(tier, {})
+    for v in word_variants(word):
+        if v in table:
+            return table[v]
+    return None
+
+
+def fetch_openmoji(hexcode: str) -> str | None:
+    """Download an OpenMoji picture once, flatten it onto white, and keep it."""
+    filename = f"openmoji_{hexcode}.png"
+    filepath = DATA_DIR / filename
+    if filepath.exists():
+        return filename
+    try:
+        res = requests.get(OPENMOJI_PNG.format(hex=hexcode), timeout=6, headers={"User-Agent": "VaakSiddhi/1.0"})
+        if res.status_code != 200:
+            return None
+        img = cv2.imdecode(np.frombuffer(res.content, np.uint8), cv2.IMREAD_UNCHANGED)
+        if img is None:
+            return None
+        if img.ndim == 3 and img.shape[2] == 4:
+            alpha = img[:, :, 3:4].astype(np.float32) / 255.0
+            img = (img[:, :, :3] * alpha + 255 * (1 - alpha)).astype(np.uint8)
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        cv2.imwrite(str(filepath), img)
+        return filename
+    except Exception as e:
+        print(f"OpenMoji fetch error for {hexcode}: {e}")
+        return None
+
+
+def concept_for(word: str) -> str | None:
+    """Ask Claude for a simple, picturable word that shows what `word` means
+    (growl -> "angry"), for words no picture library lists. Needs ANTHROPIC_API_KEY."""
+    w = word.strip().lower()
+    if w in _concepts:
+        return _concepts[w]
+    key = os.getenv("ANTHROPIC_API_KEY")
+    if not key:
+        try:
+            from app.core.config import settings
+            key = settings.ANTHROPIC_API_KEY
+        except Exception:
+            key = None
+    if not key:
+        return None
+    concept = None
+    try:
+        res = requests.post(
+            "https://api.anthropic.com/v1/messages",
+            headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+            json={
+                "model": os.getenv("CONCEPT_MODEL", "claude-haiku-5-5"),
+                "max_tokens": 12,
+                "messages": [{"role": "user", "content": (
+                    f'A child is learning to say the word "{w}". Reply with ONE common, concrete English word '
+                    "from a children's picture dictionary (an animal, object, food, person, body part, feeling or "
+                    "action) whose picture best shows what the word means. Reply with only that word.")}],
+            },
+            timeout=6,
+        )
+        if res.status_code == 200:
+            text = res.json()["content"][0]["text"].strip().lower().strip(".\"'` ")
+            if text.isalpha() and text != w:
+                concept = text
+    except Exception as e:
+        print(f"Concept lookup error for {w}: {e}")
+    _concepts[w] = concept
+    return concept
+
+
+def _arasaac_for(word: str):
+    """ARASAAC picture whose keywords really include the word (or its plain forms)."""
+    for v in word_variants(word):
+        fn = fetch_from_arasaac(v)
+        if fn:
+            return fn
+    return None
+
+
 def find_image(word: str) -> dict:
     if not _index:
         load_index()
@@ -363,9 +493,12 @@ def find_image(word: str) -> dict:
     word = word.lower().strip()
     words_in_index = list(_index.keys())
 
-    # 1. Exact match
-    if word in _index:
-        return {"path": str(DATA_DIR / _index[word]), "word": word, "confidence": 100, "match_type": "exact"}
+    variants = word_variants(word)
+
+    # 1. Exact match (also for plain forms: "growling" finds "growl")
+    for v in variants:
+        if v in _index:
+            return {"path": str(DATA_DIR / _index[v]), "word": v, "confidence": 100, "match_type": "exact"}
 
     # 2. Fuzzy match — only trust high confidence (>=90) to avoid donkey→monkey style errors
     if words_in_index:
@@ -374,10 +507,37 @@ def find_image(word: str) -> dict:
             matched_word = result[0]
             return {"path": str(DATA_DIR / _index[matched_word]), "word": matched_word, "confidence": result[1], "match_type": "fuzzy"}
 
-    # 3. Live ARASAAC API fetch
-    filename = fetch_from_arasaac(word)
+    # 3. Live ARASAAC — only a picture whose keywords include the word itself
+    filename = _arasaac_for(word)
     if filename:
+        _index[word] = filename
+        save_index()
         return {"path": str(DATA_DIR / filename), "word": word, "confidence": 95, "match_type": "arasaac"}
+
+    # 3b. OpenMoji — an emoji that is called exactly this
+    hexcode = openmoji_lookup(word, "exact")
+    filename = hexcode and fetch_openmoji(hexcode)
+    if filename:
+        _index[word] = filename
+        save_index()
+        return {"path": str(DATA_DIR / filename), "word": word, "confidence": 92, "match_type": "openmoji"}
+
+    # 3c. Concept: ask what the word looks like (growl -> angry) and look that up.
+    #     Close but not exact, so the AI card is preferred when it is available.
+    concept = concept_for(word)
+    if concept:
+        filename = _arasaac_for(concept)
+        if not filename:
+            hexcode = openmoji_lookup(concept, "exact") or openmoji_lookup(concept, "tag")
+            filename = hexcode and fetch_openmoji(hexcode)
+        if filename:
+            return {"path": str(DATA_DIR / filename), "word": concept, "confidence": 75, "match_type": "concept"}
+
+    # 3d. OpenMoji keyword match — related, not exact (also left to the AI card when possible)
+    hexcode = openmoji_lookup(word, "tag")
+    filename = hexcode and fetch_openmoji(hexcode)
+    if filename:
+        return {"path": str(DATA_DIR / filename), "word": word, "confidence": 65, "match_type": "openmoji_tag"}
 
     # 4. Wikimedia Commons
     filename = fetch_from_wikimedia(word)

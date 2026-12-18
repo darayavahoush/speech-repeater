@@ -147,6 +147,7 @@ export const LEGAL = {
         title: "Third-party content",
         paras: [
           "The app uses pictograms from ARASAAC (arasaac.org), the property of the Government of Aragón (Spain), authored by Sergio Palao and used under the CC BY-NC-SA licence.",
+          "Some picture cards use emoji artwork from OpenMoji (openmoji.org), the open-source emoji project, used under the CC BY-SA 4.0 licence.",
         ],
       },
       {

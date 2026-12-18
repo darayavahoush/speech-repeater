@@ -39,7 +39,7 @@ from app.services import azure_speech
 from app.services.image.generator import card_for
 
 # Library fallbacks that are often unrelated to what was typed.
-UNTRUSTED_MATCHES = {"semantic", "web", "pixabay", "wikimedia", "pixabay_vector", "generated"}
+UNTRUSTED_MATCHES = {"semantic", "web", "pixabay", "wikimedia", "pixabay_vector", "generated", "concept", "openmoji_tag"}
 
 app = FastAPI(title="VaakSiddhi Autism", version="1.0.0")
 

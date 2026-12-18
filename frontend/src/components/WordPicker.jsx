@@ -113,7 +113,7 @@ export default function WordPicker({ language = "english", value, onPick, th, da
       </div>
 
       <p style={{ color: th.sub, fontSize: "0.72rem", lineHeight: 1.4, margin: "8px 2px 0", opacity: 0.75 }}>
-        Pictograms: ARASAAC (<a href="https://arasaac.org" target="_blank" rel="noreferrer" style={{ color: "inherit" }}>arasaac.org</a>), Government of Aragón, author Sergio Palao. CC BY-NC-SA.
+        Pictograms: ARASAAC (<a href="https://arasaac.org" target="_blank" rel="noreferrer" style={{ color: "inherit" }}>arasaac.org</a>), Government of Aragón, author Sergio Palao. CC BY-NC-SA. Emoji art: <a href="https://openmoji.org" target="_blank" rel="noreferrer" style={{ color: "inherit" }}>OpenMoji</a>, CC BY-SA 4.0.
       </p>
     </div>
   );
