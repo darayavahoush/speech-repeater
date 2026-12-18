@@ -673,6 +673,9 @@ def evaluate(
         # and symbols go: vowel signs in Hindi/Kannada are marks, not punctuation, and stay.
         import unicodedata
         transcript = "".join(ch for ch in transcript if unicodedata.category(ch)[0] not in ("P", "S")).strip()
+        if language == "english":
+            from app.services.evaluation.variants import accept_variant
+            transcript = accept_variant(target_word, transcript)
         print(f"Heard '{transcript}' for target '{target_word}'")
         target_phonemes = get_phonemes(target_word, language)
         detected_phonemes = get_phonemes(transcript, language) if transcript else []
