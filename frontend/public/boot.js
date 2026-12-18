@@ -15,3 +15,13 @@ try { if (localStorage.getItem("calm") === "1") document.documentElement.setAttr
     })(links[i]);
   }
 })();
+
+// Wake the API now, while the app code is still downloading (the app sends its own warm-up
+// request later). A sleeping backend takes the longest to answer, so every second counts.
+try {
+  var meta = document.querySelector('meta[name="api-base"]');
+  var base = meta && meta.content;
+  if (base && base.indexOf("__") !== 0 && typeof fetch === "function") {
+    fetch(base + "/", { mode: "no-cors", cache: "no-store" }).catch(function () {});
+  }
+} catch (e) { /* non-fatal */ }
