@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { CHARACTERS } from "../assets/characters";
+import WaitingStage from "./WaitingStage";
 import CharacterBackdrop from "./CharacterBackdrop";
 import CharacterDock from "./CharacterDock";
 import { useAudio } from "../hooks/useAudio";
@@ -186,7 +187,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", gap: "12px" }}>
           <CharacterDock character={character} language={language} darkMode={darkMode} size={64} onSelect={onSwitchCharacter} />
           <div className="attempt-pill" style={{ background: th.card, borderColor: `${th.accent}55`, color: th.sub }}>
-            <span className="attempt-n" style={{ background: th.accent }}>{attemptNumber}</span>
+            <span key={attemptNumber} className="attempt-n fx-bump" style={{ background: th.accent }}>{attemptNumber}</span>
             {t(language, "attempt")}
           </div>
         </div>
@@ -194,14 +195,14 @@ export default function PracticeScreen({ character, language = "english", wordDa
 
         <div className="practice-grid practice-even">
         <div className="practice-col">
-        <div style={{ width: "100%", boxSizing: "border-box", background: `linear-gradient(165deg, ${th.accent}40 0%, ${th.card} 50%, ${th.bg} 100%)`, border: `1.5px solid ${th.accent}77`, borderRadius: "24px", padding: "16px", display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", boxShadow: `0 10px 32px ${th.accent}26` }}>
+        <div className="fx-spot fx-lift fx-in" style={{ width: "100%", boxSizing: "border-box", background: `linear-gradient(165deg, ${th.accent}40 0%, ${th.card} 50%, ${th.bg} 100%)`, border: `1.5px solid ${th.accent}77`, borderRadius: "24px", padding: "16px", display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", boxShadow: `0 10px 32px ${th.accent}26` }}>
           {(() => {
             const imgs = wordData?.images?.length > 0 ? wordData.images : imageUrl ? [{ label: wordData?.word, image_base64: wordData?.image_base64 }] : [];
             const idx = Math.min(imageIndex, Math.max(imgs.length - 1, 0));
             const current = imgs[idx];
             return (
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", width: "100%" }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", minHeight: "clamp(200px, 34dvh, 320px)", width: "100%", background: "rgba(255,250,240,0.95)", borderRadius: "22px", padding: "14px" }}>
+                <div className="fx-tilt" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", minHeight: "clamp(200px, 34dvh, 320px)", width: "100%", background: "rgba(255,250,240,0.95)", borderRadius: "22px", padding: "14px" }}>
                   {current?.pair ? (
                     <>
                       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
@@ -247,16 +248,18 @@ export default function PracticeScreen({ character, language = "english", wordDa
           })()}
 
           <div style={{ textAlign: "center" }}>
-            <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "clamp(2.6rem, 6dvh, 3.4rem)", fontWeight: 800, color: th.text, margin: 0, letterSpacing: "0.01em" }}>{wordData?.word}</p>
+            <p className="fx-pop clickable" role="button" tabIndex={0} title={t(language, "playing")} onClick={() => { if (!playingChar) { setSpeed(1.0); playWord(1.0); } }} onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && !playingChar) { e.preventDefault(); setSpeed(1.0); playWord(1.0); } }} style={{ display: "inline-block", fontFamily: "Nunito, sans-serif", fontSize: "clamp(2.6rem, 6dvh, 3.4rem)", fontWeight: 800, color: th.text, margin: 0, letterSpacing: "0.01em" }}>{wordData?.word}</p>
           </div>
 
           <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", justifyContent: "center" }}>
             {(wordData?.phonemes || []).map((p, i) => (
               <div
                 key={i}
+                className="fx-pop fx-in clickable"
                 title={language === "english" ? `Tap to hear /${p}/${phonemeExample(p) ? ` — ${phonemeExample(p)}` : ""}` : t(language, "tapSound")}
                 onClick={() => handlePhonemeClick(p)}
                 style={{
+                  "--d": i + 2,
                   display: "flex", flexDirection: "column", alignItems: "center", gap: "2px",
                   background: (playingPhoneme === p || selectedPhoneme === p) ? `${th.accent}22` : th.card,
                   border: `1.5px solid ${(playingPhoneme === p || selectedPhoneme === p) ? th.accent : `${th.accent}55`}`,
@@ -297,13 +300,13 @@ export default function PracticeScreen({ character, language = "english", wordDa
         )}
         </div>
 
-        <div className="practice-panel" style={{ background: `linear-gradient(165deg, ${th.card}AA 0%, ${th.bg} 100%)`, border: `1.5px solid ${th.accent}55` }}>
+        <div className="practice-panel fx-spot fx-in" style={{ background: `linear-gradient(165deg, ${th.card}AA 0%, ${th.bg} 100%)`, border: `1.5px solid ${th.accent}55` }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           <div className="speed-row">
-            <button onClick={() => { setSpeed(0.5); playWord(0.5); }} disabled={playingChar} className="speed-chip" style={{ background: th.card, borderColor: `${th.accent}55`, color: th.text }}>
+            <button onClick={() => { setSpeed(0.5); playWord(0.5); }} disabled={playingChar} className="speed-chip fx-pop" style={{ background: th.card, borderColor: `${th.accent}55`, color: th.text }}>
               <SpeakerIcon /> {plain(t(language, "slowestBtn"))}
             </button>
-            <button id="hint-hear-voice" onClick={() => { setSpeed(1.0); playWord(1.0); }} disabled={playingChar} className="speed-chip" style={{ background: th.card, borderColor: `${th.accent}55`, color: th.text }}>
+            <button id="hint-hear-voice" onClick={() => { setSpeed(1.0); playWord(1.0); }} disabled={playingChar} className="speed-chip fx-pop" style={{ background: th.card, borderColor: `${th.accent}55`, color: th.text }}>
               <SpeakerIcon /> {plain(t(language, "normalBtn"))}
             </button>
           </div>
@@ -315,7 +318,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
         {playingChar && <p style={{ color: th.sub, fontSize: "0.84rem", textAlign: "center", margin: 0 }}>{t(language, "playing")}</p>}
 
         {phase === "listen" && (
-          <button onClick={handleRecord} className="mic-cta" style={{ background: th.accent, border: "none", borderRadius: "18px", padding: "22px", fontFamily: "Nunito, sans-serif", fontSize: "1.15rem", fontWeight: 800, color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", boxShadow: `0 4px 20px ${th.accent}44` }}>
+          <button onClick={handleRecord} className="mic-cta fx-pop fx-cta" style={{ "--acc": th.accent, background: th.accent, border: "none", borderRadius: "18px", padding: "22px", fontFamily: "Nunito, sans-serif", fontSize: "1.15rem", fontWeight: 800, color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", boxShadow: `0 4px 20px ${th.accent}44` }}>
             <MicIcon />
             {t(language, "nowYouTry")}
           </button>
@@ -368,13 +371,13 @@ export default function PracticeScreen({ character, language = "english", wordDa
         )}
 
         {phase === "loading" && (
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "16px", padding: "32px" }}>
-            <img src={char.image} alt="" style={{ width: "150px", height: "150px", objectFit: "cover", animation: "bob 1.4s ease-in-out infinite" }} />
-            <div style={{ width: "36px", height: "36px", border: `3px solid ${th.accent}33`, borderTop: `3px solid ${th.accent}`, borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
-            <p role="status" aria-live="polite" style={{ color: th.sub, fontSize: "0.9rem", fontWeight: 600, textAlign: "center", margin: 0, fontFamily: "Nunito, sans-serif" }}>
-              {waitStage === 0 ? t(language, "listening", char.name) : t(language, waitStage === 1 ? "waitLonger" : "waitLongest")}
-            </p>
-          </div>
+          <WaitingStage
+            character={char}
+            language={language}
+            color={th.text}
+            subColor={th.sub}
+            status={waitStage === 0 ? t(language, "listening", char.name) : t(language, waitStage === 1 ? "waitLonger" : "waitLongest")}
+          />
         )}
         </div>
         </div>

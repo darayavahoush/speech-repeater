@@ -1,0 +1,86 @@
+/* ── Shared playful effects ──
+   Use the CSS `scale` / `translate` / `rotate` properties so these stack with any inline transform. */
+.fx-pop { transition: scale 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease; }
+.fx-pop:not(:disabled):hover { scale: 1.07; }
+.fx-pop:not(:disabled):active { scale: 0.94; }
+.fx-lift { transition: translate 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease; }
+.fx-lift:hover { translate: 0 -4px; box-shadow: 0 18px 36px -14px rgba(0,0,0,0.45); }
+.fx-tilt { transition: rotate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.fx-tilt:hover { rotate: -1deg; scale: 1.02; }
+
+@keyframes fxIn { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: none; } }
+.fx-in { animation: fxIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--d, 0) * 70ms); }
+@keyframes fxBump { 0% { transform: scale(0.4); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.fx-bump { animation: fxBump 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* cursor spotlight (position set by utils/spotlight.js) */
+.fx-spot { position: relative; }
+.fx-spot::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.25s ease; background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.13), transparent 70%); }
+.fx-spot:hover::before { opacity: 1; }
+
+/* big call-to-action: soft pulse + light sweep */
+@keyframes fxPulse { 0%, 100% { box-shadow: 0 6px 22px -4px color-mix(in srgb, var(--acc) 55%, transparent), 0 0 0 0 color-mix(in srgb, var(--acc) 40%, transparent); } 50% { box-shadow: 0 10px 30px -4px color-mix(in srgb, var(--acc) 70%, transparent), 0 0 0 12px transparent; } }
+@keyframes fxSweep { 0% { translate: -120% 0; } 55%, 100% { translate: 220% 0; } }
+.fx-cta { position: relative; overflow: hidden; animation: fxPulse 2.4s ease-in-out infinite; }
+.fx-cta::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,0.35), transparent); transform: skewX(-18deg); animation: fxSweep 3.2s ease-in-out infinite; pointer-events: none; }
+
+/* ── Waiting stage (lilac-chaser illusion) ── */
+.wait-stage { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 14px 8px 6px; }
+.chaser { --sz: clamp(190px, 30dvh, 250px); position: relative; width: var(--sz); height: var(--sz); border-radius: 50%; background: radial-gradient(circle at 50% 40%, #e6e3dd, #c2beb6); box-shadow: 0 12px 32px rgba(0,0,0,0.35), inset 0 0 0 3px rgba(255,255,255,0.35); }
+.chaser i { position: absolute; left: 50%; top: 50%; width: calc(var(--sz) * 0.14); height: calc(var(--sz) * 0.14); margin: calc(var(--sz) * -0.07); border-radius: 50%; background: radial-gradient(circle, #ff52cc 55%, #ff8ade 100%); filter: blur(0.8px); transform: rotate(calc(var(--i) * 30deg)) translateY(calc(var(--sz) * -0.34)); animation: chase 1.2s linear infinite; animation-delay: calc(var(--i) * -0.1s); }
+@keyframes chase { 0%, 8% { opacity: 0; } 8.01%, 100% { opacity: 1; } }
+.chaser img { position: absolute; left: 50%; top: 50%; width: 40%; height: 40%; translate: -50% -50%; object-fit: contain; animation: waitBreath 2.2s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3)); }
+@keyframes waitBreath { 0%, 100% { scale: 1; } 50% { scale: 1.08; } }
+.wait-cap { min-height: 2.6em; display: flex; align-items: center; justify-content: center; text-align: center; font: 800 1.05rem/1.3 Nunito, sans-serif; animation: fxIn 0.5s ease both; }
+@media (prefers-reduced-motion: reduce) { .chaser i, .chaser img, .fx-in, .fx-cta, .fx-cta::after { animation: none !important; } .fx-pop, .fx-lift, .fx-tilt { transition: none; } }
+
+/* ── Result screen: balanced two-column layout ── */
+.rs-hero { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 20px 18px; border-radius: 26px; border: 1.5px solid; overflow: hidden; }
+.rs-stage { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; }
+.rs-glow { position: absolute; width: clamp(170px, 30dvh, 250px); aspect-ratio: 1; border-radius: 50%; filter: blur(26px); opacity: 0.55; animation: rsGlow 3.2s ease-in-out infinite; }
+@keyframes rsGlow { 0%, 100% { scale: 0.92; opacity: 0.4; } 50% { scale: 1.08; opacity: 0.7; } }
+.rs-char { position: relative; width: clamp(140px, 26dvh, 220px); height: clamp(140px, 26dvh, 220px); object-fit: contain; filter: drop-shadow(0 14px 16px rgba(0,0,0,0.4)); animation: float 2.6s ease-in-out infinite; cursor: inherit; }
+.rs-char:hover { animation: rsWiggle 0.6s ease-in-out; }
+@keyframes rsWiggle { 0%, 100% { rotate: 0deg; } 25% { rotate: -7deg; } 75% { rotate: 7deg; } }
+.rs-spark { position: absolute; font-size: 1.4rem; animation: rsTwinkle 2.2s ease-in-out infinite; pointer-events: none; }
+@keyframes rsTwinkle { 0%, 100% { opacity: 0.2; scale: 0.6; rotate: 0deg; } 50% { opacity: 1; scale: 1.15; rotate: 20deg; } }
+.rs-stars { display: flex; gap: 8px; }
+.rs-star { font-size: 2.1rem; line-height: 1; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.3)); animation: starPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(0.5s + var(--d, 0) * 0.22s); }
+.rs-star.off { filter: grayscale(1) opacity(0.35); }
+.rs-says { margin: 0; font: 700 0.85rem Nunito, sans-serif; letter-spacing: 0.06em; opacity: 0.85; }
+.rs-msg { margin: 0; font: 800 clamp(1.15rem, 2.6vw, 1.5rem)/1.35 Nunito, sans-serif; }
+.rs-ring { position: relative; width: 112px; height: 112px; flex: none; }
+.rs-ring svg { width: 100%; height: 100%; rotate: -90deg; }
+.rs-ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 900 1.9rem Nunito, sans-serif; }
+.rs-chip { animation: starPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.9s both; }
+.rs-ph { animation: chipIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(0.35s + var(--d, 0) * 0.09s); transition: scale 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.rs-ph:hover { scale: 1.12; rotate: -2deg; }
+.rs-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+@media (min-width: 900px) {
+  .rs2 { grid-template-rows: 1fr auto; align-items: stretch; }
+  .rs2 > .rs-left { grid-column: 1; grid-row: 1 / span 2; }
+  .rs2 > .rs-hero { grid-column: 2; grid-row: 1; }
+  .rs2 > .rs-right { grid-column: 2; grid-row: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .rs-glow, .rs-char, .rs-spark, .rs-star, .rs-chip, .rs-ph { animation: none !important; } .rs-confetti { display: none; } }
+
+/* ── Who's continuing: characters sit below the content, never on top of it ── */
+.who-page { justify-content: flex-start !important; padding-bottom: 0 !important; }
+.who-page .who-logo { margin-top: auto; }
+.who-page .cast { position: relative !important; left: auto !important; right: auto !important; bottom: auto !important; margin-top: auto; padding-top: 36px; }
+.who-page .cast img { animation: castBob 3.6s ease-in-out infinite; transform-origin: 50% 100%; }
+.who-page .cast img:nth-child(2) { animation-delay: -1.2s; }
+.who-page .cast img:nth-child(3) { animation-delay: -2.4s; }
+@keyframes castBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@media (max-width: 520px) { .who-page { padding-bottom: 40px !important; } .who-page .who-logo { margin-top: 0; } }
+@media (prefers-reduced-motion: reduce) { .who-page .cast img { animation: none; } }
+
+/* ── Character dock trigger: clean ring, character stays inside it ── */
+.dock-avatar { padding: 0; overflow: visible; transition: scale 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); animation: dockRing 3s ease-in-out infinite; }
+.dock-trigger:hover .dock-avatar { scale: 1.08; }
+.dock-disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+.dock-disc img { width: 92%; height: 92%; margin-bottom: 2px; object-fit: contain; animation: waitBreath 2.8s ease-in-out infinite; transform-origin: 50% 100%; }
+.dock-avatar .dock-badge { right: -6px; bottom: -4px; width: 24px; height: 24px; border: 2.5px solid #1F1812; transition: rotate 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.dock-trigger:hover .dock-badge { rotate: 180deg; }
+@keyframes dockRing { 0%, 100% { box-shadow: 0 0 0 2px var(--ring), 0 8px 22px -8px var(--ring); } 50% { box-shadow: 0 0 0 2px var(--ring), 0 0 0 8px color-mix(in srgb, var(--ring) 18%, transparent), 0 8px 22px -8px var(--ring); } }
+@media (prefers-reduced-motion: reduce) { .dock-avatar, .dock-disc img { animation: none !important; } }

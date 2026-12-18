@@ -138,7 +138,7 @@ export default function CharacterDock({ character, language = "english", onSelec
     <>
       <button className="dock-trigger" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={`${c.name}. ${t(language, "switchFriend")}`} style={{ "--ring": th.accent }}>
         <span className="dock-avatar" style={{ width: size, height: size }}>
-          <img src={c.image} alt="" style={{ animation: "float 2.4s ease-in-out infinite" }} />
+          <span className="dock-disc"><img src={c.image} alt="" /></span>
           <span className="dock-badge" style={{ background: th.accent }}><SwapIcon /></span>
         </span>
         {showName && (
