@@ -1,0 +1,50 @@
+/* ── Parallax depth layers ──
+   Every top-level screen gets two fixed layers that sit above its own background
+   but behind its content: a far layer of soft glows and a near layer of rings and dots.
+   They shift with --px / --py (cursor or tilt, -1..1) and --sy-* (scroll), set by utils/parallax.js.
+   Colours follow the chosen character through --mc-a / --mc-b (set by the cursor). */
+:root {
+  --px: 0; --py: 0; --sy-far: 0px; --sy-near: 0px;
+  --px-a: var(--mc-a, #F5C04A);
+  --px-b: var(--mc-b, #E8825A);
+}
+
+#root > div { isolation: isolate; }
+
+#root > div::before,
+#root > div::after {
+  content: "";
+  position: fixed;
+  top: -700px; right: -700px; bottom: -700px; left: -700px;
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform;
+  background-repeat: repeat;
+}
+
+/* far layer: big soft glows, slow */
+#root > div::before {
+  background-size: 640px 640px;
+  background-image:
+    radial-gradient(circle at 28% 28%, color-mix(in srgb, var(--px-a) 30%, transparent) 0, transparent 170px),
+    radial-gradient(circle at 72% 70%, color-mix(in srgb, var(--px-b) 26%, transparent) 0, transparent 170px),
+    radial-gradient(circle at 74% 24%, color-mix(in srgb, var(--px-a) 18%, transparent) 0, transparent 120px);
+  transform: translate3d(calc(var(--px) * -22px), calc(var(--py) * -22px + var(--sy-far)), 0);
+}
+
+/* near layer: rings and dots, faster, so they appear closer */
+#root > div::after {
+  background-size: 480px 480px;
+  background-image:
+    radial-gradient(circle at 14% 18%, transparent 0 22px, color-mix(in srgb, var(--px-a) 48%, transparent) 23px 25px, transparent 26px),
+    radial-gradient(circle at 70% 36%, color-mix(in srgb, var(--px-b) 52%, transparent) 0 5px, transparent 6px),
+    radial-gradient(circle at 38% 74%, transparent 0 11px, color-mix(in srgb, var(--px-b) 44%, transparent) 12px 13.5px, transparent 14.5px),
+    radial-gradient(circle at 88% 82%, color-mix(in srgb, var(--px-a) 55%, transparent) 0 4px, transparent 5px),
+    radial-gradient(circle at 54% 8%, color-mix(in srgb, var(--px-a) 42%, transparent) 0 3px, transparent 4px),
+    radial-gradient(circle at 6% 62%, color-mix(in srgb, var(--px-b) 40%, transparent) 0 6px, transparent 7px);
+  transform: translate3d(calc(var(--px) * -58px), calc(var(--py) * -58px + var(--sy-near)), 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root > div::before, #root > div::after { transform: none; will-change: auto; }
+}
