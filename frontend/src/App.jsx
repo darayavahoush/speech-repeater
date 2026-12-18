@@ -346,7 +346,7 @@ function AppInner() {
           targetText = t.translated || wordData.english_word;
         }
         const data = await inputWord({ text: targetText, character, language: lang });
-        if (data?.word) {
+        if (data?.word && !data.word_not_found) {
           handleWordReady(data);
           return;
         }
@@ -687,7 +687,7 @@ function AppInner() {
           onPractise={async (word) => {
             try {
               const data = await inputWord({ text: word, character, language });
-              if (data?.word) handleWordReady(data);
+              if (data?.word && !data.word_not_found) handleWordReady(data);
             } catch (err) { console.error(err); }
           }}
         />

@@ -26,6 +26,7 @@ export default function TherapistInput({ character, language = "english", onWord
   const [loading, setLoading] = useState(false);
   const [slow, setSlow] = useState(false);       // the request is taking long enough that a picture is probably being drawn
   const [pending, setPending] = useState(null);  // the finished result, held while the reveal plays
+  const [notFound, setNotFound] = useState(null); // {word, suggestions, rejected} when the typed word is not in the dictionary
   const [showTranslate, setShowTranslate] = useState(false);
   const [englishWord, setEnglishWord] = useState("");
   const [translating, setTranslating] = useState(false);
@@ -37,19 +38,24 @@ export default function TherapistInput({ character, language = "english", onWord
 
   useEffect(() => { document.body.style.background = th.bg; document.body.style.transition = "background 0.5s ease"; }, [th.bg]);
 
-  const handleSubmit = async () => {
+  // `override` is a suggested spelling the teacher tapped; the submit button passes a click event, which is ignored.
+  const handleSubmit = async (override) => {
+    const typed = typeof override === "string" ? override : text;
+    setNotFound(null);
     setLoading(true);
     // Words and sentences that already have pictures come back fast; only after this delay do we show the drawing scene.
     const slowTimer = setTimeout(() => setSlow(true), 1500);
     let handedOver = false;
     try {
-      const curated = mode !== "voice" && !!curatedFor(text);
+      const curated = mode !== "voice" && !!curatedFor(typed);
       const result = await inputWord({
-        text: mode !== "voice" ? text : null,
+        text: mode !== "voice" ? typed : null,
         audio: mode === "voice" ? audioBlob : null,
         character, language, mood: "instruction", curated,
       });
-      if (result?.image_generated && result.image_base64) {
+      if (result?.word_not_found) {
+        setNotFound({ word: result.word, suggestions: result.suggestions || [], rejected: false });
+      } else if (result?.image_generated && result.image_base64) {
         handedOver = true;
         setPending(result); // the overlay reveals the picture, then hands the word over
       } else {
@@ -115,7 +121,7 @@ export default function TherapistInput({ character, language = "english", onWord
         {/* Mode toggle */}
         <div style={{ display: "flex", gap: "8px", marginBottom: "8px", background: th.card, borderRadius: "14px", padding: "4px" }}>
           {[["text", plain(t(language, "typeWord"))], ["voice", plain(t(language, "sayWord"))], ["sentence", plain(sentenceUi.tab)]].map(([m, label]) => (
-            <button key={m} onClick={() => { setMode(m); setText(""); reset(); }} style={{ flex: 1, background: mode === m ? getSurface(darkMode, 0.9) : "transparent", color: mode === m ? th.text : th.sub, border: "none", borderRadius: "10px", padding: "10px", fontSize: "0.85rem", fontWeight: 600, cursor: "pointer", transition: "all 0.2s", fontFamily: "Nunito, sans-serif" }}>
+            <button key={m} onClick={() => { setMode(m); setText(""); setNotFound(null); reset(); }} style={{ flex: 1, background: mode === m ? getSurface(darkMode, 0.9) : "transparent", color: mode === m ? th.text : th.sub, border: "none", borderRadius: "10px", padding: "10px", fontSize: "0.85rem", fontWeight: 600, cursor: "pointer", transition: "all 0.2s", fontFamily: "Nunito, sans-serif" }}>
               {label}
             </button>
           ))}
@@ -124,10 +130,28 @@ export default function TherapistInput({ character, language = "english", onWord
         {/* Text input */}
         {mode === "text" && (
           <>
-            <input id="hint-word-input" value={text} onChange={(e) => setText(e.target.value)}
+            <input id="hint-word-input" value={text} onChange={(e) => { setText(e.target.value); setNotFound(null); }}
               placeholder={t(language, "wordPlaceholder")}
               style={{ width: "100%", background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}44`, borderRadius: "14px", padding: "16px", color: th.text, fontSize: "1.1rem", outline: "none", fontFamily: "Nunito, sans-serif", fontWeight: 700, marginBottom: "10px", boxSizing: "border-box" }}
               onKeyDown={(e) => e.key === "Enter" && text.trim() && handleSubmit()} />
+
+            {notFound && (
+              <div role="alert" style={{ background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}55`, borderRadius: "14px", padding: "14px", marginBottom: "12px", color: th.text, fontFamily: "Nunito, sans-serif" }}>
+                {notFound.suggestions.length > 0 && !notFound.rejected ? (
+                  <>
+                    <p style={{ margin: "0 0 10px", fontWeight: 700, fontSize: "0.95rem" }}>Did you mean one of these?</p>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                      {notFound.suggestions.map((sg) => (
+                        <button key={sg} onClick={() => { setText(sg); handleSubmit(sg); }} style={{ background: th.accent, color: "#fff", border: "none", borderRadius: "999px", padding: "8px 16px", fontSize: "0.95rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>{sg}</button>
+                      ))}
+                      <button onClick={() => setNotFound({ ...notFound, rejected: true })} style={{ background: "transparent", color: th.sub, border: `1.5px solid ${th.accent}44`, borderRadius: "999px", padding: "8px 16px", fontSize: "0.9rem", fontWeight: 600, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>No, none of these</button>
+                    </div>
+                  </>
+                ) : (
+                  <p style={{ margin: 0, fontWeight: 700, fontSize: "0.95rem" }}>“{notFound.word}” doesn’t exist in the dictionary. Please check the spelling and try again.</p>
+                )}
+              </div>
+            )}
 
             {/* Translate from English button — show for Hindi/Kannada */}
             {language !== "english" && (

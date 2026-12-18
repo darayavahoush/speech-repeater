@@ -574,6 +574,13 @@ def input_word(
     word = word[:200]
     is_sentence = len(word.split()) > 1
 
+    # A typed English word that is not in the dictionary stops here: no voice, no picture, no paid
+    # image call. The app asks "Did you mean ...?" and, if the teacher says no, that it does not exist.
+    if text and language == "english" and not is_sentence and redraw != "1":
+        from app.services import dictionary
+        if not dictionary.is_known(word):
+            return {"word_not_found": True, "word": word, "suggestions": dictionary.suggest(word)}
+
     # Step 2: get phonemes (sentences are scored word by word instead)
     phonemes = [] if is_sentence else get_phonemes(word, language)
 
