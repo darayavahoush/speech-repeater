@@ -15,7 +15,7 @@ export async function scoringFetch(url, options = {}) {
   return res;
 }
 
-export async function inputWord({ text, audio, character = "BOLT", language = "english", mood = "instruction", curated = false, redraw = false }) {
+export async function inputWord({ text, audio, character = "BOLT", language = "english", mood = "instruction", curated = false, redraw = false, hint = "" }) {
   const form = new FormData();
   if (text) form.append("text", text);
   if (audio) {
@@ -27,6 +27,7 @@ export async function inputWord({ text, audio, character = "BOLT", language = "e
   form.append("mood", mood);
   if (curated) form.append("curated", "1");
   if (redraw) form.append("redraw", "1");
+  if (redraw && hint) form.append("hint", hint);
 
   const res = await fetch(`${BASE_URL}/input-word`, { method: "POST", body: form });
   return res.json();

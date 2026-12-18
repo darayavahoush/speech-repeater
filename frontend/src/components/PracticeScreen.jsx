@@ -179,7 +179,21 @@ export default function PracticeScreen({ character, language = "english", wordDa
   };
 
   const [redrawing, setRedrawing] = useState(false);
-  const REDRAW = { english: ["Wrong picture? Draw it again", "Drawing…"], hindi: ["गलत तस्वीर? दोबारा बनाओ", "बना रहे हैं…"], kannada: ["ತಪ್ಪು ಚಿತ್ರ? ಮತ್ತೆ ಬಿಡಿಸಿ", "ಬಿಡಿಸುತ್ತಿದ್ದೇವೆ…"] }[language] || ["Wrong picture? Draw it again", "Drawing…"];
+  const [redrawOpen, setRedrawOpen] = useState(false);
+  const [redrawHint, setRedrawHint] = useState("");
+  const [redrawCount, setRedrawCount] = useState(0);
+  const REDRAW_MAX = 3; // each redraw is a paid image call, so only a few per word
+  const REDRAW = {
+    english: ["Wrong picture?", "What should it show? (optional)", "Draw it", "Drawing…", "Cancel", "e.g. a girl closing her eyes"],
+    hindi: ["गलत तस्वीर?", "इसमें क्या दिखना चाहिए? (वैकल्पिक)", "बनाओ", "बना रहे हैं…", "रद्द करें", "जैसे: आँखें बंद करती लड़की"],
+    kannada: ["ತಪ್ಪು ಚಿತ್ರ?", "ಇದರಲ್ಲಿ ಏನು ತೋರಿಸಬೇಕು? (ಐಚ್ಛಿಕ)", "ಬಿಡಿಸಿ", "ಬಿಡಿಸುತ್ತಿದ್ದೇವೆ…", "ರದ್ದು", "ಉದಾ: ಕಣ್ಣು ಮುಚ್ಚುತ್ತಿರುವ ಹುಡುಗಿ"],
+  }[language] || ["Wrong picture?", "What should it show? (optional)", "Draw it", "Drawing…", "Cancel", "e.g. a girl closing her eyes"];
+  const doRedraw = async () => {
+    setRedrawing(true);
+    try {
+      if (await onRedraw(redrawHint.trim())) { setRedrawCount((n) => n + 1); setRedrawOpen(false); setRedrawHint(""); }
+    } catch (e) { console.error(e); } finally { setRedrawing(false); }
+  };
   const sentencePics = wordData?.is_sentence
     ? (curatedFor(wordData.word)?.pics || sentencePictures(wordData.english_word || wordData.word))
     : [];
@@ -240,8 +254,23 @@ export default function PracticeScreen({ character, language = "english", wordDa
                   )}
                 </div>
                 
-                {current?.match_type === "ai_generated" && onRedraw && (
-                  <button type="button" disabled={redrawing} onClick={async () => { setRedrawing(true); try { await onRedraw(); } catch (e) { console.error(e); } finally { setRedrawing(false); } }} style={{ background: "transparent", border: `1.5px solid ${th.accent}55`, color: th.ink, borderRadius: "999px", padding: "6px 14px", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", cursor: redrawing ? "wait" : "pointer" }}>{redrawing ? REDRAW[1] : REDRAW[0]}</button>
+                {current?.match_type === "ai_generated" && onRedraw && redrawCount < REDRAW_MAX && (
+                  redrawOpen ? (
+                    <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "8px", fontFamily: "Nunito, sans-serif" }}>
+                      <label style={{ color: th.sub, fontSize: "0.82rem", fontWeight: 700 }}>
+                        {REDRAW[1]}
+                        <input value={redrawHint} onChange={(e) => setRedrawHint(e.target.value)} maxLength={200} placeholder={REDRAW[5]} disabled={redrawing}
+                          onKeyDown={(e) => e.key === "Enter" && !redrawing && doRedraw()}
+                          style={{ width: "100%", boxSizing: "border-box", marginTop: "4px", background: "rgba(255,255,255,0.9)", border: `1.5px solid ${th.accent}55`, borderRadius: "12px", padding: "10px 12px", fontSize: "0.95rem", fontFamily: "Nunito, sans-serif", fontWeight: 600, outline: "none" }} />
+                      </label>
+                      <div style={{ display: "flex", gap: "8px" }}>
+                        <button type="button" disabled={redrawing} onClick={doRedraw} style={{ flex: 1, background: th.accent, color: "#fff", border: "none", borderRadius: "999px", padding: "9px 14px", fontWeight: 800, fontSize: "0.85rem", cursor: redrawing ? "wait" : "pointer", fontFamily: "Nunito, sans-serif" }}>{redrawing ? REDRAW[3] : REDRAW[2]}</button>
+                        <button type="button" disabled={redrawing} onClick={() => setRedrawOpen(false)} style={{ background: "transparent", color: th.ink, border: `1.5px solid ${th.accent}55`, borderRadius: "999px", padding: "9px 14px", fontWeight: 700, fontSize: "0.85rem", cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>{REDRAW[4]}</button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button type="button" onClick={() => setRedrawOpen(true)} style={{ background: "transparent", border: `1.5px solid ${th.accent}55`, color: th.ink, borderRadius: "999px", padding: "6px 14px", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer" }}>{REDRAW[0]}</button>
+                  )
                 )}
                 {imgs.length > 1 && (
                   <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>

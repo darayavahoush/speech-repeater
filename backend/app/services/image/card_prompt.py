@@ -19,10 +19,18 @@ SCENE_PROMPT = ("A simple, friendly picture card for a young child's speech prac
                 "Draw exactly this scene: {}")
 
 
-def build_prompt(english: str, is_sentence: bool = False, scene: str | None = None) -> str:
+HINT_PROMPT = ("A simple, friendly picture card for a young child's speech practice. Flat illustration, "
+               "bold outlines, bright colours, plain white background, no text, letters or speech bubbles. "
+               "Draw exactly this: {} (it is for the word or sentence \"{}\")")
+
+
+def build_prompt(english: str, is_sentence: bool = False, scene: str | None = None, hint: str | None = None) -> str:
     """Prompt for the image model. With a `scene` written by the describer it draws that; without one,
     sentences ask for one scene and single words for one subject."""
     if scene:
         return SCENE_PROMPT.format(" ".join(scene.split())[:400])
     text = " ".join(str(english or "").split())[:200]
+    note = " ".join(str(hint or "").split())[:200]
+    if note:
+        return HINT_PROMPT.format(note, text)
     return (SENTENCE_PROMPT if is_sentence else WORD_PROMPT).format(text)

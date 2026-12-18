@@ -20,7 +20,7 @@ def card_for(text: str, language: str, english: str, allow_new: bool = True, is_
     return card_for_ex(text, language, english, allow_new, is_sentence)[0]
 
 
-def card_for_ex(text: str, language: str, english: str, allow_new: bool = True, is_sentence: bool = False, redraw: bool = False):
+def card_for_ex(text: str, language: str, english: str, allow_new: bool = True, is_sentence: bool = False, redraw: bool = False, hint: str = ""):
     """(PNG bytes or None, drawn_now). drawn_now is True only when the model was called for this request."""
     global _table_ready
     key = hashlib.sha256(f"{language}:{text.strip().lower()}".encode()).hexdigest()
@@ -40,11 +40,11 @@ def card_for_ex(text: str, language: str, english: str, allow_new: bool = True, 
     deployment = os.getenv("AZURE_IMAGE_DEPLOYMENT")
     if not (allow_new and endpoint and api_key and deployment):
         return None, False
-    scene = describe_scene(english, is_sentence)  # None if not configured or it fails: then the plain prompt is used
+    scene = describe_scene(english, is_sentence, hint)  # None if not configured or it fails: then the plain prompt is used
     try:
         res = requests.post(f"{endpoint.rstrip('/')}/openai/v1/images/generations",
                             headers={"api-key": api_key},
-                            json={"model": deployment, "prompt": build_prompt(english, is_sentence, scene), "size": "1024x1024"},
+                            json={"model": deployment, "prompt": build_prompt(english, is_sentence, scene, hint), "size": "1024x1024"},
                             timeout=120)
         res.raise_for_status()
         raw = base64.b64decode(res.json()["data"][0]["b64_json"])

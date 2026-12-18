@@ -58,3 +58,22 @@ def test_describer_returns_clean_scene_and_survives_errors(monkeypatch):
     def boom(url, **kw): raise RuntimeError("down")
     monkeypatch.setattr(scene.requests, "post", boom)
     assert scene.describe_scene("blink") is None
+
+
+def test_teacher_hint_overrides_and_reaches_the_describer(monkeypatch):
+    p = build_prompt("blink", hint="a girl closing her eyes")
+    assert "Draw exactly this: a girl closing her eyes" in p and '"blink"' in p
+    assert "closing her eyes" not in build_prompt("blink")
+
+    from app.services.image import scene
+    for k, v in {"AZURE_IMAGE_ENDPOINT": "https://x.openai.azure.com", "AZURE_IMAGE_KEY": "k", "AZURE_SCENE_DEPLOYMENT": "scene"}.items():
+        monkeypatch.setenv(k, v)
+    sent = {}
+
+    class Res:
+        def raise_for_status(self): pass
+        def json(self): return {"choices": [{"message": {"content": "A girl with her eyes closed."}}]}
+
+    monkeypatch.setattr(scene.requests, "post", lambda url, **kw: (sent.update(kw), Res())[1])
+    assert scene.describe_scene("blink", hint="a girl closing her eyes")
+    assert "a girl closing her eyes" in sent["json"]["messages"][1]["content"]
