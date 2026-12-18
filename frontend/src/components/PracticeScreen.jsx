@@ -254,7 +254,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
                   )}
                 </div>
                 
-                {current?.match_type === "ai_generated" && onRedraw && redrawCount < REDRAW_MAX && (
+                {current && !current.pair && !["color_swatch", "color_pair"].includes(current.match_type) && !wordData?.is_sentence && onRedraw && redrawCount < REDRAW_MAX && (
                   redrawOpen ? (
                     <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "8px", fontFamily: "Nunito, sans-serif" }}>
                       <label style={{ color: th.sub, fontSize: "0.82rem", fontWeight: 700 }}>

@@ -3,7 +3,7 @@ import { CHARACTERS } from "../assets/characters";
 import CharacterBackdrop from "./CharacterBackdrop";
 import { useAudio } from "../hooks/useAudio";
 import MicNotice from "./MicNotice";
-import { inputWord, translateWord } from "../utils/api";
+import { inputWord, translateWord, pictureWillDraw } from "../utils/api";
 import { t } from "../utils/i18n";
 import WordPicker from "./WordPicker";
 import CharacterDock from "./CharacterDock";
@@ -50,11 +50,12 @@ export default function TherapistInput({ character, language = "english", onWord
     const typed = typeof override === "string" ? override : text;
     setNotFound(null);
     setLoading(true);
-    // Words and sentences that already have pictures come back fast; only after this delay do we show the drawing scene.
-    const slowTimer = setTimeout(() => setSlow(true), 1500);
     let handedOver = false;
     try {
       const curated = mode !== "voice" && !!curatedFor(typed);
+      // The drawing scene is only for a picture that really is being drawn, so ask first. Anything else
+      // (a saved picture, a library picture, a word that is not a word) just shows the normal loading button.
+      if (mode !== "voice" && await pictureWillDraw({ text: typed, language, curated })) setSlow(true);
       const result = await inputWord({
         text: mode !== "voice" ? typed : null,
         audio: mode === "voice" ? audioBlob : null,
@@ -69,7 +70,6 @@ export default function TherapistInput({ character, language = "english", onWord
         onWordReady(result);
       }
     } catch (err) { console.error(err); } finally {
-      clearTimeout(slowTimer);
       setLoading(false);
       if (!handedOver) setSlow(false);
     }

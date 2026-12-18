@@ -33,6 +33,21 @@ export async function inputWord({ text, audio, character = "BOLT", language = "e
   return res.json();
 }
 
+// Asks, before the slow part, whether a new picture will be drawn for this word or sentence. Any failure means "no".
+export async function pictureWillDraw({ text, language = "english", curated = false }) {
+  try {
+    const form = new FormData();
+    form.append("text", text);
+    form.append("language", language);
+    if (curated) form.append("curated", "1");
+    const res = await fetch(`${BASE_URL}/picture-plan`, { method: "POST", body: form });
+    const data = await res.json();
+    return !!data?.will_draw;
+  } catch {
+    return false;
+  }
+}
+
 export async function evaluateAttempt({ audio, targetWord, character, language, condition, attemptNumber, sessionId, childId, attemptHistory }) {
   const form = new FormData();
   form.append("audio", audio, audioFileName(audio));

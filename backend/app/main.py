@@ -36,7 +36,7 @@ from app.services.session import make_session_token
 from app.services import ratelimit
 from app.services.access import require_access, has_consent, CONSENT_VERSION
 from app.services import azure_speech
-from app.services.image.generator import card_for_ex
+from app.services.image.generator import card_for_ex, saved_card
 
 # Library fallbacks that are often unrelated to what was typed.
 UNTRUSTED_MATCHES = {"semantic", "web", "pixabay", "wikimedia", "pixabay_vector", "generated", "concept", "openmoji_tag"}
@@ -540,6 +540,77 @@ def evaluate_sentence(
     return result
 
 
+_PLAN_CACHE = {}  # (language, word) -> (time, plan): the picture lookup /picture-plan already did, reused by /input-word
+
+
+def _check_typed_word(request, text, word, language, is_sentence, redraw):
+    """(word, None) to carry on, possibly with a Hinglish word turned into native script; (word, reply) to stop.
+    A made-up word stops before any voice or picture is made, so it costs nothing."""
+    if not text or is_sentence or redraw == "1":
+        return word, None
+    if language == "english":
+        from app.services import dictionary
+        if not dictionary.is_known(word):
+            return word, {"word_not_found": True, "word": word, "suggestions": dictionary.suggest(word)}
+    elif language in ("hindi", "kannada") and ratelimit.enforce(request, "word-check", per_ip=(240, 3600)) is None:
+        # If the check cannot run (model not set up, error, rate limit) the word goes through unchanged.
+        from app.services import indic_check
+        verdict = indic_check.check(word, language, WORD_DICT)
+        if verdict and verdict["status"] == "ok":
+            return verdict["word"], None
+        if verdict:
+            return word, {"word_not_found": True, "word": word, "suggestions": verdict["suggestions"]}
+    return word, None
+
+
+def _picture_plan(word, language, is_sentence, curated, redraw=False):
+    """Find the picture for a word and say whether a new one will have to be drawn."""
+    key = (language, word)
+    if not redraw:
+        hit = _PLAN_CACHE.pop(key, None)
+        if hit and _time.time() - hit[0] < 120:
+            return hit[1]
+    english_word = word_to_english(word, language)
+    image_result = {"found": False, "image_bytes": None, "images": []}
+    trusted = False
+    saved = None if redraw else saved_card(word, language)
+    if saved:
+        # A picture drawn for this word (or redrawn by the teacher) always beats a library match, which may be the wrong one.
+        card = {"label": word, "image_bytes": saved, "match_type": "ai_generated", "pair": False}
+        image_result = {"found": True, "image_bytes": saved, "matched_word": word, "images": [card]}
+        trusted = True
+    else:
+        if not is_sentence:
+            image_result = get_image_for_phrase(english_word)
+        trusted = any(img.get("match_type") not in UNTRUSTED_MATCHES for img in image_result.get("images", []))
+    if redraw:
+        trusted = False
+    drawing_set_up = all(os.getenv(k) for k in ("AZURE_IMAGE_ENDPOINT", "AZURE_IMAGE_KEY", "AZURE_IMAGE_DEPLOYMENT"))
+    will_draw = (not trusted) and not (is_sentence and curated) and drawing_set_up
+    return {"english_word": english_word, "image_result": image_result, "trusted": trusted, "will_draw": will_draw}
+
+
+@app.post("/picture-plan")
+def picture_plan(
+    request: Request,
+    text: str = Form(...),
+    language: str = Form(default="english"),
+    curated: str = Form(default=""),
+):
+    """Tells the app, before the slow part, whether a new picture will be drawn, so the drawing scene only
+    appears when one really is. The lookup it does is kept for the /input-word call that follows."""
+    word = text.strip().lower()[:200]
+    is_sentence = len(word.split()) > 1
+    word, rejected = _check_typed_word(request, text, word, language, is_sentence, "")
+    if rejected:
+        return {"will_draw": False}
+    plan = _picture_plan(word, language, is_sentence, curated == "1")
+    _PLAN_CACHE[(language, word)] = (_time.time(), plan)
+    if len(_PLAN_CACHE) > 200:
+        _PLAN_CACHE.pop(next(iter(_PLAN_CACHE)), None)
+    return {"will_draw": plan["will_draw"]}
+
+
 @app.post("/input-word")
 def input_word(
     request: Request,
@@ -574,24 +645,9 @@ def input_word(
     word = word[:200]
     is_sentence = len(word.split()) > 1
 
-    # A typed English word that is not in the dictionary stops here: no voice, no picture, no paid
-    # image call. The app asks "Did you mean ...?" and, if the teacher says no, that it does not exist.
-    if text and language == "english" and not is_sentence and redraw != "1":
-        from app.services import dictionary
-        if not dictionary.is_known(word):
-            return {"word_not_found": True, "word": word, "suggestions": dictionary.suggest(word)}
-
-    # Hindi and Kannada: the word may be typed in English letters ("kutta"); it is turned into the language's
-    # own script, or the teacher is asked "Did you mean ...?" / told it is not a word. If the check cannot run
-    # (model not set up, error, rate limit) the word goes through unchanged.
-    if text and language in ("hindi", "kannada") and not is_sentence and redraw != "1":
-        from app.services import indic_check
-        if ratelimit.enforce(request, "word-check", per_ip=(120, 3600)) is None:
-            verdict = indic_check.check(word, language, WORD_DICT)
-            if verdict and verdict["status"] == "ok":
-                word = verdict["word"]
-            elif verdict:
-                return {"word_not_found": True, "word": word, "suggestions": verdict["suggestions"]}
+    word, rejected = _check_typed_word(request, text, word, language, is_sentence, redraw)
+    if rejected:
+        return rejected
 
     # Step 2: get phonemes (sentences are scored word by word instead)
     phonemes = [] if is_sentence else get_phonemes(word, language)
@@ -601,14 +657,9 @@ def input_word(
     audio_bytes = speak(prompt, character, mood, language=language)
 
     # Step 4: get image
-    english_word = word_to_english(word, language)
-    image_result = {"found": False, "image_bytes": None, "images": []}
-    if not is_sentence:
-        image_result = get_image_for_phrase(english_word)
-    trusted = any(img.get("match_type") not in UNTRUSTED_MATCHES for img in image_result.get("images", []))
+    plan = _picture_plan(word, language, is_sentence, curated == "1", redraw == "1")
+    english_word, image_result, trusted = plan["english_word"], plan["image_result"], plan["trusted"]
     drawn_now = False
-    if redraw == "1":
-        trusted = False
     if not trusted and not (is_sentence and curated == "1"):
         # Image models cost money, so new cards are limited per visitor.
         allow_new = ratelimit.enforce(request, "image-gen", per_ip=(30, 3600)) is None
