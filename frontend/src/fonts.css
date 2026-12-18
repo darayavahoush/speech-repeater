@@ -1,0 +1,17 @@
+/* Self-hosted so text paints fast and never waits on a third-party request. */
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./assets/fonts/fraunces-soft.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url("./assets/fonts/nunito.woff2") format("woff2");
+}
+/* Fraunces "SOFT" axis rounds the letter corners: warmer, friendlier headings */
+h1, h2, h3, .hp-h1, .hp-h2, .auth-quote, .auth-brand, .demo-word, .buddy-name, [style*="Fraunces"] { font-variation-settings: "SOFT" 100; }

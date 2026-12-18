@@ -2,17 +2,17 @@ import { LEGAL, CONTACT_EMAIL, EFFECTIVE_DATE, LAST_UPDATED } from "../utils/leg
 
 const RAINBOW_GRADIENT = "linear-gradient(160deg, #FDEDEA 0%, #FDF3DD 30%, #FBFAE0 55%, #E9F6EA 75%, #E2F5F2 100%)";
 const h2 = { fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "1.1rem", color: "#2A211D", margin: "0 0 8px 0" };
-const p = { fontFamily: "Inter, sans-serif", fontSize: "0.92rem", color: "#5A4A42", lineHeight: 1.7, margin: "0 0 10px 0" };
+const p = { fontFamily: "Nunito, sans-serif", fontSize: "0.92rem", color: "#5A4A42", lineHeight: 1.7, margin: "0 0 10px 0" };
 
 export default function LegalPage({ type, onBack }) {
   const doc = LEGAL[type === "privacy" ? "privacy" : "terms"];
   const isPrivacy = type === "privacy";
 
   return (
-    <div style={{ minHeight: "100vh", background: RAINBOW_GRADIENT, fontFamily: "Inter, sans-serif" }}>
+    <div style={{ minHeight: "100vh", background: RAINBOW_GRADIENT, fontFamily: "Nunito, sans-serif" }}>
       <div style={{ maxWidth: "760px", margin: "0 auto", padding: "clamp(24px, 6vw, 48px) clamp(18px, 5vw, 32px) 80px" }}>
         {onBack && (
-          <button onClick={onBack} style={{ background: "none", border: "none", color: "#3A2E2C", fontWeight: 700, fontSize: "0.85rem", cursor: "pointer", fontFamily: "Inter, sans-serif", marginBottom: "28px", display: "flex", alignItems: "center", gap: "6px", padding: 0 }}>
+          <button onClick={onBack} style={{ background: "none", border: "none", color: "#3A2E2C", fontWeight: 700, fontSize: "0.85rem", cursor: "pointer", fontFamily: "Nunito, sans-serif", marginBottom: "28px", display: "flex", alignItems: "center", gap: "6px", padding: 0 }}>
             ← Back
           </button>
         )}

@@ -8,7 +8,7 @@ export default function AboutSection() {
         border: "1.5px solid rgba(0,0,0,0.06)",
       }}>
         <p style={{
-          fontFamily: "Inter, sans-serif", fontWeight: 700, fontSize: "0.8rem",
+          fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem",
           letterSpacing: "0.12em", color: "#E8825A", marginBottom: "14px", textTransform: "uppercase",
         }}>
           Why we built this
@@ -20,7 +20,7 @@ export default function AboutSection() {
           Speech practice shouldn't feel like a chore, or run out of patience.
         </h2>
         <p style={{
-          fontFamily: "Inter, sans-serif", fontSize: "1rem", color: "#5A4A42",
+          fontFamily: "Nunito, sans-serif", fontSize: "1rem", color: "#5A4A42",
           lineHeight: 1.7, margin: 0,
         }}>
           Kids working on speech, especially neurodivergent kids, often need practice that's
