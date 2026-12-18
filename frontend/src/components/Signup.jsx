@@ -143,7 +143,7 @@ export default function Signup({ onSignup, onGoToLogin, onGoToPhoneAuth, onSeePl
 
         <div style={{ textAlign: "center", marginBottom: "14px" }}>
           <div style={{ width: "64px", height: "64px", borderRadius: "50%", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 10px auto" }}>
-            <img src={logo} alt="Vaakify" style={{ width: "150%", height: "150%", objectFit: "contain" }} />
+            <img src={logo} alt="Vaakify" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
           </div>
           <h1 style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.9rem", fontWeight: 900, color: textColor, margin: "0 0 6px 0" }}>
             Start your free trial

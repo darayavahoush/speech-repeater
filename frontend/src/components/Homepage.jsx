@@ -273,7 +273,7 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           <div style={{ width: "24px", height: "24px", borderRadius: "50%", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-            <img src={logo} alt="Vaakify" style={{ width: "150%", height: "150%", objectFit: "contain" }} />
+            <img src={logo} alt="Vaakify" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
           </div>
           <span style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.9rem", color: "#3A2E2C" }}>Vaakify</span>
         </div>

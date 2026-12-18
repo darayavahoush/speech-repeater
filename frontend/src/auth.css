@@ -22,7 +22,9 @@
 .cast .cast-s { height: var(--s); margin: 0 calc(var(--s) * -0.06); z-index: 1; }
 
 /* ── Buttons on dark ── */
-.btn-gold { display: inline-block; background: linear-gradient(180deg, #EBCB85, #D9B26A); color: #2A1A12; border: none; border-radius: 14px; padding: 15px 28px; font: 800 1rem Nunito, sans-serif; cursor: pointer; text-decoration: none; box-shadow: 0 6px 24px rgba(217,178,106,0.28); white-space: nowrap; }
+.btn-gold { display: inline-block; background: linear-gradient(100deg, #E8825A 0%, #E8B84B 32%, #6BBF7A 66%, #4ABFBF 100%); color: #2A1A12; border: none; border-radius: 14px; padding: 15px 28px; font: 800 1rem Nunito, sans-serif; cursor: pointer; text-decoration: none; box-shadow: 0 6px 24px rgba(232,130,90,0.32); white-space: nowrap; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.btn-gold:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(232,130,90,0.42); }
+.btn-gold:active { transform: scale(0.97); }
 .btn-outline-light { display: inline-block; border: 1.5px solid rgba(240,221,176,0.6); color: var(--cream); background: rgba(255,255,255,0.06); border-radius: 12px; font: 700 0.85rem Nunito, sans-serif; cursor: pointer; white-space: nowrap; }
 
 .btn-gold.sm, .btn-outline-light.sm { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; font-size: 0.85rem; border-radius: 12px; }
@@ -109,3 +111,6 @@
 .buddy-name { font: 700 1.25rem Fraunces, serif; margin: 6px 0 0; }
 .buddy-tag { font: 500 0.85rem/1.4 Nunito, sans-serif; margin: 0; max-width: 16em; }
 @media (min-width: 700px) { .buddy-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
+
+.hp-hero nav { padding-top: 18px !important; padding-bottom: 12px !important; }
+@media (prefers-reduced-motion: reduce) { .btn-gold { transition: none; } }
