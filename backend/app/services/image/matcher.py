@@ -64,14 +64,38 @@ def semantic_match(word: str) -> str | None:
     return None
 
 
+def _keywords_of(item: dict) -> set:
+    out = set()
+    for k in item.get("keywords") or []:
+        kw = k.get("keyword") if isinstance(k, dict) else k
+        if kw:
+            out.add(str(kw).strip().lower())
+    return out
+
+
+def pick_arasaac(results: list, word: str):
+    """Best pictogram for `word`, or None if nothing really is that word.
+
+    ARASAAC search is loose (it returns neighbours like a pig for "growl"), so the
+    first hit is not trusted: one of its keywords must equal the word itself.
+    Among exact hits, the one with the shortest keyword list is the most specific.
+    """
+    w = word.strip().lower()
+    exact = [r for r in results or [] if isinstance(r, dict) and w in _keywords_of(r)]
+    if not exact:
+        return None
+    exact.sort(key=lambda r: len(_keywords_of(r)))
+    return exact[0]
+
+
 def fetch_from_arasaac(word: str) -> str | None:
     try:
         url = f"{ARASAAC_API}/pictograms/en/search/{word}"
         res = requests.get(url, timeout=8)
         if res.status_code == 200:
-            results = res.json()
-            if results:
-                pic_id = results[0]["_id"]
+            best = pick_arasaac(res.json(), word)
+            if best:
+                pic_id = best["_id"]
                 img_url = f"{ARASAAC_API}/pictograms/{pic_id}?download=false"
                 img_res = requests.get(img_url, timeout=8)
                 if img_res.status_code == 200:
@@ -92,9 +116,9 @@ def fetch_from_arasaac_colored(word: str, color: str) -> str | None:
         url = f"{ARASAAC_API}/pictograms/en/search/{word}"
         res = requests.get(url, timeout=8)
         if res.status_code == 200:
-            results = res.json()
-            if results:
-                pic_id = results[0]["_id"]
+            best = pick_arasaac(res.json(), word)
+            if best:
+                pic_id = best["_id"]
                 # ARASAAC supports color parameter directly
                 img_url = f"{ARASAAC_API}/pictograms/{pic_id}?download=false&color=true"
                 img_res = requests.get(img_url, timeout=8)

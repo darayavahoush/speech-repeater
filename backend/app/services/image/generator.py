@@ -11,7 +11,8 @@ from app.core.database import SessionLocal, engine
 from app.core.models import GeneratedImage
 
 PROMPT = ("A simple, friendly picture card for a young child's speech practice. Flat illustration, "
-          "bold outlines, bright colours, plain white background, no text or letters. It shows: {}")
+          "bold outlines, bright colours, plain white background, no text or letters. If it is an action "
+          "or a sound, show a friendly animal or child clearly doing it. It shows: {}")
 _table_ready = False
 
 
