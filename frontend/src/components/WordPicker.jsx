@@ -15,7 +15,17 @@ const NO_MATCH = {
   kannada: "ಯಾವುದೂ ಸಿಗಲಿಲ್ಲ. ಮೇಲೆ ಟೈಪ್ ಮಾಡಿ.",
 };
 
-const ICONS = { animals: "🐶", food: "🍎", colours: "🎨", colors: "🎨", family: "👪", actions: "🏃", objects: "⚽", body: "✋" };
+// Category chips show a pictogram of their first word instead of an emoji
+function CatIcon({ cat, language }) {
+  const first = wordsFor(cat, language)[0] || wordsFor(cat, "english")[0];
+  const id = first && pictogramMap[first.key];
+  if (!id) return <span style={{ display: "block", height: "30px" }} />;
+  return (
+    <span aria-hidden="true" style={{ display: "block", width: "34px", height: "34px", margin: "0 auto 2px", background: "#fff", borderRadius: "10px", padding: "3px" }}>
+      <img src={`/pictograms/${id}.png`} alt="" width="28" height="28" style={{ display: "block", width: "100%", height: "100%", objectFit: "contain" }} />
+    </span>
+  );
+}
 
 function Tile({ word, selected, onPick, th }) {
   const id = pictogramMap[word.key];
@@ -66,14 +76,13 @@ export default function WordPicker({ language = "english", value, onPick, th, da
   }, [category, language, query]);
 
   return (
-    <div style={{ marginBottom: "16px" }}>
-      
+    <div className="wp-root">
 
       <input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={SEARCH_PLACEHOLDER[uiLang(language)] || SEARCH_PLACEHOLDER.english}
-        style={{ width: "100%", boxSizing: "border-box", background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}33`, borderRadius: "12px", padding: "9px 12px", color: th.text, fontSize: "0.85rem", outline: "none", fontFamily: "Nunito, sans-serif", marginBottom: "10px" }}
+        style={{ width: "100%", boxSizing: "border-box", background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}33`, borderRadius: "12px", padding: "12px 14px", color: th.text, fontSize: "0.95rem", outline: "none", fontFamily: "Nunito, sans-serif", marginBottom: "10px" }}
       />
 
       <div style={{ display: "flex", gap: "6px", overflowX: "auto", paddingBottom: "6px", marginBottom: "8px" }}>
@@ -81,15 +90,15 @@ export default function WordPicker({ language = "english", value, onPick, th, da
           const active = !query && category === cat;
           return (
             <button key={cat} type="button" onClick={() => { setQuery(""); setCategory(cat); }}
-              style={{ flex: "0 0 auto", background: active ? th.accent : th.card, color: active ? "#fff" : th.sub, border: "none", borderRadius: "14px", padding: "4px 12px", fontSize: "0.84rem", fontWeight: 600, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>
-              <span aria-hidden="true" style={{ display: "block", fontSize: "1.4rem" }}>{ICONS[cat] || "⭐"}</span>
+              style={{ flex: "0 0 auto", background: active ? th.accent : th.card, color: active ? "#fff" : th.sub, border: "none", borderRadius: "14px", padding: "6px 14px 5px", fontSize: "0.84rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif", boxShadow: active ? `0 6px 16px -6px ${th.accent}` : "none" }}>
+              <CatIcon cat={cat} language={language} />
               {t(language, cat)}
             </button>
           );
         })}
       </div>
 
-      <div style={{ maxHeight: "max(220px, calc(100dvh - 440px))", overflowY: "auto", padding: "4px", borderRadius: "16px", background: getSurface(darkMode, 0.45), border: `1.5px solid ${th.accent}22`, WebkitOverflowScrolling: "touch", overscrollBehavior: "contain" }}>
+      <div className="wp-scroll" style={{ background: getSurface(darkMode, 0.45), border: `1.5px solid ${th.accent}22` }}>
         {words.length ? (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))", gap: "8px" }}>
             {words.map((w) => (
@@ -103,7 +112,7 @@ export default function WordPicker({ language = "english", value, onPick, th, da
         )}
       </div>
 
-      <p style={{ color: th.sub, fontSize: "0.8rem", margin: "6px 2px 0", opacity: 0.8 }}>
+      <p style={{ color: th.sub, fontSize: "0.72rem", lineHeight: 1.4, margin: "8px 2px 0", opacity: 0.75 }}>
         Pictograms: ARASAAC (<a href="https://arasaac.org" target="_blank" rel="noreferrer" style={{ color: "inherit" }}>arasaac.org</a>), Government of Aragón, author Sergio Palao. CC BY-NC-SA.
       </p>
     </div>

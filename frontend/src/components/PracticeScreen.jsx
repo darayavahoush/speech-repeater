@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { CHARACTERS } from "../assets/characters";
 import CharacterBackdrop from "./CharacterBackdrop";
+import CharacterDock from "./CharacterDock";
 import { useAudio } from "../hooks/useAudio";
 import { evaluateAttempt, evaluateSentence } from "../utils/api";
 import { friendlyPhoneme, phonemeExample } from "../utils/phonemeMap";
@@ -47,7 +48,6 @@ export default function PracticeScreen({ character, language = "english", wordDa
   const { isRecording, audioBlob, audioUrl, startRecording, stopRecording, reset } = useAudio();
   const char = CHARACTERS[character];
   const th = getTheme(character, darkMode);
-  const [showSwitcher, setShowSwitcher] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
   const [selectedPhoneme, setSelectedPhoneme] = useState(null);
   const [phonemeCard, setPhonemeCard] = useState(null);
@@ -178,35 +178,18 @@ export default function PracticeScreen({ character, language = "english", wordDa
   const imageUrl = wordData?.image_base64 ? `data:image/png;base64,${wordData.image_base64}` : null;
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "12px 14px", position: "relative" }}>
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "12px 14px", position: "relative" }}>
       <CharacterBackdrop character={character || "BOLT"} />
       <div style={{ width: "100%", maxWidth: "980px", display: "flex", flexDirection: "column", alignItems: "center", gap: "16px", position: "relative", zIndex: 1 }}>
       <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "16px" }}>
 
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <img src={char.image} alt={char.name} style={{ width: "56px", height: "56px", objectFit: "cover", animation: "float 2.4s ease-in-out infinite" }} />
-            <span style={{ color: th.text, fontWeight: 800, fontSize: "0.95rem", fontFamily: "Nunito, sans-serif" }}>{char.name}</span>
-          </div>
-          <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-            <button onClick={() => setShowSwitcher(!showSwitcher)} style={{ background: th.card, border: `1.5px solid ${th.accent}44`, borderRadius: "10px", padding: "5px 12px", color: th.sub, fontSize: "0.84rem", fontWeight: 600, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>{t(language, "switchChar")}</button>
-            <div style={{ background: th.card, border: `1px solid ${th.accent}44`, borderRadius: "20px", padding: "4px 14px", fontSize: "0.84rem", color: th.sub, fontWeight: 600 }}>{t(language, "attempt")} {attemptNumber}</div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", gap: "12px" }}>
+          <CharacterDock character={character} language={language} darkMode={darkMode} size={64} onSelect={onSwitchCharacter} />
+          <div className="attempt-pill" style={{ background: th.card, borderColor: `${th.accent}55`, color: th.sub }}>
+            <span className="attempt-n" style={{ background: th.accent }}>{attemptNumber}</span>
+            {t(language, "attempt")}
           </div>
         </div>
-
-        {showSwitcher && (
-          <div style={{ background: getSurface(darkMode, 0.9), border: `1.5px solid ${th.accent}33`, borderRadius: "16px", padding: "14px", boxShadow: `0 4px 20px ${th.accent}18` }}>
-            <p style={{ color: th.sub, fontSize: "0.8rem", fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 10px 0" }}>{t(language, "switchCharTitle")}</p>
-            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-              {Object.values(CHARACTERS).map(c => (
-                <button key={c.id} onClick={() => { onSwitchCharacter(c.id); setShowSwitcher(false); }} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", background: c.id === character ? getTheme(c.id, darkMode).card : "transparent", border: `1.5px solid ${c.id === character ? getTheme(c.id, darkMode).accent : "rgba(0,0,0,0.08)"}`, borderRadius: "10px", padding: "8px 10px", cursor: "pointer" }}>
-                  <img src={c.image} alt={c.name} style={{ width: "32px", height: "32px", objectFit: "cover" }} />
-                  <span style={{ fontSize: "0.8rem", fontWeight: 600, color: getTheme(c.id, darkMode).text, fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
         </div>
 
         <div className="practice-grid practice-even">
@@ -218,7 +201,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
             const current = imgs[idx];
             return (
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", width: "100%" }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", minHeight: "140px", width: "100%", background: "rgba(255,250,240,0.95)", borderRadius: "20px", padding: "12px" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", minHeight: "clamp(200px, 34dvh, 320px)", width: "100%", background: "rgba(255,250,240,0.95)", borderRadius: "22px", padding: "14px" }}>
                   {current?.pair ? (
                     <>
                       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
@@ -264,7 +247,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
           })()}
 
           <div style={{ textAlign: "center" }}>
-            <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "2.4rem", fontWeight: 900, color: th.text, margin: 0 }}>{wordData?.word}</p>
+            <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "clamp(2.6rem, 6dvh, 3.4rem)", fontWeight: 800, color: th.text, margin: 0, letterSpacing: "0.01em" }}>{wordData?.word}</p>
           </div>
 
           <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", justifyContent: "center" }}>

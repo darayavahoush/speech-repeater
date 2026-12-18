@@ -5,7 +5,11 @@ import { useAudio } from "../hooks/useAudio";
 import { inputWord, translateWord } from "../utils/api";
 import { t } from "../utils/i18n";
 import WordPicker from "./WordPicker";
+import CharacterDock from "./CharacterDock";
 import { getTheme, getSurface } from "../utils/themes";
+
+// i18n labels carry leading emoji; this screen uses plain text instead
+const plain = (str) => String(str).replace(/^[^\p{L}\p{N}\p{M}]+|[^\p{L}\p{N}\p{M}.!?]+$/gu, "");
 
 const SENTENCE_UI = {
   english: { tab: "Sentence", hint: "Type a short sentence", examples: ["I want water", "This is my ball", "The dog is running"] },
@@ -17,7 +21,6 @@ export default function TherapistInput({ character, language = "english", onWord
   const [mode, setMode] = useState("text");
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
-  const [showSwitcher, setShowSwitcher] = useState(false);
   const [showTranslate, setShowTranslate] = useState(false);
   const [englishWord, setEnglishWord] = useState("");
   const [translating, setTranslating] = useState(false);
@@ -60,42 +63,24 @@ export default function TherapistInput({ character, language = "english", onWord
       <div className="screen-l" style={{ width: "100%", position: "relative", zIndex: 1 }}>
 
         {/* Header */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <img src={char.image} alt={char.name} style={{ width: "64px", height: "64px", objectFit: "cover", animation: "float 2.4s ease-in-out infinite" }} />
-            <div>
-              <p style={{ color: th.sub, fontSize: "0.84rem", fontWeight: 600, letterSpacing: "0.1em", margin: 0, textTransform: "uppercase" }}>{t(language, "teachingWith")}</p>
-              <h2 style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.2rem", fontWeight: 800, color: th.text, margin: 0 }}>{char.name}</h2>
-            </div>
-          </div>
-          <button onClick={() => setShowSwitcher(!showSwitcher)} style={{ background: th.card, border: `1.5px solid ${th.accent}44`, borderRadius: "12px", padding: "8px 14px", color: th.sub, fontSize: "0.84rem", fontWeight: 600, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>
-            {t(language, "switchCharacter")}
-          </button>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "14px" }}>
+          <CharacterDock
+            character={character}
+            language={language}
+            darkMode={darkMode}
+            size={72}
+            onSelect={onSwitchCharacter}
+            nameSuffix={<em style={{ color: th.sub, fontStyle: "normal", font: "700 0.78rem Nunito, sans-serif", letterSpacing: "0.14em", textTransform: "uppercase" }}>{t(language, "teachingWith")}</em>}
+          />
         </div>
 
-        {/* Character switcher */}
-        {showSwitcher && (
-          <div style={{ background: getSurface(darkMode, 0.9), border: `1.5px solid ${th.accent}33`, borderRadius: "18px", padding: "16px", marginBottom: "16px" }}>
-            <p style={{ color: th.sub, fontSize: "0.8rem", fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 12px 0" }}>{t(language, "switchFriend")}</p>
-            <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-              {Object.values(CHARACTERS).map(c => (
-                <button key={c.id} onClick={() => { onSwitchCharacter(c.id); setShowSwitcher(false); }} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", background: c.id === character ? getTheme(c.id, darkMode).card : "transparent", border: `1.5px solid ${c.id === character ? getTheme(c.id, darkMode).accent : "rgba(0,0,0,0.08)"}`, borderRadius: "12px", padding: "8px 12px", cursor: "pointer" }}>
-                  <img src={c.image} alt={c.name} style={{ width: "36px", height: "36px", objectFit: "cover" }} />
-                  <span style={{ fontSize: "0.8rem", fontWeight: 600, color: getTheme(c.id, darkMode).text, fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-
-        <div className="pick-grid">
-        <div className="pick-main">
-        <h1 style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.15rem", fontWeight: 800, color: th.text, margin: "0 0 8px" }}>{t(language, "whatWord", char.name)}</h1>
+        <div className={`pick-grid pick-even${mode === "text" ? "" : " pick-solo"}`}>
+        <div className="pick-main pick-panel" style={{ background: `linear-gradient(165deg, ${th.accent}33 0%, ${th.card} 55%, ${th.bg} 100%)`, borderColor: `${th.accent}55` }}>
+        <h1 style={{ fontFamily: "Fraunces, serif", fontSize: "1.55rem", fontWeight: 700, color: th.text, margin: "0 0 8px" }}>{t(language, "whatWord", char.name)}</h1>
 
         {/* Mode toggle */}
         <div style={{ display: "flex", gap: "8px", marginBottom: "8px", background: th.card, borderRadius: "14px", padding: "4px" }}>
-          {[["text", t(language, "typeWord")], ["voice", t(language, "sayWord")], ["sentence", sentenceUi.tab]].map(([m, label]) => (
+          {[["text", plain(t(language, "typeWord"))], ["voice", plain(t(language, "sayWord"))], ["sentence", plain(sentenceUi.tab)]].map(([m, label]) => (
             <button key={m} onClick={() => { setMode(m); setText(""); reset(); }} style={{ flex: 1, background: mode === m ? getSurface(darkMode, 0.9) : "transparent", color: mode === m ? th.text : th.sub, border: "none", borderRadius: "10px", padding: "10px", fontSize: "0.85rem", fontWeight: 600, cursor: "pointer", transition: "all 0.2s", fontFamily: "Nunito, sans-serif" }}>
               {label}
             </button>
@@ -113,7 +98,7 @@ export default function TherapistInput({ character, language = "english", onWord
             {/* Translate from English button — show for Hindi/Kannada */}
             {language !== "english" && (
               <button onClick={() => setShowTranslate(!showTranslate)} style={{ background: "transparent", border: `1.5px solid ${th.accent}44`, borderRadius: "10px", padding: "8px 14px", color: th.accent, fontSize: "0.84rem", fontWeight: 600, cursor: "pointer", fontFamily: "Nunito, sans-serif", marginBottom: "12px" }}>
-                🔤 {t(language, "translateFromEnglish")}
+                {plain(t(language, "translateFromEnglish"))}
               </button>
             )}
 
@@ -162,7 +147,7 @@ export default function TherapistInput({ character, language = "english", onWord
               </>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
-                <div style={{ width: "56px", height: "56px", borderRadius: "50%", background: "#E8F7EE", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.8rem" }}>✅</div>
+                <div style={{ width: "56px", height: "56px", borderRadius: "50%", background: "#E8F7EE", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.8rem", color: "#2E9E5B", fontWeight: 900 }}>✓</div>
                 <p style={{ color: th.text, fontSize: "0.9rem", fontWeight: 600, fontFamily: "Nunito, sans-serif" }}>{t(language, "wordRecorded")}</p>
                 <button onClick={reset} style={{ background: "transparent", color: th.sub, border: `1.5px solid ${th.accent}44`, borderRadius: "8px", padding: "8px 16px", fontSize: "0.8rem", cursor: "pointer", fontFamily: "Nunito, sans-serif", fontWeight: 600 }}>{t(language, "recordAgain")}</button>
               </div>
@@ -170,14 +155,22 @@ export default function TherapistInput({ character, language = "english", onWord
           </div>
         )}
 
+        <div className="pick-stage" aria-hidden="true">
+          <img src={char.image} alt="" />
+        </div>
+
         {/* Submit */}
         <div className="pick-submit">
         <button id="hint-word-submit" onClick={handleSubmit} disabled={loading || !canSubmit} style={{ width: "100%", padding: "18px", background: loading || !canSubmit ? "rgba(0,0,0,0.08)" : th.accent, color: loading || !canSubmit ? th.sub : "#fff", border: "none", borderRadius: "16px", fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 800, cursor: "pointer", transition: "all 0.2s", boxShadow: loading || !canSubmit ? "none" : `0 4px 20px ${th.accent}44` }}>
-          {loading ? t(language, "preparing") : t(language, "letTeach", char.name)}
+          {loading ? plain(t(language, "preparing")) : plain(t(language, "letTeach", char.name))}
         </button>
         </div>
         </div>
-        {mode === "text" && <WordPicker language={language} value={text} onPick={setText} th={th} darkMode={darkMode} />}
+        {mode === "text" && (
+          <div className="pick-side pick-panel" style={{ borderColor: `${th.accent}55`, background: `linear-gradient(165deg, ${th.card}CC 0%, ${th.bg} 100%)` }}>
+            <WordPicker language={language} value={text} onPick={setText} th={th} darkMode={darkMode} />
+          </div>
+        )}
         </div>
       </div>
     </div>
