@@ -113,7 +113,7 @@ export default function SpotlightHint({ steps, onComplete, onSkip, darkMode, lan
     <>
       <div style={highlightStyle} />
       <div style={tooltipStyle}>
-        <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "0.85rem", fontWeight: 700, color: darkMode ? "#F0DCCF" : "#2C2C2A", margin: "0 0 10px 0", lineHeight: 1.5 }}>
+        <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "0.85rem", fontWeight: 600, color: darkMode ? "#F0DCCF" : "#2C2C2A", margin: "0 0 10px 0", lineHeight: 1.5 }}>
           {t(language, current.text)}
         </p>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -124,7 +124,7 @@ export default function SpotlightHint({ steps, onComplete, onSkip, darkMode, lan
             onClick={() => (onSkip || onComplete)()}
             style={{
               background: "none", border: "none", color: "#E8825A",
-              fontSize: "0.84rem", fontFamily: "Nunito, sans-serif", fontWeight: 700,
+              fontSize: "0.84rem", fontFamily: "Nunito, sans-serif", fontWeight: 600,
               cursor: "pointer", textDecoration: "underline",
             }}
           >

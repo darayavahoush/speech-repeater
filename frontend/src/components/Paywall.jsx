@@ -183,7 +183,7 @@ export default function Paywall({ name, darkMode, sessionToken, expired, backLab
                 {plan.highlight && (
                   <div style={{
                     position: "absolute", top: "-12px", left: "50%", transform: "translateX(-50%)",
-                    background: "#B4532D", color: "#fff", fontSize: "0.8rem", fontWeight: 900,
+                    background: "#B4532D", color: "#fff", fontSize: "0.8rem", fontWeight: 700,
                     padding: "4px 14px", borderRadius: "999px", fontFamily: "Nunito, sans-serif",
                     letterSpacing: "0.03em",
                   }}>
@@ -191,7 +191,7 @@ export default function Paywall({ name, darkMode, sessionToken, expired, backLab
                   </div>
                 )}
 
-                <h2 style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1.2rem", color: textColor, margin: "8px 0 4px 0" }}>
+                <h2 style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "1.2rem", color: textColor, margin: "8px 0 4px 0" }}>
                   {plan.label}
                 </h2>
                 <p style={{ color: labelColor, fontSize: "0.8rem", margin: "0 0 16px 0", fontFamily: "Nunito, sans-serif" }}>
@@ -225,7 +225,7 @@ export default function Paywall({ name, darkMode, sessionToken, expired, backLab
                   style={{
                     width: "100%", padding: "14px", background: isSelected ? "#E8825A" : getSurface(darkMode, 1),
                     color: isSelected ? "#fff" : textColor, border: isSelected ? "none" : "2px solid rgba(0,0,0,0.08)",
-                    borderRadius: "14px", fontFamily: "Nunito, sans-serif", fontSize: "0.9rem", fontWeight: 900,
+                    borderRadius: "14px", fontFamily: "Nunito, sans-serif", fontSize: "0.9rem", fontWeight: 700,
                     cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.7 : 1,
                   }}
                 >
@@ -237,7 +237,7 @@ export default function Paywall({ name, darkMode, sessionToken, expired, backLab
         </div>
 
         {error && (
-          <p style={{ textAlign: "center", color: "#E85A5A", fontSize: "0.85rem", fontWeight: 700, marginTop: "20px", fontFamily: "Nunito, sans-serif" }}>
+          <p style={{ textAlign: "center", color: "#E85A5A", fontSize: "0.85rem", fontWeight: 600, marginTop: "20px", fontFamily: "Nunito, sans-serif" }}>
             {error}
           </p>
         )}

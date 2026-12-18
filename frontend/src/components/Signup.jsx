@@ -88,7 +88,7 @@ export default function Signup({ onSignup, onGoToLogin, onGoToPhoneAuth, onSeePl
       border: "none", borderRadius: "14px", fontFamily: "Nunito, sans-serif", fontSize: "1rem",
       fontWeight: 900, cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.7 : 1,
     };
-    const link = { background: "none", border: "none", fontFamily: "Nunito, sans-serif", fontSize: "0.82rem", fontWeight: 800, cursor: "pointer", padding: 0 };
+    const link = { background: "none", border: "none", fontFamily: "Nunito, sans-serif", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer", padding: 0 };
     return (
       <div style={{ minHeight: "100vh", background: bgGradient, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "14px" }}>
         <div style={{ width: "100%", maxWidth: "380px" }}>
@@ -99,7 +99,7 @@ export default function Signup({ onSignup, onGoToLogin, onGoToPhoneAuth, onSeePl
             </p>
           </div>
           <div style={{ background: getSurface(darkMode, 0.9), borderRadius: "22px", padding: "28px 24px", boxShadow: "0 4px 24px rgba(0,0,0,0.08)" }}>
-            <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>Verification code</label>
+            <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 600, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>Verification code</label>
             <input
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 8))}
@@ -111,7 +111,7 @@ export default function Signup({ onSignup, onGoToLogin, onGoToPhoneAuth, onSeePl
               style={{ ...inputStyle, marginBottom: "8px", textAlign: "center", letterSpacing: "0.3em", fontSize: "1.3rem", fontWeight: 800 }}
             />
             {error && (
-              <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, margin: "6px 0 0 0" }}>{error}</p>
+              <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 600, margin: "6px 0 0 0" }}>{error}</p>
             )}
             <button onClick={() => handleSubmit(true)} disabled={loading} style={btn}>
               {loading ? "..." : "Verify & start free trial 🚀"}
@@ -148,29 +148,29 @@ export default function Signup({ onSignup, onGoToLogin, onGoToPhoneAuth, onSeePl
           <h1 style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.9rem", fontWeight: 900, color: textColor, margin: "0 0 6px 0" }}>
             Start your free trial
           </h1>
-          <p style={{ color: "#E8825A", fontSize: "0.85rem", fontWeight: 700, margin: "0 0 10px 0" }}>
+          <p style={{ color: "#E8825A", fontSize: "0.85rem", fontWeight: 600, margin: "0 0 10px 0" }}>
             7 days free — no card required
           </p>
           {onSeePlans && (
-            <button onClick={onSeePlans} style={{ background: "none", border: "none", color: labelColor, fontSize: "0.8rem", fontWeight: 700, textDecoration: "underline", cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>
+            <button onClick={onSeePlans} style={{ background: "none", border: "none", color: labelColor, fontSize: "0.8rem", fontWeight: 600, textDecoration: "underline", cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>
               View plans & pricing
             </button>
           )}
         </div>
 
         <div style={{ background: getSurface(darkMode, 0.9), borderRadius: "22px", padding: "28px 24px", boxShadow: "0 4px 24px rgba(0,0,0,0.08)" }}>
-          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>Your name</label>
+          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 600, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>Your name</label>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Priya Sharma" style={inputStyle} />
 
-          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>Email</label>
+          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 600, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>Email</label>
           <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" type="email" style={inputStyle} />
 
-          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>
+          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 600, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>
             Mobile number
           </label>
           <input value={mobile} onChange={(e) => setMobile(e.target.value.replace(/[^\d+\s]/g, ""))} placeholder="+91 98765 43210" type="tel" style={inputStyle} />
 
-          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>Password</label>
+          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 600, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>Password</label>
           <PasswordInput
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -182,7 +182,7 @@ export default function Signup({ onSignup, onGoToLogin, onGoToPhoneAuth, onSeePl
           />
 
           {error && (
-            <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, margin: "6px 0 0 0" }}>
+            <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 600, margin: "6px 0 0 0" }}>
               {error}
             </p>
           )}
@@ -194,7 +194,7 @@ export default function Signup({ onSignup, onGoToLogin, onGoToPhoneAuth, onSeePl
               width: "100%", padding: "16px", marginTop: "20px",
               background: "#B4532D", color: "#fff", border: "none",
               borderRadius: "14px", fontFamily: "Nunito, sans-serif",
-              fontSize: "1rem", fontWeight: 900, cursor: loading ? "not-allowed" : "pointer",
+              fontSize: "1rem", fontWeight: 800, cursor: loading ? "not-allowed" : "pointer",
               opacity: loading ? 0.7 : 1,
             }}
           >
@@ -203,7 +203,7 @@ export default function Signup({ onSignup, onGoToLogin, onGoToPhoneAuth, onSeePl
 
           <div style={{ display: "flex", alignItems: "center", gap: "10px", margin: "20px 0" }}>
             <div style={{ flex: 1, height: "1px", background: darkMode ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)" }} />
-            <span style={{ fontSize: "0.8rem", fontWeight: 700, color: labelColor, fontFamily: "Nunito, sans-serif" }}>or</span>
+            <span style={{ fontSize: "0.8rem", fontWeight: 600, color: labelColor, fontFamily: "Nunito, sans-serif" }}>or</span>
             <div style={{ flex: 1, height: "1px", background: darkMode ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)" }} />
           </div>
 
@@ -227,7 +227,7 @@ export default function Signup({ onSignup, onGoToLogin, onGoToPhoneAuth, onSeePl
 
           <p style={{ fontSize: "0.8rem", color: labelColor, textAlign: "center", marginTop: "16px", fontFamily: "Nunito, sans-serif" }}>
             Already have an account?{" "}
-            <button onClick={onGoToLogin} style={{ background: "none", border: "none", color: "#E8825A", fontWeight: 800, cursor: "pointer", fontFamily: "Nunito, sans-serif", fontSize: "0.8rem", padding: 0 }}>
+            <button onClick={onGoToLogin} style={{ background: "none", border: "none", color: "#E8825A", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif", fontSize: "0.8rem", padding: 0 }}>
               Sign in
             </button>
           </p>

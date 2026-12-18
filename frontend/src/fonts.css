@@ -15,3 +15,8 @@
 }
 /* Fraunces "SOFT" axis rounds the letter corners: warmer, friendlier headings */
 h1, h2, h3, .hp-h1, .hp-h2, .auth-quote, .auth-brand, .demo-word, .buddy-name, [style*="Fraunces"] { font-variation-settings: "SOFT" 100; }
+
+/* Weight contrast: light body copy, heavy headings, so text is easier to scan */
+body { font-weight: 500; line-height: 1.55; letter-spacing: 0.005em; -webkit-font-smoothing: antialiased; }
+p { font-weight: 450; }
+h1, h2, h3 { font-weight: 700; letter-spacing: -0.01em; }

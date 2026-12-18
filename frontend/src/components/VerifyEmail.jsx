@@ -80,7 +80,7 @@ export default function VerifyEmail({ email, name, onVerified, darkMode }) {
         </div>
 
         <div style={{ background: getSurface(darkMode, 0.9), borderRadius: "22px", padding: "28px 24px", boxShadow: "0 4px 24px rgba(0,0,0,0.08)" }}>
-          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>
+          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 600, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>
             Verification code
           </label>
           <input
@@ -99,12 +99,12 @@ export default function VerifyEmail({ email, name, onVerified, darkMode }) {
           />
 
           {error && (
-            <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, margin: "6px 0 0 0" }}>
+            <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 600, margin: "6px 0 0 0" }}>
               {error}
             </p>
           )}
           {resent && !error && (
-            <p style={{ color: "#6BBF7A", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, margin: "6px 0 0 0" }}>
+            <p style={{ color: "#6BBF7A", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 600, margin: "6px 0 0 0" }}>
               A new code has been sent!
             </p>
           )}
@@ -116,7 +116,7 @@ export default function VerifyEmail({ email, name, onVerified, darkMode }) {
               width: "100%", padding: "16px", marginTop: "20px",
               background: "#B4532D", color: "#fff", border: "none",
               borderRadius: "14px", fontFamily: "Nunito, sans-serif",
-              fontSize: "1rem", fontWeight: 900, cursor: loading ? "not-allowed" : "pointer",
+              fontSize: "1rem", fontWeight: 800, cursor: loading ? "not-allowed" : "pointer",
               opacity: loading ? 0.7 : 1,
             }}
           >
@@ -128,7 +128,7 @@ export default function VerifyEmail({ email, name, onVerified, darkMode }) {
             disabled={resending}
             style={{
               display: "block", margin: "16px auto 0 auto", background: "none",
-              border: "none", color: "#E8825A", fontSize: "0.8rem", fontWeight: 700,
+              border: "none", color: "#E8825A", fontSize: "0.8rem", fontWeight: 600,
               cursor: resending ? "not-allowed" : "pointer", fontFamily: "Nunito, sans-serif",
               textDecoration: "underline", opacity: resending ? 0.6 : 1,
             }}

@@ -39,7 +39,7 @@ export default function Navigator({ character, language, onSwitchCharacter, onSw
           boxShadow: "0 8px 32px rgba(0,0,0,0.15)", zIndex: 99,
           width: "320px", backdropFilter: "blur(12px)",
         }}>
-          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.8rem", color: "#888", letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 12px 0" }}>Switch Character</p>
+          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: "#888", letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 12px 0" }}>Switch Character</p>
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
             {Object.values(CHARACTERS).map(c => (
               <button key={c.id} onClick={() => { onSwitchCharacter(c.id); setShowCharPicker(false); document.body.style.background = THEMES[c.id] ? `var(--bg-${c.id.toLowerCase()})` : "#F4F2EF"; }} style={{
@@ -49,7 +49,7 @@ export default function Navigator({ character, language, onSwitchCharacter, onSw
                 borderRadius: "12px", padding: "8px 10px", cursor: "pointer", transition: "all 0.2s",
               }}>
                 <img src={c.image} alt={c.name} style={{ width: "40px", height: "40px", objectFit: "contain" }} />
-                <span style={{ fontSize: "0.8rem", fontWeight: 700, color: THEMES[c.id].text, fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
+                <span style={{ fontSize: "0.8rem", fontWeight: 600, color: THEMES[c.id].text, fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
               </button>
             ))}
           </div>
@@ -64,7 +64,7 @@ export default function Navigator({ character, language, onSwitchCharacter, onSw
           boxShadow: "0 8px 32px rgba(0,0,0,0.15)", zIndex: 99,
           width: "280px", backdropFilter: "blur(12px)",
         }}>
-          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.8rem", color: "#888", letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 12px 0" }}>Switch Language</p>
+          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: "#888", letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 12px 0" }}>Switch Language</p>
           <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
             {LANGUAGES.map(lang => (
               <button key={lang.code} onClick={() => { onSwitchLanguage(lang.code); setShowLangPicker(false); }} style={{
@@ -75,7 +75,7 @@ export default function Navigator({ character, language, onSwitchCharacter, onSw
               }}>
                 <span style={{ fontSize: "1.4rem" }}>{lang.flag}</span>
                 <div style={{ textAlign: "left" }}>
-                  <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.9rem", color: th.text, margin: 0 }}>{lang.native}</p>
+                  <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.9rem", color: th.text, margin: 0 }}>{lang.native}</p>
                   <p style={{ fontSize: "0.8rem", color: "#888", margin: 0 }}>{lang.label}</p>
                 </div>
                 {lang.code === language && (
@@ -104,7 +104,7 @@ export default function Navigator({ character, language, onSwitchCharacter, onSw
         {/* Home */}
         <button onClick={onHome} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "3px", background: "transparent", border: "none", cursor: "pointer", padding: "4px 8px" }}>
           <span style={{ fontSize: "1.3rem" }}>🏠</span>
-          <span style={{ fontSize: "0.8rem", color: "#888", fontFamily: "Nunito, sans-serif", fontWeight: 700 }}>Home</span>
+          <span style={{ fontSize: "0.8rem", color: "#888", fontFamily: "Nunito, sans-serif", fontWeight: 600 }}>Home</span>
         </button>
 
         {/* Character */}
@@ -115,7 +115,7 @@ export default function Navigator({ character, language, onSwitchCharacter, onSw
           borderRadius: "12px", cursor: "pointer", padding: "4px 12px",
         }}>
           <img src={char?.image} alt={character} style={{ width: "28px", height: "28px", objectFit: "contain" }} />
-          <span style={{ fontSize: "0.8rem", color: showCharPicker ? th.accent : "#888", fontFamily: "Nunito, sans-serif", fontWeight: 700 }}>{character}</span>
+          <span style={{ fontSize: "0.8rem", color: showCharPicker ? th.accent : "#888", fontFamily: "Nunito, sans-serif", fontWeight: 600 }}>{character}</span>
         </button>
 
         {/* Language */}
@@ -126,7 +126,7 @@ export default function Navigator({ character, language, onSwitchCharacter, onSw
           borderRadius: "12px", cursor: "pointer", padding: "4px 12px",
         }}>
           <span style={{ fontSize: "1.3rem" }}>{LANG_FLAGS[language]}</span>
-          <span style={{ fontSize: "0.8rem", color: showLangPicker ? th.accent : "#888", fontFamily: "Nunito, sans-serif", fontWeight: 700 }}>{LANG_NATIVE[language]}</span>
+          <span style={{ fontSize: "0.8rem", color: showLangPicker ? th.accent : "#888", fontFamily: "Nunito, sans-serif", fontWeight: 600 }}>{LANG_NATIVE[language]}</span>
         </button>
 
       </div>

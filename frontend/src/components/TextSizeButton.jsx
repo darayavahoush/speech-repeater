@@ -13,7 +13,7 @@ export default function TextSizeButton() {
   }, [i]);
   return (
     <button onClick={() => setI((i + 1) % SIZES.length)} aria-label={`Text size ${SIZES[i][0]}. Tap to change`}
-      style={{ position: "fixed", left: "12px", bottom: "12px", zIndex: 40, minWidth: "52px", height: "52px", borderRadius: "999px", border: "2px solid #3A2E2C", background: "#fff", color: "#3A2E2C", fontWeight: 900, fontSize: "0.9rem", cursor: "pointer" }}>
+      style={{ position: "fixed", left: "12px", bottom: "12px", zIndex: 40, minWidth: "52px", height: "52px", borderRadius: "999px", border: "2px solid #3A2E2C", background: "#fff", color: "#3A2E2C", fontWeight: 700, fontSize: "0.9rem", cursor: "pointer" }}>
       {SIZES[i][0]}
     </button>
   );

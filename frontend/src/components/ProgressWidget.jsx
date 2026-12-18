@@ -30,26 +30,26 @@ export default function ProgressWidget({ childId, theme, darkMode, onOpenFull })
     >
       <div style={{ display: "flex", alignItems: "center", gap: "18px" }}>
         <div style={{ textAlign: "center" }}>
-          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1.3rem", color: theme.accent, margin: 0 }}>
+          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "1.3rem", color: theme.accent, margin: 0 }}>
             {progress.streak}
           </p>
-          <p style={{ fontSize: "0.8rem", color: theme.sub, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", margin: 0 }}>
+          <p style={{ fontSize: "0.8rem", color: theme.sub, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", margin: 0 }}>
             day streak
           </p>
         </div>
         <div style={{ textAlign: "center" }}>
-          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1.3rem", color: theme.text, margin: 0 }}>
+          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "1.3rem", color: theme.text, margin: 0 }}>
             {progress.accuracy}%
           </p>
-          <p style={{ fontSize: "0.8rem", color: theme.sub, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", margin: 0 }}>
+          <p style={{ fontSize: "0.8rem", color: theme.sub, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", margin: 0 }}>
             accuracy (7d)
           </p>
         </div>
         <div style={{ textAlign: "center" }}>
-          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1.3rem", color: theme.text, margin: 0 }}>
+          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "1.3rem", color: theme.text, margin: 0 }}>
             {progress.total_words}
           </p>
-          <p style={{ fontSize: "0.8rem", color: theme.sub, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", margin: 0 }}>
+          <p style={{ fontSize: "0.8rem", color: theme.sub, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", margin: 0 }}>
             words (7d)
           </p>
         </div>

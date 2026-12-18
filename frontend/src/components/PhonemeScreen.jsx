@@ -37,7 +37,7 @@ export function PhonemeSelect({ character, onSelect, onBack }) {
         <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
           <button onClick={onBack} style={{ background: "transparent", border: "1px solid #1E2B1A", borderRadius: "10px", padding: "8px 14px", color: "#4A5548", fontSize: "0.85rem", cursor: "pointer" }}>← Back</button>
           <div>
-            <h2 style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.4rem", fontWeight: 900, color: "#F0EFE8", margin: 0 }}>Practise a Sound</h2>
+            <h2 style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.4rem", fontWeight: 800, color: "#F0EFE8", margin: 0 }}>Practise a Sound</h2>
             <p style={{ color: "#4A5548", fontSize: "0.8rem", margin: 0 }}>Pick a phoneme to work on</p>
           </div>
         </div>
@@ -69,7 +69,7 @@ export function PhonemeSelect({ character, onSelect, onBack }) {
             <div style={{ display: "flex", gap: "12px", alignItems: "center", marginBottom: "10px" }}>
               <span style={{ fontFamily: "JetBrains Mono, monospace", fontSize: "1.8rem", color: char.color, fontWeight: 700 }}>/{selected}/</span>
               <div>
-                <p style={{ color: "#F0EFE8", fontWeight: 700, margin: 0, fontSize: "0.9rem" }}>{cards[selected].name}</p>
+                <p style={{ color: "#F0EFE8", fontWeight: 600, margin: 0, fontSize: "0.9rem" }}>{cards[selected].name}</p>
                 <p style={{ color: "#4A5548", margin: 0, fontSize: "0.8rem" }}>Example: <strong style={{ color: "#F0EFE8" }}>{cards[selected].example_word}</strong></p>
               </div>
             </div>

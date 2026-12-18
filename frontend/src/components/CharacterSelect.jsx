@@ -74,7 +74,7 @@ export default function CharacterSelect({ onSelect, language = "english", darkMo
                   )}
                 </button>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "2px" }}>
-                  <span style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.15rem", fontWeight: 900, letterSpacing: "0.04em", color: isSelected ? ct.accent : theme.text, transition: "color 0.3s" }}>
+                  <span style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.15rem", fontWeight: 800, letterSpacing: "0.04em", color: isSelected ? ct.accent : theme.text, transition: "color 0.3s" }}>
                     {char.name}
                   </span>
                   <button
@@ -103,7 +103,7 @@ export default function CharacterSelect({ onSelect, language = "english", darkMo
               background: selected ? theme.accent : (darkMode ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)"),
               color: selected ? "#fff" : (darkMode ? "#bbb" : "#888"),
               border: "none", borderRadius: "999px",
-              fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 900,
+              fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 800,
               cursor: selected ? "pointer" : "not-allowed", transition: "all 0.4s ease",
               boxShadow: selected ? `0 6px 24px ${theme.accent}66` : "none",
             }}>

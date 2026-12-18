@@ -43,7 +43,7 @@ export default function ProgressScreen({ childId, character, language = "english
             <button key={d} onClick={() => setDays(d)} className="btn-press" style={{
               flex: 1, background: days === d ? getSurface(darkMode, 0.9) : "transparent",
               color: days === d ? theme.text : theme.sub, border: "none", borderRadius: "10px",
-              padding: "10px", fontSize: "0.85rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif",
+              padding: "10px", fontSize: "0.85rem", fontWeight: 600, cursor: "pointer", fontFamily: "Nunito, sans-serif",
             }}>
               {d} {t(language, "daysSuffix")}
             </button>
@@ -70,15 +70,15 @@ export default function ProgressScreen({ childId, character, language = "english
                 { label: t(language, "accuracy"), value: `${progress.accuracy}%` },
               ].map((s) => (
                 <div key={s.label} style={{ flex: 1, background: getSurface(darkMode, 0.9), border: `1.5px solid ${theme.accent}33`, borderRadius: "16px", padding: "16px 10px", textAlign: "center" }}>
-                  <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1.4rem", color: theme.accent, margin: "0 0 4px 0" }}>{s.value}</p>
-                  <p style={{ fontSize: "0.8rem", color: theme.sub, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em", margin: 0 }}>{s.label}</p>
+                  <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "1.4rem", color: theme.accent, margin: "0 0 4px 0" }}>{s.value}</p>
+                  <p style={{ fontSize: "0.8rem", color: theme.sub, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em", margin: 0 }}>{s.label}</p>
                 </div>
               ))}
             </div>
 
             {/* Bar chart — words practiced per day, colored by accuracy */}
             <div style={{ background: getSurface(darkMode, 0.9), border: `1.5px solid ${theme.accent}33`, borderRadius: "18px", padding: "20px 16px" }}>
-              <p style={{ fontSize: "0.84rem", color: theme.sub, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", margin: "0 0 16px 0" }}>
+              <p style={{ fontSize: "0.84rem", color: theme.sub, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", margin: "0 0 16px 0" }}>
                 {t(language, "wordsPerDay")}
               </p>
               <div style={{ display: "flex", alignItems: "flex-end", gap: days > 30 ? "2px" : "5px", height: "140px" }}>

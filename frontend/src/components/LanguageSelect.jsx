@@ -42,7 +42,7 @@ export default function LanguageSelect({ onSelect, darkMode, englishUi, onInstru
           <h1 style={{ fontFamily: "Nunito, sans-serif", fontSize: "2.2rem", fontWeight: 900, color: theme.text, margin: "0 0 8px 0", transition: "color 0.5s" }}>
             Vaakify
           </h1>
-          <p style={{ color: theme.accent, fontSize: "0.9rem", fontWeight: 700, margin: 0, transition: "color 0.5s" }}>
+          <p style={{ color: theme.accent, fontSize: "0.9rem", fontWeight: 600, margin: 0, transition: "color 0.5s" }}>
             Speech for Every Child
           </p>
         </div>
@@ -69,7 +69,7 @@ export default function LanguageSelect({ onSelect, darkMode, englishUi, onInstru
                   {lang.flag}
                 </span>
                 <div style={{ flex: 1 }}>
-                  <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 900, color: isSelected ? t.text : (darkMode ? "#EEE" : "#2C2C2A"), margin: 0, transition: "color 0.3s" }}>
+                  <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 800, color: isSelected ? t.text : (darkMode ? "#EEE" : "#2C2C2A"), margin: 0, transition: "color 0.3s" }}>
                     {lang.native}
                   </p>
                   <p style={{ color: isSelected ? t.accent : "#888", fontSize: "0.8rem", margin: "2px 0 0 0", fontWeight: 600, transition: "color 0.3s" }}>
@@ -98,7 +98,7 @@ export default function LanguageSelect({ onSelect, darkMode, englishUi, onInstru
           background: selected ? LANG_THEMES[selected].accent : "rgba(0,0,0,0.08)",
           color: selected ? "#fff" : "#aaa",
           border: "none", borderRadius: "16px",
-          fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 900,
+          fontFamily: "Nunito, sans-serif", fontSize: "1.1rem", fontWeight: 800,
           cursor: selected ? "pointer" : "not-allowed", transition: "all 0.4s",
           boxShadow: selected ? `0 4px 20px ${LANG_THEMES[selected]?.accent}55` : "none",
         }}>

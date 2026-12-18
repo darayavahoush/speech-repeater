@@ -103,7 +103,7 @@ export default function Login({ onLogin, onNeedsVerification, onGoToSignup, onGo
   const textColor = darkMode ? "#F0DCCF" : "#3A2E2C";
 
   if (mode !== "login") {
-    const labelStyle = { display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: darkMode ? "#B08F7A" : "#9A7A6A", marginBottom: "6px" };
+    const labelStyle = { display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 600, fontSize: "0.8rem", color: darkMode ? "#B08F7A" : "#9A7A6A", marginBottom: "6px" };
     const inputStyle = {
       width: "100%", padding: "14px 16px", borderRadius: "14px",
       border: "2px solid rgba(0,0,0,0.08)", fontSize: "1rem",
@@ -111,7 +111,7 @@ export default function Login({ onLogin, onNeedsVerification, onGoToSignup, onGo
       outline: "none", boxSizing: "border-box", caretColor: "#E8825A",
       color: darkMode ? "#F0DCCF" : "#2C2C2A", background: getSurface(darkMode, 1),
     };
-    const linkBtn = { background: "none", border: "none", color: "#E8825A", fontWeight: 800, cursor: "pointer", fontFamily: "Nunito, sans-serif", fontSize: "0.85rem", padding: 0 };
+    const linkBtn = { background: "none", border: "none", color: "#E8825A", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif", fontSize: "0.85rem", padding: 0 };
     const helpText = { fontFamily: "Nunito, sans-serif", fontSize: "0.85rem", color: darkMode ? "#B08F7A" : "#9A7A6A", margin: "0 0 18px 0", lineHeight: 1.5 };
     const isEmailStep = mode === "forgot-email";
     return (
@@ -152,11 +152,11 @@ export default function Login({ onLogin, onNeedsVerification, onGoToSignup, onGo
               </>
             )}
 
-            {info && <p style={{ color: "#3B9B6A", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, margin: "0 0 8px 0" }}>{info}</p>}
-            {error && <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, margin: "0 0 8px 0" }}>{error}</p>}
+            {info && <p style={{ color: "#3B9B6A", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 600, margin: "0 0 8px 0" }}>{info}</p>}
+            {error && <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 600, margin: "0 0 8px 0" }}>{error}</p>}
 
             <button onClick={isEmailStep ? sendResetCode : submitReset} disabled={loading}
-              style={{ width: "100%", padding: "16px", marginTop: "8px", background: "#B4532D", color: "#fff", border: "none", borderRadius: "14px", fontFamily: "Nunito, sans-serif", fontSize: "1rem", fontWeight: 900, cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.7 : 1 }}>
+              style={{ width: "100%", padding: "16px", marginTop: "8px", background: "#B4532D", color: "#fff", border: "none", borderRadius: "14px", fontFamily: "Nunito, sans-serif", fontSize: "1rem", fontWeight: 800, cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.7 : 1 }}>
               {loading ? "..." : isEmailStep ? "Send code →" : "Set new password →"}
             </button>
             {!isEmailStep && (
@@ -177,7 +177,7 @@ export default function Login({ onLogin, onNeedsVerification, onGoToSignup, onGo
       <div className="auth-form-wrap">
 
         {onBack && (
-          <button onClick={onBack} style={{ background: "none", border: "none", color: "#E8825A", fontWeight: 800, cursor: "pointer", fontFamily: "Nunito, sans-serif", fontSize: "0.9rem", padding: 0, marginBottom: "16px" }}>
+          <button onClick={onBack} style={{ background: "none", border: "none", color: "#E8825A", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif", fontSize: "0.9rem", padding: 0, marginBottom: "16px" }}>
             ← Switch account
           </button>
         )}
@@ -191,7 +191,7 @@ export default function Login({ onLogin, onNeedsVerification, onGoToSignup, onGo
         </div>
 
         <div className="auth-card" style={{ background: getSurface(darkMode, 0.95), borderRadius: "22px", padding: "28px 24px" }}>
-          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: darkMode ? "#B08F7A" : "#9A7A6A", marginBottom: "6px" }}>
+          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 600, fontSize: "0.8rem", color: darkMode ? "#B08F7A" : "#9A7A6A", marginBottom: "6px" }}>
             Email
           </label>
           <input
@@ -209,7 +209,7 @@ export default function Login({ onLogin, onNeedsVerification, onGoToSignup, onGo
             }}
           />
 
-          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: darkMode ? "#B08F7A" : "#9A7A6A", marginBottom: "6px" }}>
+          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 600, fontSize: "0.8rem", color: darkMode ? "#B08F7A" : "#9A7A6A", marginBottom: "6px" }}>
             Password
           </label>
           <PasswordInput
@@ -230,19 +230,19 @@ export default function Login({ onLogin, onNeedsVerification, onGoToSignup, onGo
           />
 
           <div style={{ textAlign: "right", marginBottom: "4px" }}>
-            <button onClick={goForgot} style={{ background: "none", border: "none", color: "#E8825A", fontWeight: 800, cursor: "pointer", fontFamily: "Nunito, sans-serif", fontSize: "0.8rem", padding: 0 }}>
+            <button onClick={goForgot} style={{ background: "none", border: "none", color: "#E8825A", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif", fontSize: "0.8rem", padding: 0 }}>
               Forgot password?
             </button>
           </div>
 
           {info && (
-            <p style={{ color: "#3B9B6A", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, margin: "6px 0 0 0" }}>
+            <p style={{ color: "#3B9B6A", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 600, margin: "6px 0 0 0" }}>
               {info}
             </p>
           )}
 
           {error && (
-            <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, margin: "6px 0 0 0" }}>
+            <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 600, margin: "6px 0 0 0" }}>
               {error}
             </p>
           )}
@@ -254,7 +254,7 @@ export default function Login({ onLogin, onNeedsVerification, onGoToSignup, onGo
               width: "100%", padding: "16px", marginTop: "20px",
               background: "#B4532D", color: "#fff", border: "none",
               borderRadius: "14px", fontFamily: "Nunito, sans-serif",
-              fontSize: "1rem", fontWeight: 900, cursor: loading ? "not-allowed" : "pointer",
+              fontSize: "1rem", fontWeight: 800, cursor: loading ? "not-allowed" : "pointer",
               opacity: loading ? 0.7 : 1,
             }}
           >
@@ -263,7 +263,7 @@ export default function Login({ onLogin, onNeedsVerification, onGoToSignup, onGo
 
           <div style={{ display: "flex", alignItems: "center", gap: "10px", margin: "20px 0" }}>
             <div style={{ flex: 1, height: "1px", background: darkMode ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)" }} />
-            <span style={{ fontSize: "0.8rem", fontWeight: 700, color: darkMode ? "#B08F7A" : "#9A7A6A", fontFamily: "Nunito, sans-serif" }}>or</span>
+            <span style={{ fontSize: "0.8rem", fontWeight: 600, color: darkMode ? "#B08F7A" : "#9A7A6A", fontFamily: "Nunito, sans-serif" }}>or</span>
             <div style={{ flex: 1, height: "1px", background: darkMode ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)" }} />
           </div>
 
@@ -287,7 +287,7 @@ export default function Login({ onLogin, onNeedsVerification, onGoToSignup, onGo
 
           <p style={{ fontSize: "0.8rem", color: darkMode ? "#B08F7A" : "#9A7A6A", textAlign: "center", marginTop: "16px", fontFamily: "Nunito, sans-serif" }}>
             New to Vaakify?{" "}
-            <button onClick={onGoToSignup} style={{ background: "none", border: "none", color: "#E8825A", fontWeight: 800, cursor: "pointer", fontFamily: "Nunito, sans-serif", fontSize: "0.8rem", padding: 0 }}>
+            <button onClick={onGoToSignup} style={{ background: "none", border: "none", color: "#E8825A", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif", fontSize: "0.8rem", padding: 0 }}>
               Start your free trial
             </button>
           </p>

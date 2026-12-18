@@ -12,7 +12,7 @@ export default function LegalPage({ type, onBack }) {
     <div style={{ minHeight: "100vh", background: RAINBOW_GRADIENT, fontFamily: "Nunito, sans-serif" }}>
       <div style={{ maxWidth: "760px", margin: "0 auto", padding: "clamp(24px, 6vw, 48px) clamp(18px, 5vw, 32px) 80px" }}>
         {onBack && (
-          <button onClick={onBack} style={{ background: "none", border: "none", color: "#3A2E2C", fontWeight: 700, fontSize: "0.85rem", cursor: "pointer", fontFamily: "Nunito, sans-serif", marginBottom: "28px", display: "flex", alignItems: "center", gap: "6px", padding: 0 }}>
+          <button onClick={onBack} style={{ background: "none", border: "none", color: "#3A2E2C", fontWeight: 600, fontSize: "0.85rem", cursor: "pointer", fontFamily: "Nunito, sans-serif", marginBottom: "28px", display: "flex", alignItems: "center", gap: "6px", padding: 0 }}>
             ← Back
           </button>
         )}

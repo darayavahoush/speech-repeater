@@ -114,7 +114,7 @@ export default function Settings({ childId, childName, childEmail, trialStatus, 
         </div>
 
         <div style={cardStyle}>
-          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.9rem", color: textColor, margin: "0 0 4px 0" }}>Subscription</p>
+          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.9rem", color: textColor, margin: "0 0 4px 0" }}>Subscription</p>
           <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "0.85rem", color: labelColor, margin: "0 0 14px 0" }}>
             {trialStatus === "expired"
               ? "Your free trial has ended."
@@ -133,7 +133,7 @@ export default function Settings({ childId, childName, childEmail, trialStatus, 
                 color: trialStatus === "expired" ? "#fff" : theme.accent,
                 border: trialStatus === "expired" ? "none" : `2px solid ${theme.accent}55`,
                 borderRadius: "12px", fontFamily: "Nunito, sans-serif",
-                fontSize: "0.9rem", fontWeight: 900, cursor: "pointer",
+                fontSize: "0.9rem", fontWeight: 700, cursor: "pointer",
               }}
             >
               {trialStatus === "expired" ? "Choose a plan" : "See plans & pricing"}
@@ -142,22 +142,22 @@ export default function Settings({ childId, childName, childEmail, trialStatus, 
         </div>
 
         <div style={cardStyle}>
-          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.9rem", color: textColor, margin: "0 0 4px 0" }}>Change email</p>
+          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.9rem", color: textColor, margin: "0 0 4px 0" }}>Change email</p>
           <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "0.8rem", color: labelColor, margin: "0 0 14px 0" }}>
             Current: <strong style={{ color: textColor }}>{childEmail || "—"}</strong>
           </p>
 
-          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>New email</label>
+          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 600, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>New email</label>
           <input value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="you@example.com" type="email" style={inputStyle} />
 
-          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>Current password</label>
+          <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 600, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>Current password</label>
           <PasswordInput value={emailPassword} onChange={(e) => setEmailPassword(e.target.value)} darkMode={darkMode} style={{ ...inputStyle, marginBottom: "8px" }} />
 
           {emailError && (
-            <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, margin: "6px 0 0 0" }}>{emailError}</p>
+            <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 600, margin: "6px 0 0 0" }}>{emailError}</p>
           )}
           {emailSuccess && (
-            <p style={{ color: "#6BBF7A", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, margin: "6px 0 0 0" }}>{emailSuccess}</p>
+            <p style={{ color: "#6BBF7A", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 600, margin: "6px 0 0 0" }}>{emailSuccess}</p>
           )}
 
           <button
@@ -167,7 +167,7 @@ export default function Settings({ childId, childName, childEmail, trialStatus, 
               width: "100%", padding: "13px", marginTop: "14px",
               background: "#B4532D", color: "#fff", border: "none",
               borderRadius: "12px", fontFamily: "Nunito, sans-serif",
-              fontSize: "0.9rem", fontWeight: 900, cursor: emailLoading ? "not-allowed" : "pointer",
+              fontSize: "0.9rem", fontWeight: 700, cursor: emailLoading ? "not-allowed" : "pointer",
               opacity: emailLoading ? 0.7 : 1,
             }}
           >
@@ -176,7 +176,7 @@ export default function Settings({ childId, childName, childEmail, trialStatus, 
         </div>
 
         <div style={{ ...cardStyle, border: "1.5px solid #E0555533" }}>
-          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.9rem", color: "#E05555", margin: "0 0 4px 0" }}>Delete account</p>
+          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.9rem", color: "#E05555", margin: "0 0 4px 0" }}>Delete account</p>
           <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "0.8rem", color: labelColor, margin: "0 0 14px 0" }}>
             This permanently deletes the account and all practice history. This can't be undone.
           </p>
@@ -184,7 +184,7 @@ export default function Settings({ childId, childName, childEmail, trialStatus, 
           {onSwitchAccount && (
             <button
               onClick={onSwitchAccount}
-              style={{ width: "100%", padding: "13px", marginBottom: "14px", background: "none", border: "2px solid rgba(232,130,90,0.5)", color: "#E8825A", borderRadius: "12px", fontFamily: "Nunito, sans-serif", fontSize: "0.9rem", fontWeight: 900, cursor: "pointer" }}
+              style={{ width: "100%", padding: "13px", marginBottom: "14px", background: "none", border: "2px solid rgba(232,130,90,0.5)", color: "#E8825A", borderRadius: "12px", fontFamily: "Nunito, sans-serif", fontSize: "0.9rem", fontWeight: 700, cursor: "pointer" }}
             >
               Switch account
             </button>
@@ -192,7 +192,7 @@ export default function Settings({ childId, childName, childEmail, trialStatus, 
           {onLogout && (
             <button
               onClick={onLogout}
-              style={{ width: "100%", padding: "13px", marginBottom: "14px", background: "#E8825A", border: "2px solid #E8825A", color: "#fff", borderRadius: "12px", fontFamily: "Nunito, sans-serif", fontSize: "0.9rem", fontWeight: 900, cursor: "pointer" }}
+              style={{ width: "100%", padding: "13px", marginBottom: "14px", background: "#E8825A", border: "2px solid #E8825A", color: "#fff", borderRadius: "12px", fontFamily: "Nunito, sans-serif", fontSize: "0.9rem", fontWeight: 700, cursor: "pointer" }}
             >
               Log out
             </button>
@@ -204,23 +204,23 @@ export default function Settings({ childId, childName, childEmail, trialStatus, 
                 width: "100%", padding: "13px",
                 background: "transparent", color: "#E05555", border: "2px solid #E0555555",
                 borderRadius: "12px", fontFamily: "Nunito, sans-serif",
-                fontSize: "0.9rem", fontWeight: 900, cursor: "pointer",
+                fontSize: "0.9rem", fontWeight: 700, cursor: "pointer",
               }}
             >
               Delete my account
             </button>
           ) : (
             <>
-              <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>
+              <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 600, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>
                 Type DELETE to confirm
               </label>
               <input value={deleteConfirmText} onChange={(e) => setDeleteConfirmText(e.target.value)} placeholder="DELETE" style={inputStyle} />
 
-              <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>Password</label>
+              <label style={{ display: "block", fontFamily: "Nunito, sans-serif", fontWeight: 600, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>Password</label>
               <PasswordInput value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} darkMode={darkMode} style={{ ...inputStyle, marginBottom: "8px" }} />
 
               {deleteError && (
-                <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, margin: "6px 0 0 0" }}>{deleteError}</p>
+                <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 600, margin: "6px 0 0 0" }}>{deleteError}</p>
               )}
 
               <div style={{ display: "flex", gap: "10px", marginTop: "14px" }}>
@@ -230,7 +230,7 @@ export default function Settings({ childId, childName, childEmail, trialStatus, 
                     flex: 1, padding: "13px",
                     background: "transparent", color: textColor, border: "2px solid rgba(0,0,0,0.1)",
                     borderRadius: "12px", fontFamily: "Nunito, sans-serif",
-                    fontSize: "0.9rem", fontWeight: 800, cursor: "pointer",
+                    fontSize: "0.9rem", fontWeight: 700, cursor: "pointer",
                   }}
                 >
                   Cancel
@@ -242,7 +242,7 @@ export default function Settings({ childId, childName, childEmail, trialStatus, 
                     flex: 1, padding: "13px",
                     background: "#E05555", color: "#fff", border: "none",
                     borderRadius: "12px", fontFamily: "Nunito, sans-serif",
-                    fontSize: "0.9rem", fontWeight: 900, cursor: deleteLoading ? "not-allowed" : "pointer",
+                    fontSize: "0.9rem", fontWeight: 700, cursor: deleteLoading ? "not-allowed" : "pointer",
                     opacity: deleteLoading ? 0.7 : 1,
                   }}
                 >

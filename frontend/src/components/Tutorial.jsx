@@ -73,7 +73,7 @@ export default function Tutorial({ onClose, onSkip, darkMode, language = "englis
 
         <div style={{ textAlign: "center", marginBottom: "8px" }}>
           <div style={{ fontSize: "3.2rem", marginBottom: "12px" }}>{current.emoji}</div>
-          <h2 style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.3rem", fontWeight: 900, color: darkMode ? "#F0DCCF" : "#2C2C2A", margin: "0 0 10px 0" }}>
+          <h2 style={{ fontFamily: "Nunito, sans-serif", fontSize: "1.3rem", fontWeight: 800, color: darkMode ? "#F0DCCF" : "#2C2C2A", margin: "0 0 10px 0" }}>
             {t(language, current.title)}
           </h2>
           <p style={{ fontFamily: "Nunito, sans-serif", fontSize: "0.9rem", color: darkMode ? "#C4A896" : "#666", lineHeight: 1.6, margin: 0 }}>
@@ -98,7 +98,7 @@ export default function Tutorial({ onClose, onSkip, darkMode, language = "englis
               style={{
                 flex: 1, padding: "14px", background: "transparent",
                 border: "1.5px solid rgba(0,0,0,0.1)", borderRadius: "14px",
-                fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.9rem",
+                fontFamily: "Nunito, sans-serif", fontWeight: 600, fontSize: "0.9rem",
                 color: "#888", cursor: "pointer",
               }}
             >
@@ -110,7 +110,7 @@ export default function Tutorial({ onClose, onSkip, darkMode, language = "englis
             style={{
               flex: 2, padding: "14px", background: "#B4532D", color: "#fff",
               border: "none", borderRadius: "14px", fontFamily: "Nunito, sans-serif",
-              fontWeight: 900, fontSize: "0.9rem", cursor: "pointer",
+              fontWeight: 700, fontSize: "0.9rem", cursor: "pointer",
             }}
           >
             {t(language, isLast ? "letsStart" : "next")}

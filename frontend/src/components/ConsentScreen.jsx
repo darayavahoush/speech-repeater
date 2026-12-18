@@ -80,14 +80,14 @@ export default function ConsentScreen({ name, token, version, onAccepted, onDecl
             disabled={!agreed || loading}
             style={{
               width: "100%", padding: "16px", marginTop: "16px", background: "#B4532D", color: "#fff", border: "none",
-              borderRadius: "14px", fontFamily: font, fontSize: "1rem", fontWeight: 900,
+              borderRadius: "14px", fontFamily: font, fontSize: "1rem", fontWeight: 800,
               cursor: !agreed || loading ? "not-allowed" : "pointer", opacity: !agreed || loading ? 0.5 : 1,
             }}
           >
             {loading ? "Saving…" : "I agree, continue"}
           </button>
           <div style={{ textAlign: "center", marginTop: "14px" }}>
-            <button onClick={onDecline} style={{ background: "none", border: "none", fontFamily: font, fontSize: "0.85rem", fontWeight: 800, color: labelColor, cursor: "pointer", padding: 0 }}>
+            <button onClick={onDecline} style={{ background: "none", border: "none", fontFamily: font, fontSize: "0.85rem", fontWeight: 700, color: labelColor, cursor: "pointer", padding: 0 }}>
               No thanks, sign out
             </button>
           </div>

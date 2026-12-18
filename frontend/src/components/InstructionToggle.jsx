@@ -6,7 +6,7 @@ export default function InstructionToggle({ language, english, onChange, color =
   const options = [[false, own.native], [true, "English"]];
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", color, fontFamily: "Nunito, sans-serif" }}>
-      <span style={{ fontWeight: 800, fontSize: "0.9rem" }}>Instructions / {language === "hindi" ? "निर्देश" : "ಸೂಚನೆಗಳು"}</span>
+      <span style={{ fontWeight: 700, fontSize: "0.9rem" }}>Instructions / {language === "hindi" ? "निर्देश" : "ಸೂಚನೆಗಳು"}</span>
       <div style={{ display: "flex", gap: "8px" }}>
         {options.map(([value, label]) => (
           <button key={label} type="button" aria-pressed={english === value} onClick={() => onChange(value)}

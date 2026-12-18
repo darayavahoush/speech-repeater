@@ -90,7 +90,7 @@ export default function DrillScreen({ character, language = "english", drillSequ
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <div style={{ width: "36px", height: "36px" }} dangerouslySetInnerHTML={{ __html: char.icon }} />
-            <span style={{ color: char.color, fontWeight: 700, fontSize: "0.9rem" }}>{t(language, "soundDrill")}</span>
+            <span style={{ color: char.color, fontWeight: 600, fontSize: "0.9rem" }}>{t(language, "soundDrill")}</span>
           </div>
           <div style={{ background: "#0D1117", border: "1px solid #1E2B1A", borderRadius: "20px", padding: "4px 14px", fontSize: "0.84rem", color: "#4A5548" }}>
             {currentIndex + 1} / {drillSequence.length}
@@ -104,7 +104,7 @@ export default function DrillScreen({ character, language = "english", drillSequ
             <p style={{ fontFamily: "JetBrains Mono, monospace", fontSize: "2.5rem", fontWeight: 700, color: char.color, margin: 0, lineHeight: 1 }}>
               /{current.ipa || current.phoneme}/
             </p>
-            <p style={{ color: "#F0EFE8", fontSize: "0.9rem", margin: "6px 0 0 0", fontFamily: "Nunito, sans-serif", fontWeight: 700 }}>
+            <p style={{ color: "#F0EFE8", fontSize: "0.9rem", margin: "6px 0 0 0", fontFamily: "Nunito, sans-serif", fontWeight: 600 }}>
               {cardData?.name || current.phoneme}
             </p>
           </div>

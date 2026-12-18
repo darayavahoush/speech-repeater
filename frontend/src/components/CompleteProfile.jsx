@@ -53,10 +53,10 @@ export default function CompleteProfile({ name, token, needsMobile, needsEmail, 
   };
   const primary = {
     width: "100%", padding: "16px", marginTop: "8px", background: "#B4532D", color: "#fff", border: "none",
-    borderRadius: "14px", fontFamily: font, fontSize: "1rem", fontWeight: 900,
+    borderRadius: "14px", fontFamily: font, fontSize: "1rem", fontWeight: 800,
     cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.7 : 1,
   };
-  const link = { background: "none", border: "none", fontFamily: font, fontSize: "0.82rem", fontWeight: 800, cursor: "pointer", padding: 0 };
+  const link = { background: "none", border: "none", fontFamily: font, fontSize: "0.82rem", fontWeight: 700, cursor: "pointer", padding: 0 };
 
   const send = async () => {
     setError("");
@@ -122,7 +122,7 @@ export default function CompleteProfile({ name, token, needsMobile, needsEmail, 
         <div style={{ background: getSurface(darkMode, 0.9), borderRadius: "22px", padding: "28px 24px", boxShadow: "0 4px 24px rgba(0,0,0,0.08)" }}>
           {!sent ? (
             <>
-              <label style={{ display: "block", fontFamily: font, fontWeight: 700, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>
+              <label style={{ display: "block", fontFamily: font, fontWeight: 600, fontSize: "0.8rem", color: labelColor, marginBottom: "6px" }}>
                 {kind === "mobile" ? "Mobile number" : "Email"}
               </label>
               <input
@@ -134,7 +134,7 @@ export default function CompleteProfile({ name, token, needsMobile, needsEmail, 
                 placeholder={kind === "mobile" ? "+91 98765 43210" : "you@example.com"}
                 style={inputStyle}
               />
-              {error && <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: font, fontWeight: 700, margin: "0 0 4px 0" }}>{error}</p>}
+              {error && <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: font, fontWeight: 600, margin: "0 0 4px 0" }}>{error}</p>}
               <button onClick={send} disabled={loading} style={primary}>{loading ? "..." : "Send code"}</button>
             </>
           ) : (
@@ -152,7 +152,7 @@ export default function CompleteProfile({ name, token, needsMobile, needsEmail, 
                 placeholder="123456"
                 style={{ ...inputStyle, textAlign: "center", letterSpacing: "0.3em", fontSize: "1.3rem", fontWeight: 800 }}
               />
-              {error && <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: font, fontWeight: 700, margin: "0 0 4px 0" }}>{error}</p>}
+              {error && <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: font, fontWeight: 600, margin: "0 0 4px 0" }}>{error}</p>}
               <button onClick={verify} disabled={loading} style={primary}>{loading ? "..." : "Verify"}</button>
               <div style={{ display: "flex", justifyContent: "space-between", marginTop: "18px" }}>
                 <button onClick={() => { setSent(false); setCode(""); setError(""); }} style={{ ...link, color: labelColor }}>

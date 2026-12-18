@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { CHARACTERS } from "../assets/characters";
 import { LANGUAGES } from "../utils/i18n";
 import { getTheme } from "../utils/themes";
@@ -22,7 +22,7 @@ function SoundsVisual() {
   return (
     <div className="ft-visual" style={{ background: "#E4EEF8", flexDirection: "column" }} aria-hidden="true">
       <div style={{ display: "flex", gap: "8px" }}>{tile("b")}{tile("aw", true)}{tile("l")}</div>
-      <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>{tile("त")}<span style={{ color: "#5B9BD5", fontWeight: 900, fontSize: "1.3rem" }}>≠</span>{tile("ट")}</div>
+      <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>{tile("त")}<span style={{ color: "#5B9BD5", fontWeight: 800, fontSize: "1.3rem" }}>≠</span>{tile("ट")}</div>
     </div>
   );
 }
@@ -70,6 +70,18 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
   const [demoLanguage, setDemoLanguage] = useState("english");
   const [demoPlaying, setDemoPlaying] = useState(false);
   const [demoError, setDemoError] = useState(false);
+  const [demoOpen, setDemoOpen] = useState(false);
+
+  useEffect(() => {
+    if (!demoOpen) return;
+    const onKey = (e) => { if (e.key === "Escape") setDemoOpen(false); };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  }, [demoOpen]);
+
+  const openDemo = () => { setDemoOpen(true); playDemoWord(); };
 
   const playDemoWord = async () => {
     setDemoPlaying(true);
@@ -192,17 +204,40 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
                 </button>
               ))}
             </div>
-            <button className="demo-play" onClick={playDemoWord} disabled={demoPlaying}>
-              <SpeakerIcon /> {demoPlaying ? "Playing..." : `Hear ${demoChar.name} say it`}
+            <button className="demo-play" onClick={openDemo}>
+              <SpeakerIcon /> {`Practise with ${demoChar.name}`}
             </button>
             {demoError && (
-              <p style={{ color: "#C0392B", fontSize: "0.85rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, textAlign: "center", margin: 0 }}>
+              <p style={{ color: "#C0392B", fontSize: "0.85rem", fontFamily: "Nunito, sans-serif", fontWeight: 600, textAlign: "center", margin: 0 }}>
                 Couldn't reach the demo right now. Try again in a moment.
               </p>
             )}
           </div>
         </div>
       </section>
+
+
+      {demoOpen && (
+        <div className="demo-modal-back" onClick={() => setDemoOpen(false)} role="presentation">
+          <div className="demo-modal" role="dialog" aria-modal="true" aria-label={`${demoChar.name} says ${DEMO_WORDS[demoLanguage]}`}
+            onClick={(e) => e.stopPropagation()}
+            style={{ background: `linear-gradient(165deg, ${demoTheme.accent}66 0%, ${demoTheme.card} 55%, #fff 100%)`, borderColor: `${demoTheme.accent}99` }}>
+            <button className="demo-modal-x" onClick={() => setDemoOpen(false)} aria-label="Close">×</button>
+            <div className="demo-modal-scene">
+              <img className="demo-modal-char" src={demoChar.image} alt={demoChar.name} />
+              <div className="demo-modal-ball">
+                <img src="/pictograms/2269.png" alt="ball" />
+              </div>
+            </div>
+            <p className="demo-modal-word">{DEMO_WORDS[demoLanguage]}</p>
+            <button className="demo-play" onClick={playDemoWord} disabled={demoPlaying} style={{ width: "100%" }}>
+              <SpeakerIcon /> {demoPlaying ? "Playing..." : `Hear ${demoChar.name} again`}
+            </button>
+            {demoError && <p className="demo-modal-err">Couldn't reach the demo right now. Try again in a moment.</p>}
+            <button className="demo-modal-cta" onClick={onGetStarted}>Start free trial to practise it yourself</button>
+          </div>
+        </div>
+      )}
 
       {/* How it works */}
       <section id="how-it-works" style={{ maxWidth: "1100px", margin: "0 auto", padding: "clamp(24px, 6vw, 40px) clamp(18px, 5vw, 32px) clamp(48px, 10vw, 80px)" }}>
@@ -218,7 +253,7 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
               <div style={{
                 width: "44px", height: "44px", borderRadius: "50%", background: "#E8825A",
                 color: "#fff", display: "flex", alignItems: "center", justifyContent: "center",
-                fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1.1rem",
+                fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "1.1rem",
                 margin: "0 auto 14px",
               }}>
                 {i + 1}
@@ -275,7 +310,7 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
           <div style={{ width: "24px", height: "24px", borderRadius: "50%", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
             <img src={logo} alt="Vaakify" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
           </div>
-          <span style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.9rem", color: "#3A2E2C" }}>Vaakify</span>
+          <span style={{ fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.9rem", color: "#3A2E2C" }}>Vaakify</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "18px", flexWrap: "wrap" }}>
           {onSeePrivacy && (

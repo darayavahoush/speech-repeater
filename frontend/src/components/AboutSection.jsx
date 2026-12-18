@@ -8,7 +8,7 @@ export default function AboutSection() {
         border: "1.5px solid rgba(0,0,0,0.06)",
       }}>
         <p style={{
-          fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem",
+          fontFamily: "Nunito, sans-serif", fontWeight: 600, fontSize: "0.8rem",
           letterSpacing: "0.12em", color: "#E8825A", marginBottom: "14px", textTransform: "uppercase",
         }}>
           Why we built this

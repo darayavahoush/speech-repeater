@@ -41,7 +41,7 @@ export default function SentenceResult({ result, character, language, darkMode, 
   const offset = shown ? CIRC * (1 - score / 100) : CIRC;
 
   const pill = (primary) => ({
-    padding: "14px 26px", borderRadius: "999px", fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1.05rem", cursor: "pointer",
+    padding: "14px 26px", borderRadius: "999px", fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "1.05rem", cursor: "pointer",
     border: `2.5px solid ${th.accent}`, background: primary ? th.accent : "transparent", color: primary ? "#fff" : th.text,
     boxShadow: primary ? `0 6px 20px ${th.accent}55` : "none",
   });
@@ -97,7 +97,7 @@ export default function SentenceResult({ result, character, language, darkMode, 
                   }}>
                   {pic && <span style={{ background: "#fff", borderRadius: "14px", padding: "4px", display: "flex" }}><img src={`/pictograms/${pic}.png`} alt="" style={{ width: "clamp(46px, 8dvh, 64px)", height: "clamp(46px, 8dvh, 64px)", objectFit: "contain" }} /></span>}
                   <span style={{ fontSize: "1.55rem", fontWeight: 900, lineHeight: 1.1 }}>{w.word}</span>
-                  <span aria-hidden="true" style={{ position: "absolute", top: -10, right: -8, width: 26, height: 26, borderRadius: "50%", background: color, color: darkMode ? "#1a1512" : "#fff", fontWeight: 900, fontSize: "0.95rem", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 6px rgba(0,0,0,0.3)" }}>{ICON[w.status] || "·"}</span>
+                  <span aria-hidden="true" style={{ position: "absolute", top: -10, right: -8, width: 26, height: 26, borderRadius: "50%", background: color, color: darkMode ? "#1a1512" : "#fff", fontWeight: 800, fontSize: "0.95rem", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 6px rgba(0,0,0,0.3)" }}>{ICON[w.status] || "·"}</span>
                 </button>
               );
             })}

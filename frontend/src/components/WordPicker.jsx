@@ -46,7 +46,7 @@ function Tile({ word, selected, onPick, th }) {
           {word.label.trim().charAt(0)}
         </div>
       )}
-      <span style={{ fontSize: "0.84rem", fontWeight: 800, color: "#2E2320", textAlign: "center", lineHeight: 1.15, wordBreak: "break-word" }}>
+      <span style={{ fontSize: "0.84rem", fontWeight: 700, color: "#2E2320", textAlign: "center", lineHeight: 1.15, wordBreak: "break-word" }}>
         {word.label}
       </span>
     </button>
@@ -81,7 +81,7 @@ export default function WordPicker({ language = "english", value, onPick, th, da
           const active = !query && category === cat;
           return (
             <button key={cat} type="button" onClick={() => { setQuery(""); setCategory(cat); }}
-              style={{ flex: "0 0 auto", background: active ? th.accent : th.card, color: active ? "#fff" : th.sub, border: "none", borderRadius: "14px", padding: "4px 12px", fontSize: "0.84rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>
+              style={{ flex: "0 0 auto", background: active ? th.accent : th.card, color: active ? "#fff" : th.sub, border: "none", borderRadius: "14px", padding: "4px 12px", fontSize: "0.84rem", fontWeight: 600, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>
               <span aria-hidden="true" style={{ display: "block", fontSize: "1.4rem" }}>{ICONS[cat] || "⭐"}</span>
               {t(language, cat)}
             </button>
