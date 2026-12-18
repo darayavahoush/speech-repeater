@@ -133,14 +133,17 @@ export default function Paywall({ name, darkMode, sessionToken, expired, backLab
         <button
           onClick={onBack}
           style={{
-            position: "fixed", top: "16px", left: "16px", zIndex: 10, padding: "10px 20px", borderRadius: "999px",
-            background: darkMode ? "#2A1F1C" : "#fff", border: "2px solid #E8825A", cursor: "pointer",
+            position: "fixed", top: "16px", left: "16px", zIndex: 10, padding: "8px 16px 8px 12px", borderRadius: "999px",
+            background: darkMode ? "rgba(42,31,28,0.72)" : "rgba(255,255,255,0.78)",
+            backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)",
+            border: darkMode ? "1px solid rgba(240,220,207,0.22)" : "1px solid rgba(58,46,44,0.16)",
+            boxShadow: "0 2px 10px rgba(0,0,0,0.12)", cursor: "pointer",
             display: "flex", alignItems: "center", gap: "6px",
-            fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "1rem",
+            fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.92rem",
             color: textColor,
           }}
         >
-          ← {backLabel}
+          <span aria-hidden="true">←</span> {backLabel}
         </button>
       )}
 
@@ -183,16 +186,17 @@ export default function Paywall({ name, darkMode, sessionToken, expired, backLab
               >
                 {plan.highlight && (
                   <div style={{
-                    position: "absolute", top: "-12px", left: "50%", transform: "translateX(-50%)",
-                    background: "#B4532D", color: "#fff", fontSize: "0.8rem", fontWeight: 700,
-                    padding: "4px 14px", borderRadius: "999px", fontFamily: "Nunito, sans-serif",
-                    letterSpacing: "0.03em",
+                    position: "absolute", top: "-13px", left: "50%", transform: "translateX(-50%)",
+                    background: "#B4532D", color: "#fff", fontSize: "0.75rem", fontWeight: 800,
+                    padding: "5px 14px", borderRadius: "999px", fontFamily: "Nunito, sans-serif",
+                    letterSpacing: "0.05em", whiteSpace: "nowrap", lineHeight: 1.2, width: "max-content",
+                    boxShadow: "0 3px 10px rgba(180,83,45,0.35)",
                   }}>
                     MOST POPULAR
                   </div>
                 )}
 
-                <h2 style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "1.2rem", color: textColor, margin: "8px 0 4px 0" }}>
+                <h2 style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "1.2rem", color: textColor, margin: "10px 0 4px 0" }}>
                   {plan.label}
                 </h2>
                 <p style={{ color: labelColor, fontSize: "0.8rem", margin: "0 0 16px 0", fontFamily: "Nunito, sans-serif" }}>
