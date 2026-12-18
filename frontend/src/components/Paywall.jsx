@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { LIGHT_THEMES, DARK_THEMES, getSurface } from "../utils/themes";
 import { API_BASE } from "../utils/config";
-import logo from "../assets/images/logo.png";
+import logo from "../assets/images/logo.webp";
 
 function loadRazorpayCheckout() {
   if (window.Razorpay) return Promise.resolve(true);

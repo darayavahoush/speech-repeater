@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { LIGHT_THEMES, DARK_THEMES, getSurface } from "../utils/themes";
-import logo from "../assets/images/logo.png";
+import logo from "../assets/images/logo.webp";
 import { API_BASE } from "../utils/config";
 
 /**

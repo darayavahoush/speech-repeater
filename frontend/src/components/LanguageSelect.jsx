@@ -2,7 +2,7 @@ import InstructionToggle from "./InstructionToggle";
 import { useState, useEffect } from "react";
 import { LANGUAGES } from "../utils/i18n";
 import { LIGHT_THEMES, DARK_THEMES, getSurface } from "../utils/themes";
-import logo from "../assets/images/logo.png";
+import logo from "../assets/images/logo.webp";
 
 const LANG_THEMES_LIGHT = {
   english: { bg: "#EEF4FB", accent: "#5B9BD5", text: "#1A3A5C", card: "#DDEAF7" },

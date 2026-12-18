@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { LIGHT_THEMES, DARK_THEMES, getSurface } from "../utils/themes";
-import logo from "../assets/images/logo.png";
+import logo from "../assets/images/logo.webp";
 import GoogleAuthButton from "./GoogleAuthButton";
 import PasswordInput from "./PasswordInput";
 import { API_BASE } from "../utils/config";

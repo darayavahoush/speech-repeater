@@ -1,6 +1,6 @@
 import "../auth.css";
 import { CHARACTERS } from "../assets/characters";
-import logo from "../assets/images/logo.png";
+import logo from "../assets/images/logo.webp";
 
 // A voice waveform in gold, echoing the line-art in the logo.
 export function SoundWave({ className = "" }) {

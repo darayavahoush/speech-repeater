@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { CHARACTERS } from "../assets/characters";
 import { LANGUAGES } from "../utils/i18n";
-import logo from "../assets/images/logo.png";
+import { getTheme } from "../utils/themes";
+import logo from "../assets/images/logo.webp";
 import AboutSection from "./AboutSection";
 import { SoundWave } from "./AuthAside";
 import "../auth.css";
@@ -10,47 +11,51 @@ import { API_BASE } from "../utils/config";
 const RAINBOW_GRADIENT = "linear-gradient(160deg, #FDEDEA 0%, #FDF3DD 30%, #FBFAE0 55%, #E9F6EA 75%, #E2F5F2 100%)";
 const BACKEND_URL = API_BASE;
 
-// Injected once for the Plans & pricing nav button hover state (inline styles can't do :hover)
-if (typeof document !== "undefined" && !document.getElementById("plans-pricing-btn-style")) {
-  const styleTag = document.createElement("style");
-  styleTag.id = "plans-pricing-btn-style";
-  styleTag.textContent = `
-    .plans-pricing-btn:hover {
-      transform: translateY(-2px) scale(1.03);
-      box-shadow: 0 6px 20px rgba(232,130,90,0.5);
-    }
-    .plans-pricing-sparkle {
-      animation: plans-sparkle-pulse 1.8s ease-in-out infinite;
-    }
-    @keyframes plans-sparkle-pulse {
-      0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
-      50% { transform: scale(1.3) rotate(15deg); opacity: 0.7; }
-    }
-  `;
-  document.head.appendChild(styleTag);
-}
-
 const DEMO_WORDS = { english: "ball", hindi: "गेंद", kannada: "ಚೆಂಡು" };
 
+const SpeakerIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg>
+);
+
+function SoundsVisual() {
+  const tile = (txt, hot) => <span className={"ft-tile" + (hot ? " hot" : "")}>{txt}</span>;
+  return (
+    <div className="ft-visual" style={{ background: "#E4EEF8", flexDirection: "column" }} aria-hidden="true">
+      <div style={{ display: "flex", gap: "8px" }}>{tile("b")}{tile("aw", true)}{tile("l")}</div>
+      <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>{tile("त")}<span style={{ color: "#5B9BD5", fontWeight: 900, fontSize: "1.3rem" }}>≠</span>{tile("ट")}</div>
+    </div>
+  );
+}
+
+function LanguagesVisual() {
+  const bubble = (txt, i) => <span className="ft-bubble" style={{ marginLeft: i * 14 }}>{txt}</span>;
+  return (
+    <div className="ft-visual" style={{ background: "#EFE4F7", gap: "16px" }} aria-hidden="true">
+      <img src={CHARACTERS.ZARA.image} alt="" width="104" height="104" loading="lazy" style={{ objectFit: "contain" }} />
+      <div style={{ display: "flex", flexDirection: "column", gap: "8px", alignItems: "flex-start" }}>
+        {bubble("Hello", 0)}{bubble("नमस्ते", 1)}{bubble("ನಮಸ್ಕಾರ", 2)}
+      </div>
+    </div>
+  );
+}
+
+function AdaptiveVisual() {
+  const heights = [26, 38, 52, 68, 86];
+  return (
+    <div className="ft-visual" style={{ background: "#E3F2E6", alignItems: "flex-end", paddingBottom: "22px" }} aria-hidden="true">
+      <div style={{ display: "flex", alignItems: "flex-end", gap: "10px", height: "96px" }}>
+        {heights.map((h, i) => (
+          <span key={i} style={{ width: "26px", height: `${h}px`, borderRadius: "8px 8px 4px 4px", background: i === heights.length - 1 ? "#4FA862" : "#A9D6B2" }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 const FEATURES = [
-  {
-    tag: "PHONEME-LEVEL FEEDBACK",
-    tagColor: "#5B9BD5",
-    title: "Hears the exact sound, not just the word",
-    body: "Vaakify checks individual sounds, including tricky pairs like त/ट or क/ख that general speech-recognition tools routinely mix up — feedback that actually means something for practice.",
-  },
-  {
-    tag: "THREE LANGUAGES, ONE FRIEND",
-    tagColor: "#B57ED5",
-    title: "English, Hindi, or Kannada — same companion",
-    body: "Kids keep the same character voice and personality no matter which language they're practicing in, so switching never feels like starting over.",
-  },
-  {
-    tag: "BUILT FOR REAL PRACTICE",
-    tagColor: "#6BBF7A",
-    title: "Feedback that adapts, not just a score",
-    body: "Pitch, loudness, and pacing feed into every attempt, and Vaakify automatically builds extra practice around whichever sounds need it most.",
-  },
+  { Visual: SoundsVisual, title: "Hears the exact sound, not just the word", body: "Vaakify checks each sound, including tricky pairs like त/ट and क/ख that general speech tools mix up." },
+  { Visual: LanguagesVisual, title: "English, Hindi or Kannada, same companion", body: "The same character voice in every language, so switching never feels like starting over." },
+  { Visual: AdaptiveVisual, title: "Feedback that adapts, not just a score", body: "Pitch, loudness and pacing shape every attempt, with extra practice for the sounds that need it most." },
 ];
 
 const STEPS = [
@@ -89,6 +94,7 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
   };
 
   const demoChar = CHARACTERS[demoCharacter];
+  const demoTheme = getTheme(demoCharacter, false);
 
   return (
     <div style={{ minHeight: "100vh", background: RAINBOW_GRADIENT, fontFamily: "Inter, sans-serif" }}>
@@ -104,14 +110,7 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
             <span style={{ fontFamily: "Fraunces, serif", fontWeight: 600, fontSize: "1.45rem", color: "#F0DDB0" }}>Vaakify</span>
           </div>
           <div className="hp-nav-actions" style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "nowrap", minWidth: 0 }}>
-            {onSeePlans && (
-              <button onClick={onSeePlans} style={{
-                background: "none", border: "none", color: "#D9C6B2", fontWeight: 600, fontSize: "0.85rem",
-                cursor: "pointer", fontFamily: "Inter, sans-serif", whiteSpace: "nowrap", flexShrink: 0, padding: "8px 4px",
-              }}>
-                Plans & pricing
-              </button>
-            )}
+            {onSeePlans && <button onClick={onSeePlans} className="btn-outline-light sm">Pricing</button>}
             <button onClick={onSignIn} className="btn-outline-light sm">Sign in</button>
             <button onClick={onGetStarted} className="btn-gold sm">Start free trial</button>
           </div>
@@ -145,128 +144,63 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
 
       {/* Features */}
       <section style={{ maxWidth: "1100px", margin: "0 auto", padding: "clamp(48px, 10vw, 80px) clamp(18px, 5vw, 32px)" }}>
-        <h2 style={{
-          fontFamily: "Fraunces, serif", fontWeight: 600, fontSize: "clamp(1.7rem, 4.5vw, 2.4rem)", color: "#2A211D",
-          textAlign: "center", margin: "0 0 48px 0",
-        }}>
-          Practice that actually listens
-        </h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "24px" }}>
-          {FEATURES.map((f) => (
-            <div key={f.tag} style={{
-              background: "rgba(255,255,255,0.75)", borderRadius: "20px", padding: "28px",
-              border: "1.5px solid rgba(0,0,0,0.06)",
-            }}>
-              <span style={{
-                display: "inline-block", background: `${f.tagColor}22`, color: f.tagColor,
-                fontFamily: "Inter, sans-serif", fontWeight: 800, fontSize: "0.8rem",
-                letterSpacing: "0.08em", padding: "5px 12px", borderRadius: "20px", marginBottom: "16px",
-              }}>
-                {f.tag}
-              </span>
-              <h3 style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "1.15rem", color: "#2A211D", margin: "0 0 10px 0" }}>
-                {f.title}
-              </h3>
-              <p style={{ fontFamily: "Inter, sans-serif", fontSize: "0.9rem", color: "#666", lineHeight: 1.6, margin: 0 }}>
-                {f.body}
-              </p>
-            </div>
+        <h2 className="hp-h2">Practice that actually listens</h2>
+        <div className="ft-grid">
+          {FEATURES.map(({ Visual, title, body }) => (
+            <article key={title} className="ft-card">
+              <Visual />
+              <div className="ft-body">
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </div>
+            </article>
           ))}
         </div>
       </section>
 
       {/* Live demo */}
-      <section id="try-it" style={{ maxWidth: "1100px", margin: "0 auto", padding: "0 32px 80px" }}>
-        <h2 style={{
-          fontFamily: "Fraunces, serif", fontWeight: 600, fontSize: "clamp(1.7rem, 4.5vw, 2.4rem)", color: "#2A211D",
-          textAlign: "center", margin: "0 0 12px 0",
-        }}>
-          Hear it for yourself
-        </h2>
-        <p style={{
-          fontFamily: "Fraunces, serif", fontStyle: "italic", fontSize: "1.05rem", color: "#5A4A42",
-          textAlign: "center", margin: "0 0 36px 0",
-        }}>
-          Pick a friend and a language, no sign-up needed.
-        </p>
+      <section id="try-it" style={{ maxWidth: "1100px", margin: "0 auto", padding: "0 clamp(18px, 5vw, 32px) clamp(48px, 10vw, 80px)" }}>
+        <h2 className="hp-h2" style={{ marginBottom: "10px" }}>Hear it for yourself</h2>
+        <p className="hp-lede">Pick a friend and a language. No sign-up needed.</p>
 
-        <div style={{
-          maxWidth: "560px", margin: "0 auto", background: "rgba(255,255,255,0.85)",
-          borderRadius: "24px", padding: "32px 28px", border: "1.5px solid rgba(0,0,0,0.06)",
-          boxShadow: "0 4px 24px rgba(0,0,0,0.06)",
-        }}>
-          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.8rem", color: "#9A7A6A", letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 10px 0" }}>
-            Choose a friend
-          </p>
-          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginBottom: "22px" }}>
-            {Object.values(CHARACTERS).map((c) => (
-              <button
-                key={c.id}
-                onClick={() => setDemoCharacter(c.id)}
-                style={{
-                  display: "flex", flexDirection: "column", alignItems: "center", gap: "4px",
-                  background: c.id === demoCharacter ? `${c.color}22` : "transparent",
-                  border: `1.5px solid ${c.id === demoCharacter ? c.color : "rgba(0,0,0,0.08)"}`,
-                  borderRadius: "14px", padding: "10px 12px", cursor: "pointer", transition: "all 0.2s",
-                }}
-              >
-                <img src={c.image} alt={c.name} style={{ width: "38px", height: "38px", objectFit: "contain" }} />
-                <span style={{ fontSize: "0.8rem", fontWeight: 800, color: "#3A2E2C", fontFamily: "Nunito, sans-serif" }}>{c.name}</span>
-              </button>
-            ))}
+        <div className="demo-card">
+          <div className="demo-stage" style={{ background: `linear-gradient(165deg, ${demoTheme.accent}55, ${demoTheme.card})` }}>
+            <img src={demoChar.image} alt={demoChar.name} width="180" height="180" />
+            <p className="demo-word">{DEMO_WORDS[demoLanguage]}</p>
           </div>
-
-          <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 800, fontSize: "0.8rem", color: "#9A7A6A", letterSpacing: "0.1em", textTransform: "uppercase", margin: "0 0 10px 0" }}>
-            Choose a language
-          </p>
-          <div style={{ display: "flex", gap: "8px", marginBottom: "26px", flexWrap: "wrap" }}>
-            {LANGUAGES.map((lang) => (
-              <button
-                key={lang.code}
-                onClick={() => setDemoLanguage(lang.code)}
-                style={{
-                  flex: "1 1 100px", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px",
-                  background: lang.code === demoLanguage ? "#E8825A" : "rgba(0,0,0,0.04)",
-                  color: lang.code === demoLanguage ? "#fff" : "#3A2E2C",
-                  border: "none", borderRadius: "12px", padding: "10px 8px", cursor: "pointer",
-                  fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.82rem", transition: "all 0.2s",
-                }}
-              >
-                <span>{lang.flag}</span> {lang.native}
-              </button>
-            ))}
-          </div>
-
-          <div style={{
-            display: "flex", alignItems: "center", justifyContent: "space-between",
-            background: "#FDF3DD", borderRadius: "16px", padding: "18px 20px", marginBottom: "18px",
-          }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <img src={demoChar.image} alt={demoChar.name} style={{ width: "40px", height: "40px", objectFit: "contain" }} />
-              <div>
-                <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.8rem", color: "#9A7A6A", letterSpacing: "0.08em", textTransform: "uppercase", margin: "0 0 2px 0" }}>Word</p>
-                <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1.4rem", color: "#2A211D", margin: 0 }}>{DEMO_WORDS[demoLanguage]}</p>
-              </div>
+          <div className="demo-controls">
+            <p className="demo-label">Choose a friend</p>
+            <div className="demo-friends">
+              {Object.values(CHARACTERS).map((c) => {
+                const on = c.id === demoCharacter;
+                const ct = getTheme(c.id, false);
+                return (
+                  <button key={c.id} onClick={() => setDemoCharacter(c.id)} aria-pressed={on}
+                    style={{ background: on ? ct.card : "transparent", borderColor: on ? ct.accent : "rgba(0,0,0,0.08)" }}>
+                    <img src={c.image} alt="" width="56" height="56" loading="lazy" />
+                    <span>{c.name}</span>
+                  </button>
+                );
+              })}
             </div>
+            <p className="demo-label">Choose a language</p>
+            <div className="demo-langs">
+              {LANGUAGES.map((lang) => (
+                <button key={lang.code} onClick={() => setDemoLanguage(lang.code)} aria-pressed={lang.code === demoLanguage}
+                  style={{ background: lang.code === demoLanguage ? "#B4532D" : "rgba(0,0,0,0.05)", color: lang.code === demoLanguage ? "#fff" : "#3A2E2C" }}>
+                  {lang.native}
+                </button>
+              ))}
+            </div>
+            <button className="demo-play" onClick={playDemoWord} disabled={demoPlaying}>
+              <SpeakerIcon /> {demoPlaying ? "Playing..." : `Hear ${demoChar.name} say it`}
+            </button>
+            {demoError && (
+              <p style={{ color: "#C0392B", fontSize: "0.85rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, textAlign: "center", margin: 0 }}>
+                Couldn't reach the demo right now. Try again in a moment.
+              </p>
+            )}
           </div>
-
-          <button
-            onClick={playDemoWord}
-            disabled={demoPlaying}
-            style={{
-              width: "100%", padding: "16px", background: "#B4532D", color: "#fff", border: "none",
-              borderRadius: "14px", fontFamily: "Nunito, sans-serif", fontSize: "1rem", fontWeight: 900,
-              cursor: demoPlaying ? "not-allowed" : "pointer", opacity: demoPlaying ? 0.7 : 1,
-              boxShadow: "0 4px 20px #E8825A44",
-            }}
-          >
-            {demoPlaying ? "Playing..." : `🔊 Hear ${demoChar.name} say it`}
-          </button>
-          {demoError && (
-            <p style={{ color: "#E05555", fontSize: "0.8rem", fontFamily: "Nunito, sans-serif", fontWeight: 700, textAlign: "center", margin: "10px 0 0 0" }}>
-              Couldn't reach the demo right now — try again in a moment.
-            </p>
-          )}
         </div>
       </section>
 
@@ -302,34 +236,19 @@ export default function Homepage({ onSignIn, onGetStarted, onSeePlans, onSeePriv
 
       {/* Meet the characters */}
       <section style={{ maxWidth: "1100px", margin: "0 auto", padding: "clamp(24px, 6vw, 40px) clamp(18px, 5vw, 32px) clamp(48px, 10vw, 80px)" }}>
-        <h2 style={{
-          fontFamily: "Fraunces, serif", fontWeight: 600, fontSize: "clamp(1.7rem, 4.5vw, 2.4rem)", color: "#2A211D",
-          textAlign: "center", margin: "0 0 12px 0",
-        }}>
-          Meet the practice buddies
-        </h2>
-        <p style={{
-          fontFamily: "Fraunces, serif", fontStyle: "italic", fontSize: "1.05rem", color: "#5A4A42",
-          textAlign: "center", margin: "0 0 44px 0",
-        }}>
-          Every child picks their own — and keeps them across every language.
-        </p>
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "18px" }}>
-          {Object.values(CHARACTERS).map((char) => (
-            <div key={char.id} style={{
-              background: "rgba(255,255,255,0.8)", borderRadius: "20px", padding: "20px",
-              textAlign: "center", border: `1.5px solid ${char.color}33`,
-              width: "180px", flex: "0 0 auto",
-            }}>
-              <img src={char.image} alt={char.name} style={{ width: "72px", height: "72px", objectFit: "contain", margin: "0 auto 10px" }} />
-              <p style={{ fontFamily: "Nunito, sans-serif", fontWeight: 900, fontSize: "1rem", color: "#2A211D", margin: "0 0 4px 0" }}>
-                {char.name}
-              </p>
-              <p style={{ fontFamily: "Inter, sans-serif", fontSize: "0.8rem", color: "#888", lineHeight: 1.4, margin: 0 }}>
-                {char.tagline}
-              </p>
-            </div>
-          ))}
+        <h2 className="hp-h2" style={{ marginBottom: "10px" }}>Meet the practice buddies</h2>
+        <p className="hp-lede">Every child picks their own and keeps them across every language.</p>
+        <div className="buddy-grid">
+          {Object.values(CHARACTERS).map((char) => {
+            const ct = getTheme(char.id, false);
+            return (
+              <div key={char.id} className="buddy-card" style={{ background: `linear-gradient(170deg, ${ct.accent}33 0%, ${ct.card} 60%, #fff 130%)`, borderColor: `${ct.accent}55` }}>
+                <img src={char.image} alt={char.name} width="150" height="150" loading="lazy" />
+                <p className="buddy-name" style={{ color: ct.text }}>{char.name}</p>
+                <p className="buddy-tag" style={{ color: ct.sub }}>{char.tagline}</p>
+              </div>
+            );
+          })}
         </div>
       </section>
 

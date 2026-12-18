@@ -1,9 +1,9 @@
-import boltImg from './characters/bolt.png';
-import zaraImg from './characters/zara.png';
-import novaImg from './characters/nova.png';
-import beepImg from './characters/beep.png';
-import echoImg from './characters/echo.png';
-import miraImg from './characters/mira.png';
+import boltImg from './characters/bolt.webp';
+import zaraImg from './characters/zara.webp';
+import novaImg from './characters/nova.webp';
+import beepImg from './characters/beep.webp';
+import echoImg from './characters/echo.webp';
+import miraImg from './characters/mira.webp';
 
 export const CHARACTERS = {
   BOLT: {

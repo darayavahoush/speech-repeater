@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { LIGHT_THEMES, DARK_THEMES } from "../utils/themes";
-import logo from "../assets/images/logo.png";
+import logo from "../assets/images/logo.webp";
 import { getAccounts, forgetAccount } from "../utils/accounts";
 
 const CSS = `
