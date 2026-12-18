@@ -20,6 +20,12 @@ const SENTENCE_UI = {
   kannada: { tab: "ವಾಕ್ಯ", hint: "ಒಂದು ಚಿಕ್ಕ ವಾಕ್ಯ ಬರೆಯಿರಿ", examples: ["ನನಗೆ ನೀರು ಬೇಕು", "ಇದು ನನ್ನ ಚೆಂಡು", "ನಾಯಿ ಓಡುತ್ತಿದೆ"] },
 };
 
+const NOT_FOUND_UI = {
+  english: { ask: "Did you mean one of these?", none: "No, none of these", msg: (w) => `“${w}” doesn’t exist in the dictionary. Please check the spelling and try again.` },
+  hindi: { ask: "क्या आपका मतलब इनमें से कोई है?", none: "नहीं, इनमें से कोई नहीं", msg: (w) => `“${w}” शब्दकोश में नहीं है। कृपया वर्तनी जाँचें और फिर से कोशिश करें।` },
+  kannada: { ask: "ಇವುಗಳಲ್ಲಿ ಯಾವುದಾದರೂ ನಿಮ್ಮ ಉದ್ದೇಶವೇ?", none: "ಇಲ್ಲ, ಇವುಗಳಲ್ಲಿ ಯಾವುದೂ ಅಲ್ಲ", msg: (w) => `“${w}” ನಿಘಂಟಿನಲ್ಲಿ ಇಲ್ಲ. ದಯವಿಟ್ಟು ಕಾಗುಣಿತ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.` },
+};
+
 export default function TherapistInput({ character, language = "english", onWordReady, onSwitchCharacter, darkMode, childId, onOpenProgress }) {
   const [mode, setMode] = useState("text");
   const [text, setText] = useState("");
@@ -33,6 +39,7 @@ export default function TherapistInput({ character, language = "english", onWord
   const { isRecording, audioBlob, micError, startRecording, stopRecording, reset } = useAudio();
   const char = CHARACTERS[character];
   const sentenceUi = SENTENCE_UI[language] || SENTENCE_UI.english;
+  const nfUi = NOT_FOUND_UI[language] || NOT_FOUND_UI.english;
   const canSubmit = mode === "voice" ? !!audioBlob : mode === "sentence" ? text.trim().split(/\s+/).length > 1 : !!text.trim();
   const th = getTheme(character, darkMode);
 
@@ -139,16 +146,16 @@ export default function TherapistInput({ character, language = "english", onWord
               <div role="alert" style={{ background: getSurface(darkMode, 0.8), border: `1.5px solid ${th.accent}55`, borderRadius: "14px", padding: "14px", marginBottom: "12px", color: th.text, fontFamily: "Nunito, sans-serif" }}>
                 {notFound.suggestions.length > 0 && !notFound.rejected ? (
                   <>
-                    <p style={{ margin: "0 0 10px", fontWeight: 700, fontSize: "0.95rem" }}>Did you mean one of these?</p>
+                    <p style={{ margin: "0 0 10px", fontWeight: 700, fontSize: "0.95rem" }}>{nfUi.ask}</p>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                       {notFound.suggestions.map((sg) => (
                         <button key={sg} onClick={() => { setText(sg); handleSubmit(sg); }} style={{ background: th.accent, color: "#fff", border: "none", borderRadius: "999px", padding: "8px 16px", fontSize: "0.95rem", fontWeight: 700, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>{sg}</button>
                       ))}
-                      <button onClick={() => setNotFound({ ...notFound, rejected: true })} style={{ background: "transparent", color: th.sub, border: `1.5px solid ${th.accent}44`, borderRadius: "999px", padding: "8px 16px", fontSize: "0.9rem", fontWeight: 600, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>No, none of these</button>
+                      <button onClick={() => setNotFound({ ...notFound, rejected: true })} style={{ background: "transparent", color: th.sub, border: `1.5px solid ${th.accent}44`, borderRadius: "999px", padding: "8px 16px", fontSize: "0.9rem", fontWeight: 600, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>{nfUi.none}</button>
                     </div>
                   </>
                 ) : (
-                  <p style={{ margin: 0, fontWeight: 700, fontSize: "0.95rem" }}>“{notFound.word}” doesn’t exist in the dictionary. Please check the spelling and try again.</p>
+                  <p style={{ margin: 0, fontWeight: 700, fontSize: "0.95rem" }}>{nfUi.msg(notFound.word)}</p>
                 )}
               </div>
             )}

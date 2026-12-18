@@ -581,6 +581,18 @@ def input_word(
         if not dictionary.is_known(word):
             return {"word_not_found": True, "word": word, "suggestions": dictionary.suggest(word)}
 
+    # Hindi and Kannada: the word may be typed in English letters ("kutta"); it is turned into the language's
+    # own script, or the teacher is asked "Did you mean ...?" / told it is not a word. If the check cannot run
+    # (model not set up, error, rate limit) the word goes through unchanged.
+    if text and language in ("hindi", "kannada") and not is_sentence and redraw != "1":
+        from app.services import indic_check
+        if ratelimit.enforce(request, "word-check", per_ip=(120, 3600)) is None:
+            verdict = indic_check.check(word, language, WORD_DICT)
+            if verdict and verdict["status"] == "ok":
+                word = verdict["word"]
+            elif verdict:
+                return {"word_not_found": True, "word": word, "suggestions": verdict["suggestions"]}
+
     # Step 2: get phonemes (sentences are scored word by word instead)
     phonemes = [] if is_sentence else get_phonemes(word, language)
 
