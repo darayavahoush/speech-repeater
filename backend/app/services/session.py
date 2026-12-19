@@ -77,3 +77,37 @@ def check_email_code(account_id: str, email: str, code: str) -> bool:
         hmac.compare_digest(code.strip(), _email_code(account_id, email, w))
         for w in (now_window, now_window - 1)
     )
+
+
+# ---- Admin page tokens -------------------------------------------------------
+# Signed with a key derived from SESSION_SECRET but different from the one that signs account tokens, and
+# carrying an "adm" claim, so an account token can never be replayed as an admin token (or the reverse).
+ADMIN_TTL_SECONDS = 4 * 3600
+
+
+def _admin_key():
+    s = os.getenv("SESSION_SECRET")
+    return (s + ":vaakify-admin").encode() if s else None
+
+
+def make_admin_token():
+    key = _admin_key()
+    if not key:
+        return None
+    payload = _b64(json.dumps({"adm": 1, "exp": int(time.time()) + ADMIN_TTL_SECONDS}).encode())
+    return f"{payload}.{_b64(hmac.new(key, payload.encode(), hashlib.sha256).digest())}"
+
+
+def verify_admin_token(token: str) -> bool:
+    key = _admin_key()
+    if not key or not token or "." not in token:
+        return False
+    try:
+        payload, sig = token.split(".", 1)
+        expected = _b64(hmac.new(key, payload.encode(), hashlib.sha256).digest())
+        if not hmac.compare_digest(sig, expected):
+            return False
+        data = json.loads(_unb64(payload))
+        return data.get("adm") == 1 and data["exp"] > time.time()
+    except Exception:
+        return False

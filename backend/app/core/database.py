@@ -23,6 +23,7 @@ _BILLING_COLUMNS = (
     ("razorpay_payment_id", "VARCHAR"),
     ("consent_at", "TIMESTAMPTZ", "DATETIME"),
     ("consent_version", "VARCHAR"),
+    ("trial_reminder_sent_at", "TIMESTAMPTZ", "DATETIME"),
 )
 
 

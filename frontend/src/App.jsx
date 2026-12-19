@@ -28,6 +28,7 @@ import { API_BASE } from "./utils/config";
 import WhoIsContinuing from "./components/WhoIsContinuing";
 import DrawToasts from "./components/DrawToasts";
 const CompleteProfile = lazy(() => import("./components/CompleteProfile"));
+const Admin = lazy(() => import("./components/Admin"));
 import { getAccounts, rememberAccount, forgetAccount, saveSession, getSession, clearSession, setLastActive, getLastActive, clearLastActive } from "./utils/accounts";
 
 const BACKEND_URL = API_BASE;
@@ -785,9 +786,11 @@ function AppInner() {
 }
 
 export default function App() {
+  // The admin page is its own tiny app: it never loads the practice screens, and the page itself asks for a password.
+  const isAdmin = window.location.pathname.replace(/\/+$/, "") === "/admin";
   return (
     <Suspense fallback={<Splash />}>
-      <AppInner />
+      {isAdmin ? <Admin /> : <AppInner />}
     </Suspense>
   );
 }

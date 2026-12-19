@@ -48,6 +48,8 @@ class Child(Base):
     consent_at = Column(DateTime(timezone=True), nullable=True)
     consent_version = Column(String, nullable=True)
 
+    trial_reminder_sent_at = Column(DateTime(timezone=True), nullable=True)
+
     created_at = Column(DateTime(timezone=True), default=_now)
 
     attempts = relationship("PracticeAttempt", back_populates="child")

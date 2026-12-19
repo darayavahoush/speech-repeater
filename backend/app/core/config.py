@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     GMAIL_ADDRESS: Optional[str] = None
     GMAIL_APP_PASSWORD: Optional[str] = None
     RESEND_API_KEY: Optional[str] = None
+    MAIL_FROM: Optional[str] = None  # e.g. "Vaakify <hello@manaslearning.com>"; must be a domain verified with the mail provider
+    MAIL_REPLY_TO: Optional[str] = None
+    SITE_URL: Optional[str] = None
+    ADMIN_PASSWORD: Optional[str] = None  # admin page is switched off while this is unset
     REQUIRE_EMAIL_VERIFICATION: bool = False  # flip to True once real SMTP works (e.g. on Azure)
     # Signup sends an SMS code and only creates the account once the number is confirmed.
     # Set to false (e.g. local dev without Twilio, or a Twilio outage) to fall back to

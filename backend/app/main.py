@@ -44,6 +44,9 @@ UNTRUSTED_MATCHES = {"semantic", "web", "pixabay", "wikimedia", "pixabay_vector"
 
 app = FastAPI(title="VaakSiddhi Autism", version="1.0.0")
 
+from app.api.admin import router as admin_router
+app.include_router(admin_router)
+
 
 @app.on_event("startup")
 def _init_billing_schema():
