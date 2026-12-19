@@ -68,3 +68,16 @@
 .tok.on { background: color-mix(in srgb, var(--accent, #7C5CFF) 55%, transparent); box-shadow: 0 0 0 0.12em color-mix(in srgb, var(--accent, #7C5CFF) 55%, transparent); }
 [data-calm] .sp-tile, [data-calm] .tok { transition: none; }
 [data-calm] .sp-tile.on { transform: none; }
+
+/* Sentence pictures: as big as the card allows while 2-3 still sit side by side */
+.sp-img { aspect-ratio: 1; object-fit: contain; display: block; }
+.sp-n1 { width: min(34dvh, 320px); }
+.sp-n2 { width: min(27dvh, 190px); }
+.sp-n3 { width: min(19dvh, 124px); }
+.sp-n4 { width: min(15dvh, 100px); }
+@media (max-width: 759px) {
+  .sp-n1 { width: min(28dvh, 62vw); }
+  .sp-n2 { width: min(22dvh, 34vw); }
+  .sp-n3 { width: min(16dvh, 22vw); }
+  .sp-n4 { width: min(13dvh, 18vw); }
+}

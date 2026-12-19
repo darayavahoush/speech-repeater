@@ -270,29 +270,29 @@ export default function PracticeScreen({ character, language = "english", wordDa
             const current = imgs[idx];
             return (
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", width: "100%" }}>
-                <div className="fx-tilt" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", minHeight: "clamp(150px, 27dvh, 280px)", width: "100%", background: "rgba(255,250,240,0.95)", borderRadius: "22px", padding: "14px" }}>
+                <div className="fx-tilt" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", minHeight: "clamp(190px, 38dvh, 460px)", width: "100%", boxSizing: "border-box", background: "rgba(255,250,240,0.95)", borderRadius: "22px", padding: "12px" }}>
                   {current?.pair ? (
                     <>
                       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
-                        <ZoomImage language={language} src={"data:image/png;base64," + current.image_base64} alt={current.label_1} style={{ width: "120px", height: "120px", objectFit: "contain", borderRadius: "12px" }} />
+                        <ZoomImage language={language} src={"data:image/png;base64," + current.image_base64} alt={current.label_1} style={{ width: "clamp(110px, 21dvh, 250px)", height: "clamp(110px, 21dvh, 250px)", maxWidth: "100%", objectFit: "contain", borderRadius: "12px" }} />
                         <span style={{ color: th.sub, fontSize: "0.84rem", fontWeight: 600, textTransform: "capitalize", fontFamily: "Nunito, sans-serif" }}>{language === "english" ? current.label_1 : ""}</span>
                       </div>
                       <span style={{ color: th.ink, fontSize: "1.4rem", fontWeight: 800 }}>+</span>
                       {current.image_base64_2 && (
                         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
-                          <ZoomImage language={language} src={"data:image/png;base64," + current.image_base64_2} alt={current.label_2} style={{ width: "120px", height: "120px", objectFit: "contain", borderRadius: "12px" }} />
+                          <ZoomImage language={language} src={"data:image/png;base64," + current.image_base64_2} alt={current.label_2} style={{ width: "clamp(110px, 21dvh, 250px)", height: "clamp(110px, 21dvh, 250px)", maxWidth: "100%", objectFit: "contain", borderRadius: "12px" }} />
                           <span style={{ color: th.sub, fontSize: "0.84rem", fontWeight: 600, textTransform: "capitalize", fontFamily: "Nunito, sans-serif" }}>{language === "english" ? current.label_2 : ""}</span>
                         </div>
                       )}
                     </>
                   ) : current ? (
-                    <ZoomImage language={language} src={"data:image/png;base64," + current.image_base64} alt={current.label} style={{ width: "clamp(120px, 21dvh, 220px)", height: "clamp(120px, 21dvh, 220px)", objectFit: "contain", borderRadius: "16px" }} />
+                    <ZoomImage language={language} src={"data:image/png;base64," + current.image_base64} alt={current.label} style={{ width: "clamp(150px, 33dvh, 400px)", height: "clamp(150px, 33dvh, 400px)", maxWidth: "100%", objectFit: "contain", borderRadius: "16px" }} />
                   ) : sentencePics.length > 0 ? (
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
                       <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", justifyContent: "center", alignItems: "flex-end" }}>
                         {picInfo.map((p) => (
                           <div key={p.id} className={`sp-tile${(activeTok >= 0 && p.idx === activeTok) || tappedPic === p.id ? " on" : ""}`} style={{ "--ta": th.accent }}>
-                            <ZoomImage language={language} src={`/pictograms/${p.id}.png`} alt={p.label || p.word} onTap={p.label ? () => speakPic(p) : undefined} style={{ width: sentencePics.length > 2 ? "clamp(72px, 12dvh, 110px)" : "clamp(96px, 17dvh, 150px)", aspectRatio: "1", objectFit: "contain", display: "block" }} />
+                            <ZoomImage language={language} src={`/pictograms/${p.id}.png`} alt={p.label || p.word} onTap={p.label ? () => speakPic(p) : undefined} className={`sp-img sp-n${Math.min(sentencePics.length, 4)}`} />
                             {p.label && <span className="sp-label">{p.label}</span>}
                           </div>
                         ))}
