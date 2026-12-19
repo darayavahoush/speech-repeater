@@ -56,3 +56,15 @@
 .zoom-img { background: #fffaf0; border-radius: 20px; object-fit: contain; box-shadow: 0 10px 60px rgba(0,0,0,0.6); user-select: none; -webkit-user-drag: none; }
 .zoom-close { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; width: 44px; height: 44px; border-radius: 50%; border: none; background: #fff; color: #2a1d4a; font: 800 1.2rem Nunito, sans-serif; cursor: pointer; }
 .zoom-tap { position: absolute; bottom: max(8px, env(safe-area-inset-bottom)); margin: 0; color: rgba(255,255,255,0.7); font: 600 0.85rem Nunito, sans-serif; }
+
+/* Sentence practice: pictures with their words, words that light up as they are spoken */
+.zoom-wrap { position: relative; display: inline-block; line-height: 0; }
+.zoom-badge-btn { border: none; cursor: zoom-in; width: 34px; height: 34px; }
+.sp-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; background: #fff; border-radius: 18px; padding: 6px 6px 8px; box-shadow: 0 3px 12px color-mix(in srgb, var(--ta) 25%, transparent); transition: transform 0.18s ease, box-shadow 0.18s ease; }
+.sp-tile .zoom-trigger { cursor: pointer; }
+.sp-tile.on { transform: scale(1.1); box-shadow: 0 0 0 4px var(--ta), 0 8px 22px color-mix(in srgb, var(--ta) 45%, transparent); }
+.sp-label { font: 800 clamp(1rem, 2.6dvh, 1.35rem) Nunito, sans-serif; color: #2a1d4a; line-height: 1.1; }
+.tok { border-radius: 10px; padding: 0 0.12em; transition: background 0.12s ease, color 0.12s ease; }
+.tok.on { background: color-mix(in srgb, var(--accent, #7C5CFF) 55%, transparent); box-shadow: 0 0 0 0.12em color-mix(in srgb, var(--accent, #7C5CFF) 55%, transparent); }
+[data-calm] .sp-tile, [data-calm] .tok { transition: none; }
+[data-calm] .sp-tile.on { transform: none; }

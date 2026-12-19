@@ -52,19 +52,28 @@ function Viewer({ src, alt, language, onClose }) {
   );
 }
 
+const MagnifierSvg = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" /></svg>
+);
+const MagnifierIcon = () => <span className="zoom-badge" aria-hidden="true"><MagnifierSvg /></span>;
+
 // A picture that opens full screen when clicked or touched. `style` and `className` go on the picture itself.
-export default function ZoomImage({ src, alt = "", language = "english", style, className, wrapStyle }) {
+// With `onTap`, tapping the picture does that instead, and the magnifier badge is what enlarges it.
+export default function ZoomImage({ src, alt = "", language = "english", style, className, wrapStyle, onTap }) {
   const [open, setOpen] = useState(false);
   const L = LABELS[language] || LABELS.english;
   const close = useCallback(() => setOpen(false), []);
   return (
     <>
-      <button type="button" className="zoom-trigger" style={wrapStyle} aria-label={`${L.open}${alt ? `: ${alt}` : ""}`} onClick={() => setOpen(true)}>
-        <img className={className} src={src} alt={alt} style={style} draggable={false} />
-        <span className="zoom-badge" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" /></svg>
-        </span>
-      </button>
+      <span className="zoom-wrap" style={wrapStyle}>
+        <button type="button" className="zoom-trigger" aria-label={onTap ? alt : `${L.open}${alt ? `: ${alt}` : ""}`} onClick={onTap || (() => setOpen(true))}>
+          <img className={className} src={src} alt={onTap ? "" : alt} style={style} draggable={false} />
+          {!onTap && <MagnifierIcon />}
+        </button>
+        {onTap && (
+          <button type="button" className="zoom-badge zoom-badge-btn" aria-label={L.open} onClick={() => setOpen(true)}><MagnifierSvg /></button>
+        )}
+      </span>
       {open && <Viewer src={src} alt={alt} language={language} onClose={close} />}
     </>
   );

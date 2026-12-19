@@ -9,6 +9,18 @@ for (const [key, id] of Object.entries(pictogramMap)) {
   if (!(w in ID)) ID[w] = id;
 }
 
+// For Hindi and Kannada: the sentence word that goes with each picture, as [word, its position in the sentence].
+// Word order differs from English, so this is written by hand.
+const TOK = {
+  "I want water": { hi: { water: ["पानी", 1] }, kn: { water: ["ನೀರು", 1] } },
+  "This is my ball": { hi: { ball: ["गेंद", 2] }, kn: { ball: ["ಚೆಂಡು", 2] } },
+  "The dog is running": { hi: { dog: ["कुत्ता", 0], run: ["भाग", 1] }, kn: { dog: ["ನಾಯಿ", 0], run: ["ಓಡುತ್ತಿದೆ", 1] } },
+  "The cat is sleeping": { hi: { cat: ["बिल्ली", 0], sleep: ["सो", 1] }, kn: { cat: ["ಬೆಕ್ಕು", 0], sleep: ["ಮಲಗಿದೆ", 1] } },
+  "The bird can fly": { hi: { bird: ["चिड़िया", 0], fly: ["उड़", 1] }, kn: { bird: ["ಹಕ್ಕಿ", 0], fly: ["ಹಾರುತ್ತದೆ", 1] } },
+  "Open the door": { hi: { open: ["खोलो", 1], door: ["दरवाज़ा", 0] }, kn: { open: ["ತೆರೆಯಿರಿ", 1], door: ["ಬಾಗಿಲು", 0] } },
+  "The baby is crying": { hi: { baby: ["बच्चा", 0], cry: ["रो", 1] }, kn: { baby: ["ಮಗು", 0], cry: ["ಅಳುತ್ತಿದೆ", 1] } },
+};
+
 export const SENTENCE_BANK = [
   { en: "I want water", hi: "मुझे पानी चाहिए", kn: "ನನಗೆ ನೀರು ಬೇಕು", pics: ["water"] },
   { en: "This is my ball", hi: "यह मेरी गेंद है", kn: "ಇದು ನನ್ನ ಚೆಂಡು", pics: ["ball"] },
@@ -26,7 +38,7 @@ export const SENTENCE_BANK = [
   { en: "The rabbit eats a carrot", pics: ["rabbit", "eat", "carrot"] },
   { en: "Let's sing and dance", pics: ["sing", "dance"] },
   { en: "I ride a bicycle", pics: ["ride", "bicycle"] },
-].map((s) => ({ ...s, pics: s.pics.map((word) => ({ word, id: ID[word] })).filter((p) => p.id) }));
+].map((s) => ({ ...s, tok: TOK[s.en] || {}, pics: s.pics.map((word) => ({ word, id: ID[word] })).filter((p) => p.id) }));
 
 const norm = (s) => String(s || "").toLowerCase().replace(/[.!?,।"'’]/g, "").replace(/\s+/g, " ").trim();
 

@@ -16,6 +16,8 @@ import { getTheme, getSurface } from "../utils/themes";
 import { API_BASE } from "../utils/config";
 import { sentencePictures } from "../utils/sentencePictures";
 import { curatedFor } from "../utils/sentenceBank";
+import { pictureFor } from "../utils/sentencePictures";
+import { tokenBounds, activeToken } from "../utils/wordTiming";
 import "../practice.css";
 
 // i18n labels carry a leading emoji; the screen uses icons instead
@@ -62,11 +64,18 @@ export default function PracticeScreen({ character, language = "english", wordDa
 
   useEffect(() => { document.body.style.background = th.bg; document.body.style.transition = "background 0.5s ease"; }, [th.bg]);
 
-  const playWord = async (speed = 1.0) => {
+  const [activeTok, setActiveTok] = useState(-1);   // which word of a sentence is being spoken
+  const [tappedPic, setTappedPic] = useState(null);   // the picture whose own word is being spoken
+  // Speaks the word or sentence, or `text` when a single picture was tapped. For a whole sentence the words
+  // light up one by one while it plays.
+  const playWord = async (speed = 1.0, text = wordData.word) => {
     setPlayingChar(true);
+    const whole = text === wordData.word && wordData.is_sentence;
+    let raf = 0;
+    const stop = () => { cancelAnimationFrame(raf); setActiveTok(-1); setTappedPic(null); setPlayingChar(false); };
     try {
       const form = new FormData();
-      form.append("word", wordData.word);
+      form.append("word", text);
       form.append("speed", String(speed));
       form.append("language", language);
       form.append("character", character);
@@ -74,9 +83,15 @@ export default function PracticeScreen({ character, language = "english", wordDa
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const audio = new Audio(url);
-      audio.play();
-      audio.onended = () => setPlayingChar(false);
-    } catch { setPlayingChar(false); }
+      audio.onended = stop;
+      audio.onerror = stop;
+      await audio.play();
+      if (whole && Number.isFinite(audio.duration) && audio.duration > 0) {
+        const bounds = tokenBounds(sentenceTokens, audio.duration);
+        const tick = () => { setActiveTok(activeToken(bounds, audio.currentTime)); raf = requestAnimationFrame(tick); };
+        tick();
+      }
+    } catch { stop(); }
   };
 
   const playPhoneme = async (p) => {
@@ -210,6 +225,20 @@ export default function PracticeScreen({ character, language = "english", wordDa
   const sentencePics = wordData?.is_sentence
     ? (curatedFor(wordData.word)?.pics || sentencePictures(wordData.english_word || wordData.word))
     : [];
+  const sentenceTokens = wordData?.is_sentence ? wordData.word.split(/\s+/).filter(Boolean) : [];
+  // Each sentence picture with the sentence word it stands for and where that word sits in the sentence.
+  const lk = language === "hindi" ? "hi" : language === "kannada" ? "kn" : "en";
+  const bankEntry = wordData?.is_sentence ? curatedFor(wordData.word) : null;
+  const picInfo = sentencePics.map((p) => {
+    if (lk === "en") {
+      const idx = sentenceTokens.findIndex((tk) => pictureFor(tk.toLowerCase().replace(/[^a-z']/g, "")) === p.id);
+      return { ...p, idx, label: idx >= 0 ? sentenceTokens[idx].replace(/[^a-z']/gi, "") : p.word };
+    }
+    const m = bankEntry?.tok?.[lk]?.[p.word];
+    return { ...p, idx: m ? m[1] : -1, label: m ? m[0] : "" };
+  });
+  const speakPic = (p) => { if (playingChar || !p.label) return; setTappedPic(p.id); playWord(1.0, p.label); };
+  const TAP_HINT = { english: "Tap a picture to hear it", hindi: "सुनने के लिए तस्वीर दबाओ", kannada: "ಕೇಳಲು ಚಿತ್ರ ಒತ್ತಿ" }[language] || "Tap a picture to hear it";
   const imageUrl = wordData?.image_base64 ? `data:image/png;base64,${wordData.image_base64}` : null;
 
   return (
@@ -259,12 +288,16 @@ export default function PracticeScreen({ character, language = "english", wordDa
                   ) : current ? (
                     <ZoomImage language={language} src={"data:image/png;base64," + current.image_base64} alt={current.label} style={{ width: "clamp(120px, 21dvh, 220px)", height: "clamp(120px, 21dvh, 220px)", objectFit: "contain", borderRadius: "16px" }} />
                   ) : sentencePics.length > 0 ? (
-                    <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", justifyContent: "center", alignItems: "flex-end" }}>
-                      {sentencePics.map((p) => (
-                        <div key={p.id} style={{ background: "#fff", borderRadius: "18px", padding: "6px", boxShadow: `0 3px 12px ${th.accent}33` }}>
-                          <ZoomImage language={language} src={`/pictograms/${p.id}.png`} alt={p.word} style={{ width: sentencePics.length > 2 ? "clamp(72px, 12dvh, 110px)" : "clamp(96px, 17dvh, 150px)", aspectRatio: "1", objectFit: "contain", display: "block" }} />
-                        </div>
-                      ))}
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
+                      <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", justifyContent: "center", alignItems: "flex-end" }}>
+                        {picInfo.map((p) => (
+                          <div key={p.id} className={`sp-tile${(activeTok >= 0 && p.idx === activeTok) || tappedPic === p.id ? " on" : ""}`} style={{ "--ta": th.accent }}>
+                            <ZoomImage language={language} src={`/pictograms/${p.id}.png`} alt={p.label || p.word} onTap={p.label ? () => speakPic(p) : undefined} style={{ width: sentencePics.length > 2 ? "clamp(72px, 12dvh, 110px)" : "clamp(96px, 17dvh, 150px)", aspectRatio: "1", objectFit: "contain", display: "block" }} />
+                            {p.label && <span className="sp-label">{p.label}</span>}
+                          </div>
+                        ))}
+                      </div>
+                      {picInfo.some((p) => p.label) && <span style={{ color: "#6b5b8a", fontFamily: "Nunito, sans-serif", fontWeight: 700, fontSize: "0.82rem" }}>{TAP_HINT}</span>}
                     </div>
                   ) : (
                     <img src={char.image} alt="" style={{ width: "clamp(110px, 20dvh, 190px)", height: "clamp(110px, 20dvh, 190px)", objectFit: "contain", animation: "float 2.4s ease-in-out infinite" }} />
@@ -305,7 +338,7 @@ export default function PracticeScreen({ character, language = "english", wordDa
           })()}
 
           <div style={{ textAlign: "center" }}>
-            <p className="fx-pop clickable" role="button" tabIndex={0} title={t(language, "playing")} onClick={() => { if (!playingChar) { setSpeed(1.0); playWord(1.0); } }} onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && !playingChar) { e.preventDefault(); setSpeed(1.0); playWord(1.0); } }} style={{ display: "inline-block", fontFamily: "Nunito, sans-serif", fontSize: "clamp(2.2rem, 5.4dvh, 3.2rem)", fontWeight: 800, color: th.text, margin: 0, letterSpacing: "0.01em" }}>{wordData?.word}</p>
+            <p className="fx-pop clickable" role="button" tabIndex={0} title={t(language, "playing")} onClick={() => { if (!playingChar) { setSpeed(1.0); playWord(1.0); } }} onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && !playingChar) { e.preventDefault(); setSpeed(1.0); playWord(1.0); } }} style={{ display: "inline-block", fontFamily: "Nunito, sans-serif", fontSize: "clamp(2.2rem, 5.4dvh, 3.2rem)", fontWeight: 800, color: th.text, margin: 0, letterSpacing: "0.01em", maxWidth: "100%", "--accent": th.accent }}>{wordData?.is_sentence ? sentenceTokens.map((tk, i) => <span key={i} className={`tok${i === activeTok ? " on" : ""}`}>{tk}{i < sentenceTokens.length - 1 ? " " : ""}</span>) : wordData?.word}</p>
           </div>
 
           <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", justifyContent: "center" }}>
