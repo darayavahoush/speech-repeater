@@ -79,3 +79,8 @@ def enforce(
         if wait:
             return _too_many(wait)
     return None
+
+
+def hit(key: str, limit: int, window: int) -> bool:
+    """Record a hit against a named counter (an account, or "global"). True if it was within the limit."""
+    return _check(key, limit, window) == 0

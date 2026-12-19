@@ -2,6 +2,7 @@ import { useState } from "react";
 import { getTheme, getSurface } from "../utils/themes";
 import PasswordInput from "./PasswordInput";
 import { API_BASE } from "../utils/config";
+import { authFetch } from "../utils/api";
 
 const BACKEND_URL = API_BASE;
 
@@ -45,7 +46,7 @@ export default function Settings({ childId, childName, childEmail, trialStatus, 
     }
     setEmailLoading(true);
     try {
-      const res = await fetch(`${BACKEND_URL}/auth/change-email`, {
+      const res = await authFetch(`${BACKEND_URL}/auth/change-email`, childId, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ account_id: childId, new_email: newEmail.trim(), password: emailPassword }),
@@ -82,7 +83,7 @@ export default function Settings({ childId, childName, childEmail, trialStatus, 
     }
     setDeleteLoading(true);
     try {
-      const res = await fetch(`${BACKEND_URL}/auth/delete-account`, {
+      const res = await authFetch(`${BACKEND_URL}/auth/delete-account`, childId, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ account_id: childId, password: deletePassword }),

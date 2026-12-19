@@ -22,7 +22,7 @@ const ProgressScreen = lazy(() => import("./components/ProgressScreen"));
 const Settings = lazy(() => import("./components/Settings"));
 const LegalPage = lazy(() => import("./components/LegalPage"));
 const ConsentScreen = lazy(() => import("./components/ConsentScreen"));
-import { inputWord, translateWord } from "./utils/api";
+import { inputWord, translateWord, authFetch } from "./utils/api";
 import { t as tr, setEnglishInstructions, setShownLanguage } from "./utils/i18n";
 import { API_BASE } from "./utils/config";
 import WhoIsContinuing from "./components/WhoIsContinuing";
@@ -235,7 +235,7 @@ function AppInner() {
   const saveProfile = async (updates) => {
     if (!childId) return;
     try {
-      await fetch(`${BACKEND_URL}/auth/profile`, {
+      await authFetch(`${BACKEND_URL}/auth/profile`, childId, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ account_id: childId, ...updates }),

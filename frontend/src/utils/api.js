@@ -15,6 +15,17 @@ export async function scoringFetch(url, options = {}) {
   return res;
 }
 
+// Like scoringFetch, but it hands back the response instead of throwing, so callers keep reading the JSON they
+// always did. A 401/402/403 still opens the sign-in, paywall or consent screen through the same event.
+async function signedFetch(url, options = {}) {
+  const token = getSession(getLastActive());
+  const res = await fetch(url, { ...options, headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (res.status === 401 || res.status === 402 || res.status === 403) {
+    window.dispatchEvent(new CustomEvent("vaakify:access", { detail: res.status }));
+  }
+  return res;
+}
+
 // Calls that need the signed-in account (progress) carry that account's session token.
 // Unlike scoringFetch, a refusal here is just "no data": it does not pop the paywall or sign-in screen.
 export function authFetch(url, accountId, options = {}) {
@@ -36,7 +47,7 @@ export async function inputWord({ text, audio, character = "BOLT", language = "e
   if (redraw) form.append("redraw", "1");
   if (redraw && hint) form.append("hint", hint);
 
-  const res = await fetch(`${BASE_URL}/input-word`, { method: "POST", body: form });
+  const res = await signedFetch(`${BASE_URL}/input-word`, { method: "POST", body: form });
   return res.json();
 }
 
@@ -47,7 +58,7 @@ export async function pictureWillDraw({ text, language = "english", curated = fa
     form.append("text", text);
     form.append("language", language);
     if (curated) form.append("curated", "1");
-    const res = await fetch(`${BASE_URL}/picture-plan`, { method: "POST", body: form });
+    const res = await signedFetch(`${BASE_URL}/picture-plan`, { method: "POST", body: form });
     const data = await res.json();
     return !!data?.will_draw;
   } catch {

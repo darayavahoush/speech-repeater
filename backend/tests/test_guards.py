@@ -20,7 +20,7 @@ if "bcrypt" not in sys.modules:
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
-from app.services import access, guards
+from app.services import access, guards, ratelimit
 
 ME = {"id": "11111111-1111-1111-1111-111111111111", "name": "Aarav"}
 OTHER = "22222222-2222-2222-2222-222222222222"
@@ -66,6 +66,17 @@ class UploadAndOriginTests(unittest.TestCase):
             guards.parse_origins("https://a.example/, https://b.example"),
             ["https://a.example", "https://b.example"],
         )
+
+
+class CounterTests(unittest.TestCase):
+    def test_hit_allows_up_to_the_limit_then_blocks(self):
+        key = "test:counter:" + ME["id"]
+        self.assertEqual([ratelimit.hit(key, 3, 60) for _ in range(5)], [True, True, True, False, False])
+
+    def test_counters_are_separate_per_key(self):
+        self.assertTrue(ratelimit.hit("test:a", 1, 60))
+        self.assertTrue(ratelimit.hit("test:b", 1, 60))
+        self.assertFalse(ratelimit.hit("test:a", 1, 60))
 
 
 class ProgressRouteTests(unittest.TestCase):

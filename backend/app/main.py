@@ -412,6 +412,12 @@ def speak_phoneme_endpoint(
     return Response(content=audio_bytes, media_type="audio/wav")
 
 
+@app.get("/health")
+def health():
+    """Cheap liveness check for Azure's probes and uptime monitors. Touches no database or model."""
+    return {"ok": True}
+
+
 @app.get("/")
 def root():
     return {"status": "VaakSiddhi Autism backend running", "version": "1.0.0"}
@@ -621,6 +627,7 @@ def _picture_plan(word, language, is_sentence, curated, redraw=False):
 @app.post("/picture-plan")
 def picture_plan(
     request: Request,
+    account: dict = Depends(require_access),
     text: str = Form(..., max_length=500),
     language: str = Form(default="english"),
     curated: str = Form(default=""),
@@ -644,6 +651,7 @@ def picture_plan(
 @app.post("/input-word")
 def input_word(
     request: Request,
+    account: dict = Depends(require_access),
     text: str = Form(default=None, max_length=500),
     audio: UploadFile = File(default=None),
     language: str = Form(default="english"),
@@ -696,7 +704,13 @@ def input_word(
     drawn_now = False
     if not trusted and not (is_sentence and curated == "1"):
         # Image models cost money, so new cards are limited per visitor.
-        allow_new = ratelimit.enforce(request, "image-gen", per_ip=(30, 3600)) is None
+        # Three caps, all counted only when a new picture is really about to be drawn: per visitor (30/hour),
+        # per account (IMAGE_PER_ACCOUNT_DAILY, default 40/day) and for the whole service (IMAGE_DAILY_CAP, default 500/day).
+        allow_new = (
+            ratelimit.enforce(request, "image-gen", per_ip=(30, 3600)) is None
+            and ratelimit.hit(f"image-gen:acct:{account['id']}", int(os.getenv("IMAGE_PER_ACCOUNT_DAILY", "40")), 86400)
+            and ratelimit.hit("image-gen:global", int(os.getenv("IMAGE_DAILY_CAP", "500")), 86400)
+        )
         png, drawn_now = card_for_ex(word, language, english_word, allow_new, is_sentence, redraw == "1", hint[:200] if redraw == "1" else "")
         if png:
             card = {"label": word, "image_bytes": png, "match_type": "ai_generated", "pair": False}
@@ -963,6 +977,10 @@ def auth_signup(req: SignupRequest, request: Request):
         get_account_by_mobile, normalize_mobile,
     )
 
+    # Every new account starts a free trial, so cap how many one visitor can start (a school may share an IP).
+    if (blocked := ratelimit.enforce(request, "signup", per_ip=(30, 3600))):
+        return blocked
+
     name = req.name.strip()
     email = req.email.strip().lower()
     password = req.password
@@ -1163,8 +1181,9 @@ def auth_login(req: LoginRequest, request: Request):
 
 
 @app.post("/auth/profile")
-def auth_update_profile(req: ProfileUpdateRequest):
+def auth_update_profile(req: ProfileUpdateRequest, account: dict = Depends(require_login)):
     from app.services.auth import update_account_profile
+    require_owner(account, req.account_id)
     try:
         updated = update_account_profile(req.account_id, character=req.character, language=req.language)
         return {"success": True, "profile": updated}
@@ -1174,9 +1193,14 @@ def auth_update_profile(req: ProfileUpdateRequest):
 
 
 @app.post("/auth/change-email")
-def auth_change_email(req: ChangeEmailRequest):
+def auth_change_email(req: ChangeEmailRequest, request: Request, account: dict = Depends(require_login)):
     from app.services.auth import change_email
     from app.services.email_otp import issue_otp
+
+    require_owner(account, req.account_id)
+    # This checks the password, so it must not be a free place to guess one.
+    if (blocked := ratelimit.enforce(request, "change-email", account["id"], per_id=(8, 600))):
+        return blocked
 
     success, error, account = change_email(req.account_id, req.new_email, req.password)
     if not success:
@@ -1191,8 +1215,12 @@ def auth_change_email(req: ChangeEmailRequest):
 
 
 @app.post("/auth/delete-account")
-def auth_delete_account(req: DeleteAccountRequest):
+def auth_delete_account(req: DeleteAccountRequest, request: Request, account: dict = Depends(require_login)):
     from app.services.auth import delete_account
+
+    require_owner(account, req.account_id)
+    if (blocked := ratelimit.enforce(request, "delete-account", account["id"], per_id=(8, 600))):
+        return blocked
 
     success, error = delete_account(req.account_id, req.password)
     if not success:
