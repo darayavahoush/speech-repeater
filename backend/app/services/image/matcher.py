@@ -804,6 +804,21 @@ def _color_swatch_bytes(color_name: str):
     return buf.tobytes()
 
 
+_SURE_MATCHES = {"exact", "fuzzy", "arasaac", "openmoji"}
+
+
+def is_colour_noun(phrase: str) -> bool:
+    """True for exactly "<colour> <noun>" (e.g. "yellow dog") when the library has a reliable picture of the noun.
+    Such a phrase is shown as a colour swatch beside the plain noun, with no new picture drawn."""
+    words = phrase.lower().strip().split()
+    if len(words) != 2 or words[0] not in COLORS or words[1] in COLORS:
+        return False
+    try:
+        return find_image(words[1]).get("match_type") in _SURE_MATCHES
+    except Exception:
+        return False
+
+
 def get_image_for_phrase(phrase: str) -> dict:
     kw = extract_key_words(phrase)
     color = kw["color"]

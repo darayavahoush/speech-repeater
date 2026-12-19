@@ -28,7 +28,7 @@ from app.services.phoneme.drill import (
 from app.services.audio.processor import analyse_audio
 from app.services.evaluation.scorer import build_attempt_result, compute_composite
 from app.services.voice.tts import speak_word, speak, speak_intro
-from app.services.image.matcher import get_image_for_phrase
+from app.services.image.matcher import get_image_for_phrase, is_colour_noun
 from app.services.chat_cache import find_cached_answer, store_answer
 from app.services.phoneme.translations import STATIC_TRANSLATIONS
 from pydantic import BaseModel
@@ -582,7 +582,8 @@ def _picture_plan(word, language, is_sentence, curated, redraw=False):
         image_result = {"found": True, "image_bytes": saved, "matched_word": word, "images": [card]}
         trusted = True
     else:
-        if not is_sentence:
+        # A colour and a noun ("yellow dog") is not a sentence: it gets a swatch beside the plain picture, free and instant.
+        if not is_sentence or is_colour_noun(english_word):
             image_result = get_image_for_phrase(english_word)
         trusted = any(img.get("match_type") not in UNTRUSTED_MATCHES for img in image_result.get("images", []))
     if redraw:
