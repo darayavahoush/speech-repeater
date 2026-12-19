@@ -3,6 +3,7 @@ import { getTheme, getSurface } from "../utils/themes";
 import Spinner from "./Spinner";
 import { t } from "../utils/i18n";
 import { API_BASE } from "../utils/config";
+import { authFetch } from "../utils/api";
 
 const BACKEND_URL = API_BASE;
 const RANGE_OPTIONS = [7, 30, 90];
@@ -15,7 +16,7 @@ export default function ProgressScreen({ childId, character, language = "english
 
   useEffect(() => {
     setLoading(true);
-    fetch(`${BACKEND_URL}/progress/${childId}?days=${days}`)
+    authFetch(`${BACKEND_URL}/progress/${childId}?days=${days}`, childId)
       .then((res) => res.json())
       .then((data) => { if (data.success) setProgress(data); })
       .catch(() => {})

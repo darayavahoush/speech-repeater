@@ -15,6 +15,13 @@ export async function scoringFetch(url, options = {}) {
   return res;
 }
 
+// Calls that need the signed-in account (progress) carry that account's session token.
+// Unlike scoringFetch, a refusal here is just "no data": it does not pop the paywall or sign-in screen.
+export function authFetch(url, accountId, options = {}) {
+  const token = getSession(accountId);
+  return fetch(url, { ...options, headers: { ...(options.headers || {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
+}
+
 export async function inputWord({ text, audio, character = "BOLT", language = "english", mood = "instruction", curated = false, redraw = false, hint = "" }) {
   const form = new FormData();
   if (text) form.append("text", text);

@@ -5,6 +5,7 @@ import { LANGUAGES, t } from "../utils/i18n";
 import { getTheme } from "../utils/themes";
 import { API_BASE } from "../utils/config";
 import "../sidebar.css";
+import { authFetch } from "../utils/api";
 
 const BACKEND_URL = API_BASE;
 
@@ -21,7 +22,7 @@ export default function Sidebar({ character, language, currentScreen, onSwitchCh
 
   useEffect(() => {
     if (!childId) return;
-    fetch(`${BACKEND_URL}/progress/${childId}?days=7`)
+    authFetch(`${BACKEND_URL}/progress/${childId}?days=7`, childId)
       .then((res) => res.json())
       .then((data) => { if (data.success) setStreak(data.streak); })
       .catch(() => {});

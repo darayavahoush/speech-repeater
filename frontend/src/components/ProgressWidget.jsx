@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { getSurface } from "../utils/themes";
 import { API_BASE } from "../utils/config";
+import { authFetch } from "../utils/api";
 
 const BACKEND_URL = API_BASE;
 
@@ -9,7 +10,7 @@ export default function ProgressWidget({ childId, theme, darkMode, onOpenFull })
 
   useEffect(() => {
     if (!childId) return;
-    fetch(`${BACKEND_URL}/progress/${childId}?days=7`)
+    authFetch(`${BACKEND_URL}/progress/${childId}?days=7`, childId)
       .then((res) => res.json())
       .then((data) => { if (data.success) setProgress(data); })
       .catch(() => {});

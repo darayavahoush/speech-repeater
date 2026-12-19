@@ -31,10 +31,11 @@ from app.services.voice.tts import speak_word, speak, speak_intro
 from app.services.image.matcher import get_image_for_phrase, is_colour_noun
 from app.services.chat_cache import find_cached_answer, store_answer
 from app.services.phoneme.translations import STATIC_TRANSLATIONS
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from app.services.session import make_session_token
 from app.services import ratelimit
-from app.services.access import require_access, has_consent, CONSENT_VERSION
+from app.services.access import require_access, require_login, has_consent, CONSENT_VERSION
+from app.services.guards import resolve_child_id, require_owner, check_upload_size, parse_origins, MAX_BODY_BYTES
 from app.services import azure_speech
 from app.services.image.generator import card_for_ex, saved_card
 
@@ -52,12 +53,34 @@ def _init_billing_schema():
     except Exception as e:
         print(f"Billing schema check skipped/failed: {e}")
 
+# CORS_ORIGINS="https://vaakify.manaslearning.com" limits browsers to our own site. Unset keeps the old "any site".
+_CORS_ORIGINS = parse_origins(os.getenv("CORS_ORIGINS"))
+if _CORS_ORIGINS == ["*"]:
+    print("WARNING: CORS_ORIGINS is not set, so any website can call this API from a browser.", flush=True)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_CORS_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def _limit_body_size(request, call_next):
+    """Refuse oversized uploads up front, before any of the body is read."""
+    try:
+        declared = int(request.headers.get("content-length", "0"))
+    except ValueError:
+        declared = 0
+    if declared > MAX_BODY_BYTES:
+        return JSONResponse(status_code=413, content={"error": "That upload is too large."})
+    return await call_next(request)
+
+
+def _limited(request, name, n, window=3600):
+    """Per-visitor backstop for the public endpoints that cost CPU or call outside services.
+    Returns a 429 response to send back, or None. The numbers are generous: a classroom can share one IP."""
+    return ratelimit.enforce(request, name, per_ip=(n, window))
 
 # Browsers report Content-Security-Policy violations here while the frontend policy is in report-only mode.
 @app.post("/csp-report")
@@ -331,17 +354,22 @@ CHAR_VOICES = {
 }
 
 @app.get("/speak/intro/{character}")
-def speak_intro_endpoint(character: str):
+def speak_intro_endpoint(request: Request, character: str):
+    if (blocked := _limited(request, "speak", 900)):
+        return blocked
     audio_bytes = speak_intro(character)
     return Response(content=audio_bytes, media_type="audio/wav")
 
 
 @app.post("/translate")
 def translate_word(
-    text: str = Form(...),
+    request: Request,
+    text: str = Form(..., max_length=200),
     target_language: str = Form(default="hindi"),
 ):
     """Translate an English word to the target language."""
+    if (blocked := _limited(request, "translate", 300)):
+        return blocked
     if target_language not in ("hindi", "kannada"):
         return {"translated": text}
     translated = translate_to_language(text, target_language)
@@ -353,12 +381,15 @@ def get_characters_endpoint():
 
 @app.post("/speak/word")
 def speak_word_endpoint(
-    word: str = Form(...),
+    request: Request,
+    word: str = Form(..., max_length=200),
     speed: float = Form(default=1.0),
     character: str = Form(default="BOLT"),
     language: str = Form(default="english")
 ):
     """Pronounce a word using the selected character's voice."""
+    if (blocked := _limited(request, "speak", 900)):
+        return blocked
     from app.services.voice.tts import speak_word
     audio_bytes = speak_word(word, speed=speed, character=character, language=language)
     return Response(content=audio_bytes, media_type="audio/wav")
@@ -367,53 +398,42 @@ def speak_word_endpoint(
 
 @app.get("/speak/phoneme/{phoneme}")
 def speak_phoneme_endpoint(
+    request: Request,
     phoneme: str,
     character: str = "BOLT",
     speed: float = 1.0,
     language: str = "english",
 ):
     """Isolated phoneme sound, for click-and-hear phoneme practice."""
+    if (blocked := _limited(request, "speak", 900)):
+        return blocked
     from app.services.voice.tts import speak_phoneme
     audio_bytes = speak_phoneme(phoneme, character=character, speed=speed, language=language)
     return Response(content=audio_bytes, media_type="audio/wav")
 
-
-@app.get("/debug/voice/{character}")
-def debug_voice(character: str):
-    from app.services.voice.tts import _render, CHARACTERS
-    import traceback
-    try:
-        cfg = CHARACTERS.get(character.upper(), CHARACTERS["BOLT"])
-        audio = _render("Hello I am a test", cfg["voice"], 1.0, cfg["ffmpeg"])
-        return {"success": True, "bytes": len(audio), "character": character}
-    except Exception as e:
-        return {"success": False, "error": str(e), "trace": traceback.format_exc()}
-
-@app.get("/debug/ffmpeg")
-def debug_ffmpeg():
-    import subprocess
-    try:
-        result = subprocess.run(["ffmpeg", "-version"], capture_output=True, text=True)
-        return {"ffmpeg": result.stdout[:300], "available": True}
-    except Exception as e:
-        return {"ffmpeg": str(e), "available": False}
 
 @app.get("/")
 def root():
     return {"status": "VaakSiddhi Autism backend running", "version": "1.0.0"}
 
 @app.post("/phonemes")
-def phonemes(word: str = Form(...), language: str = Form(default="english")):
+def phonemes(request: Request, word: str = Form(..., max_length=200), language: str = Form(default="english")):
+    if (blocked := _limited(request, "phonemes", 600)):
+        return blocked
     phones = get_phonemes(word, language)
     return {"word": word, "phonemes": phones, "language": language}
 
 @app.post("/speak")
-def speak_endpoint(text: str = Form(...), character: str = Form(default="BOLT"), mood: str = Form(default="default"), speed: float = Form(default=1.0), language: str = Form(default="english")):
+def speak_endpoint(request: Request, text: str = Form(..., max_length=500), character: str = Form(default="BOLT"), mood: str = Form(default="default"), speed: float = Form(default=1.0), language: str = Form(default="english")):
+    if (blocked := _limited(request, "speak", 900)):
+        return blocked
     audio_bytes = speak(text, character, mood, speed, language=language)
     return Response(content=audio_bytes, media_type="audio/wav")
 
 @app.post("/image")
-def image_endpoint(phrase: str = Form(...)):
+def image_endpoint(request: Request, phrase: str = Form(..., max_length=200)):
+    if (blocked := _limited(request, "image-lookup", 300)):
+        return blocked
     result = get_image_for_phrase(phrase)
     if not result["found"]:
         return {"found": False, "phrase": phrase}
@@ -429,8 +449,9 @@ def image_endpoint(phrase: str = Form(...)):
         ]
     }
 
-@app.post("/compare", dependencies=[Depends(require_access)])
+@app.post("/compare")
 def compare(
+    account: dict = Depends(require_access),
     audio: UploadFile = File(...),
     target_word: str = Form(...),
     language: str = Form(default="english"),
@@ -441,7 +462,8 @@ def compare(
     character: str = Form(default="BOLT"),
 ):
     session_id = session_id or str(uuid.uuid4())
-    child_id = child_id or "anonymous"
+    child_id = resolve_child_id(account, child_id)
+    check_upload_size(audio)
 
     import subprocess
     raw = tempfile.NamedTemporaryFile(delete=False, suffix=".webm")
@@ -509,9 +531,10 @@ def compare(
             os.unlink(clean_path)
 
 
-@app.post("/evaluate-sentence", dependencies=[Depends(require_access)])
+@app.post("/evaluate-sentence")
 def evaluate_sentence(
     request: Request,
+    account: dict = Depends(require_access),
     audio: UploadFile = File(...),
     target_word: str = Form(...),
     language: str = Form(default="english"),
@@ -521,6 +544,8 @@ def evaluate_sentence(
     blocked = ratelimit.enforce(request, "sentence", per_ip=(120, 3600))
     if blocked:
         return blocked
+    child_id = resolve_child_id(account, child_id)
+    check_upload_size(audio)
     if not azure_speech.configured():
         return JSONResponse(status_code=503, content={"error": "Sentence scoring is not set up yet."})
     try:
@@ -534,7 +559,7 @@ def evaluate_sentence(
     result = azure_speech.sentence_result(best)
     try:
         from app.services.progress import log_attempt
-        log_attempt(child_id or "anonymous", target_word[:200], language, character, result["composite_score"])
+        log_attempt(child_id, target_word[:200], language, character, result["composite_score"])
     except Exception as e:
         print(f"Progress log error: {e}")
     return result
@@ -596,12 +621,14 @@ def _picture_plan(word, language, is_sentence, curated, redraw=False):
 @app.post("/picture-plan")
 def picture_plan(
     request: Request,
-    text: str = Form(...),
+    text: str = Form(..., max_length=500),
     language: str = Form(default="english"),
     curated: str = Form(default=""),
 ):
     """Tells the app, before the slow part, whether a new picture will be drawn, so the drawing scene only
     appears when one really is. The lookup it does is kept for the /input-word call that follows."""
+    if _limited(request, "picture-plan", 600):
+        return {"will_draw": False}
     word = text.strip().lower()[:200]
     is_sentence = len(word.split()) > 1
     word, rejected = _check_typed_word(request, text, word, language, is_sentence, "")
@@ -617,7 +644,7 @@ def picture_plan(
 @app.post("/input-word")
 def input_word(
     request: Request,
-    text: str = Form(default=None),
+    text: str = Form(default=None, max_length=500),
     audio: UploadFile = File(default=None),
     language: str = Form(default="english"),
     character: str = Form(default="BOLT"),
@@ -630,6 +657,10 @@ def input_word(
     Therapist inputs a word — either as text or voice.
     Returns: phonemes + character audio + image.
     """
+    if (blocked := _limited(request, "input-word", 600)):
+        return blocked
+    if audio:
+        check_upload_size(audio)
     # Step 1: get the word
     if text:
         word = text.strip().lower()
@@ -691,8 +722,10 @@ def input_word(
 
 
 @app.get("/progress/{child_id}")
-def get_child_progress(child_id: str, days: int = 30):
+def get_child_progress(child_id: str, days: int = 30, account: dict = Depends(require_login)):
     from app.services.progress import get_progress
+    require_owner(account, child_id)
+    days = max(1, min(days, 365))
     try:
         return {"success": True, **get_progress(child_id, days)}
     except Exception as e:
@@ -700,8 +733,9 @@ def get_child_progress(child_id: str, days: int = 30):
         return {"success": False, "error": "Could not load progress right now."}
 
 
-@app.post("/evaluate", dependencies=[Depends(require_access)])
+@app.post("/evaluate")
 def evaluate(
+    account: dict = Depends(require_access),
     audio: UploadFile = File(...),
     target_word: str = Form(...),
     language: str = Form(default="english"),
@@ -719,7 +753,8 @@ def evaluate(
     """
     import json
     session_id = session_id or str(uuid.uuid4())
-    child_id = child_id or "anonymous"
+    child_id = resolve_child_id(account, child_id)
+    check_upload_size(audio)
     history = json.loads(attempt_history)
 
     import subprocess
@@ -849,7 +884,7 @@ Use the following knowledge about the app and speech therapy to answer accuratel
 """
 
 class ChatRequest(BaseModel):
-    message: str
+    message: str = Field(max_length=500)
     character: str = "BOLT"
     language: str = "english"
 
@@ -1706,8 +1741,11 @@ def auth_reset_password(req: ResetPasswordRequest, request: Request):
 
 
 @app.get("/progress/{child_id}/history")
-def get_child_progress_history(child_id: str, days: int = 30, limit: int = 200):
+def get_child_progress_history(child_id: str, days: int = 30, limit: int = 200, account: dict = Depends(require_login)):
     from app.services.progress import get_word_history
+    require_owner(account, child_id)
+    days = max(1, min(days, 365))
+    limit = max(1, min(limit, 500))
     try:
         return {"success": True, "attempts": get_word_history(child_id, days, limit)}
     except Exception as e:
@@ -1722,7 +1760,9 @@ FALLBACK_REPLIES = {
 }
 
 @app.post("/chat")
-def chat(req: ChatRequest):
+def chat(request: Request, req: ChatRequest):
+    if (blocked := _limited(request, "chat", 120)):
+        return blocked
     cached = find_cached_answer(req.message)
     if cached:
         return {"reply": cached, "matched": True}
@@ -1732,8 +1772,10 @@ def chat(req: ChatRequest):
 
 
 @app.get("/phoneme-card/{phoneme}")
-def phoneme_card(phoneme: str, language: str = "english"):
+def phoneme_card(request: Request, phoneme: str, language: str = "english"):
     """Get the phoneme card with SVG mouth diagram and tip."""
+    if (blocked := _limited(request, "phoneme-card", 600)):
+        return blocked
     card = get_phoneme_card(phoneme.upper())
     if not card:
         return {"error": f"Phoneme {phoneme} not found"}
@@ -1750,8 +1792,9 @@ def phoneme_card(phoneme: str, language: str = "english"):
 
 @app.post("/playback-compare")
 def playback_compare(
+    request: Request,
     child_audio: UploadFile = File(...),
-    target_word: str = Form(...),
+    target_word: str = Form(..., max_length=200),
     character: str = Form(default="BOLT"),
     language: str = Form(default="english"),
 ):
@@ -1759,6 +1802,9 @@ def playback_compare(
     Returns both the child recording and character audio
     so the child can compare them side by side.
     """
+    if (blocked := _limited(request, "playback", 120)):
+        return blocked
+    check_upload_size(child_audio)
     child_bytes = child_audio.file.read()
     character_text = f"{target_word}"
     character_audio = speak(character_text, character, "instruction")
