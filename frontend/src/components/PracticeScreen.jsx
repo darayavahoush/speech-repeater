@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { CHARACTERS } from "../assets/characters";
 import WaitingStage from "./WaitingStage";
+import ZoomImage from "./ZoomImage";
+import DrawingOverlay from "./DrawingOverlay";
+import { startJob, sendToBackground, finishJob, getJobs, useDrawJobs } from "../utils/drawJobs";
 import CharacterBackdrop from "./CharacterBackdrop";
 import CharacterDock from "./CharacterDock";
 import { useAudio } from "../hooks/useAudio";
@@ -182,18 +185,28 @@ export default function PracticeScreen({ character, language = "english", wordDa
   const [redrawOpen, setRedrawOpen] = useState(false);
   const [redrawHint, setRedrawHint] = useState("");
   const [redrawCount, setRedrawCount] = useState(0);
+  const [redrawJobId, setRedrawJobId] = useState(null);
   const REDRAW_MAX = 3; // each redraw is a paid image call, so only a few per word
   const REDRAW = {
     english: ["Wrong picture?", "What should it show? (optional)", "Draw it", "Drawing…", "Cancel", "e.g. a girl closing her eyes"],
     hindi: ["गलत तस्वीर?", "इसमें क्या दिखना चाहिए? (वैकल्पिक)", "बनाओ", "बना रहे हैं…", "रद्द करें", "जैसे: आँखें बंद करती लड़की"],
     kannada: ["ತಪ್ಪು ಚಿತ್ರ?", "ಇದರಲ್ಲಿ ಏನು ತೋರಿಸಬೇಕು? (ಐಚ್ಛಿಕ)", "ಬಿಡಿಸಿ", "ಬಿಡಿಸುತ್ತಿದ್ದೇವೆ…", "ರದ್ದು", "ಉದಾ: ಕಣ್ಣು ಮುಚ್ಚುತ್ತಿರುವ ಹುಡುಗಿ"],
   }[language] || ["Wrong picture?", "What should it show? (optional)", "Draw it", "Drawing…", "Cancel", "e.g. a girl closing her eyes"];
+  const redrawJob = useDrawJobs().find((j) => j.id === redrawJobId);
   const doRedraw = async () => {
     setRedrawing(true);
-    try {
-      if (await onRedraw(redrawHint.trim())) { setRedrawCount((n) => n + 1); setRedrawOpen(false); setRedrawHint(""); }
-    } catch (e) { console.error(e); } finally { setRedrawing(false); }
+    const hint = redrawHint.trim();
+    const { id, promise } = startJob({ kind: "redraw", label: wordData?.word || "", run: () => onRedraw(hint) });
+    setRedrawJobId(id);
+    let ok = false;
+    try { ok = !!(await promise); } catch (e) { console.error(e); }
+    setRedrawing(false);
+    if (ok) { setRedrawCount((n) => n + 1); setRedrawOpen(false); setRedrawHint(""); }
+    if (getJobs().find((j) => j.id === id)?.background) return; // announced by a toast instead
+    if (ok) { finishJob(id); setRedrawJobId(null); } // on failure the card stays and says so
   };
+  const redrawToBackground = () => { sendToBackground(redrawJobId); setRedrawJobId(null); setRedrawOpen(false); };
+  const redrawClose = () => { finishJob(redrawJobId); setRedrawJobId(null); };
   const sentencePics = wordData?.is_sentence
     ? (curatedFor(wordData.word)?.pics || sentencePictures(wordData.english_word || wordData.word))
     : [];
@@ -201,6 +214,10 @@ export default function PracticeScreen({ character, language = "english", wordDa
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "12px 14px", position: "relative" }}>
+      {redrawJob && (
+        <DrawingOverlay language={language} buddyName={char.name} accent={th.accent} kind="redraw" startedAt={redrawJob.startedAt}
+          failed={redrawJob.status === "error"} onBackground={redrawToBackground} onClose={redrawClose} />
+      )}
       <CharacterBackdrop character={character || "BOLT"} />
       <div style={{ width: "100%", maxWidth: "980px", display: "flex", flexDirection: "column", alignItems: "center", gap: "16px", position: "relative", zIndex: 1 }}>
       <h1 className="sr-only">{wordData?.word}</h1>
@@ -228,24 +245,24 @@ export default function PracticeScreen({ character, language = "english", wordDa
                   {current?.pair ? (
                     <>
                       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
-                        <img src={"data:image/png;base64," + current.image_base64} alt={current.label_1} style={{ width: "120px", height: "120px", objectFit: "contain", borderRadius: "12px" }} />
+                        <ZoomImage language={language} src={"data:image/png;base64," + current.image_base64} alt={current.label_1} style={{ width: "120px", height: "120px", objectFit: "contain", borderRadius: "12px" }} />
                         <span style={{ color: th.sub, fontSize: "0.84rem", fontWeight: 600, textTransform: "capitalize", fontFamily: "Nunito, sans-serif" }}>{language === "english" ? current.label_1 : ""}</span>
                       </div>
                       <span style={{ color: th.ink, fontSize: "1.4rem", fontWeight: 800 }}>+</span>
                       {current.image_base64_2 && (
                         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
-                          <img src={"data:image/png;base64," + current.image_base64_2} alt={current.label_2} style={{ width: "120px", height: "120px", objectFit: "contain", borderRadius: "12px" }} />
+                          <ZoomImage language={language} src={"data:image/png;base64," + current.image_base64_2} alt={current.label_2} style={{ width: "120px", height: "120px", objectFit: "contain", borderRadius: "12px" }} />
                           <span style={{ color: th.sub, fontSize: "0.84rem", fontWeight: 600, textTransform: "capitalize", fontFamily: "Nunito, sans-serif" }}>{language === "english" ? current.label_2 : ""}</span>
                         </div>
                       )}
                     </>
                   ) : current ? (
-                    <img src={"data:image/png;base64," + current.image_base64} alt={current.label} style={{ width: "clamp(120px, 21dvh, 220px)", height: "clamp(120px, 21dvh, 220px)", objectFit: "contain", borderRadius: "16px" }} />
+                    <ZoomImage language={language} src={"data:image/png;base64," + current.image_base64} alt={current.label} style={{ width: "clamp(120px, 21dvh, 220px)", height: "clamp(120px, 21dvh, 220px)", objectFit: "contain", borderRadius: "16px" }} />
                   ) : sentencePics.length > 0 ? (
                     <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", justifyContent: "center", alignItems: "flex-end" }}>
                       {sentencePics.map((p) => (
                         <div key={p.id} style={{ background: "#fff", borderRadius: "18px", padding: "6px", boxShadow: `0 3px 12px ${th.accent}33` }}>
-                          <img src={`/pictograms/${p.id}.png`} alt={p.word} style={{ width: sentencePics.length > 2 ? "clamp(72px, 12dvh, 110px)" : "clamp(96px, 17dvh, 150px)", aspectRatio: "1", objectFit: "contain", display: "block" }} />
+                          <ZoomImage language={language} src={`/pictograms/${p.id}.png`} alt={p.word} style={{ width: sentencePics.length > 2 ? "clamp(72px, 12dvh, 110px)" : "clamp(96px, 17dvh, 150px)", aspectRatio: "1", objectFit: "contain", display: "block" }} />
                         </div>
                       ))}
                     </div>

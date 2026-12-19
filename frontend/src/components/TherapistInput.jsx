@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CHARACTERS } from "../assets/characters";
 import CharacterBackdrop from "./CharacterBackdrop";
 import { useAudio } from "../hooks/useAudio";
@@ -9,6 +9,7 @@ import WordPicker from "./WordPicker";
 import CharacterDock from "./CharacterDock";
 import { getTheme, getSurface } from "../utils/themes";
 import DrawingOverlay from "./DrawingOverlay";
+import { startJob, sendToBackground, finishJob, getJobs, useDrawJobs } from "../utils/drawJobs";
 import { curatedFor, bankChips } from "../utils/sentenceBank";
 
 // i18n labels carry leading emoji; this screen uses plain text instead
@@ -30,7 +31,9 @@ export default function TherapistInput({ character, language = "english", onWord
   const [mode, setMode] = useState("text");
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
-  const [slow, setSlow] = useState(false);       // the request is taking long enough that a picture is probably being drawn
+  const [watchId, setWatchId] = useState(null); // the drawing job whose waiting card is on screen
+  const mounted = useRef(true);
+  const job = useDrawJobs().find((j) => j.id === watchId);
   const [pending, setPending] = useState(null);  // the finished result, held while the reveal plays
   const [notFound, setNotFound] = useState(null); // {word, suggestions, rejected} when the typed word is not in the dictionary
   const [showTranslate, setShowTranslate] = useState(false);
@@ -43,6 +46,7 @@ export default function TherapistInput({ character, language = "english", onWord
   const canSubmit = mode === "voice" ? !!audioBlob : mode === "sentence" ? text.trim().split(/\s+/).length > 1 : !!text.trim();
   const th = getTheme(character, darkMode);
 
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   useEffect(() => { document.body.style.background = th.bg; document.body.style.transition = "background 0.5s ease"; }, [th.bg]);
 
   // `override` is a suggested spelling the teacher tapped; the submit button passes a click event, which is ignored.
@@ -51,36 +55,65 @@ export default function TherapistInput({ character, language = "english", onWord
     const sendText = mode !== "voice" || typeof override === "string"; // a tapped suggestion is text, even after recording
     setNotFound(null);
     setLoading(true);
-    let handedOver = false;
+    let timer;
+    let cardShown = false; // is the waiting card up for this request?
     try {
       const curated = sendText && !!curatedFor(typed);
-      // The drawing scene is only for a picture that really is being drawn, so ask first. Anything else
+      // The drawing card is only for a picture that really is being drawn, so ask first. Anything else
       // (a saved picture, a library picture, a word that is not a word) just shows the normal loading button.
-      if (sendText && await pictureWillDraw({ text: typed, language, curated })) setSlow(true);
-      const result = await inputWord({
-        text: sendText ? typed : null,
-        audio: sendText ? null : audioBlob,
-        character, language, mood: "instruction", curated,
+      // A spoken word has no text yet, so there the card only appears if it is still going after 8 seconds.
+      const willDraw = sendText ? await pictureWillDraw({ text: typed, language, curated }) : false;
+      const { id, promise } = startJob({
+        kind: "new",
+        label: sendText ? typed.trim().toLowerCase() : "…",
+        run: () => inputWord({ text: sendText ? typed : null, audio: sendText ? null : audioBlob, character, language, mood: "instruction", curated }),
       });
-      if (result?.word_not_found) {
+      if (willDraw) { cardShown = true; setWatchId(id); }
+      else if (!sendText) timer = setTimeout(() => { if (mounted.current) { cardShown = true; setWatchId((cur) => cur ?? id); } }, 8000);
+      const result = await promise;
+      clearTimeout(timer);
+      if (getJobs().find((j) => j.id === id)?.background) return; // the teacher moved on: a toast announces it
+      if (!result || result.error || (!result.word && !result.word_not_found)) {
+        // Nothing came back. The waiting card, if it is up, says so; otherwise there is nothing to say.
+        if (!cardShown || !mounted.current) { finishJob(id); if (mounted.current) setWatchId(null); }
+        return;
+      }
+      finishJob(id);
+      if (!mounted.current) return;
+      setWatchId(null);
+      if (result.word_not_found) {
         setNotFound({ word: result.word, suggestions: result.suggestions || [], rejected: false });
-      } else if (result?.image_generated && result.image_base64) {
-        handedOver = true;
+      } else if (result.image_generated && result.image_base64) {
         setPending(result); // the overlay reveals the picture, then hands the word over
       } else {
         onWordReady(result);
       }
     } catch (err) { console.error(err); } finally {
-      setLoading(false);
-      if (!handedOver) setSlow(false);
+      clearTimeout(timer);
+      if (mounted.current) setLoading(false);
     }
   };
 
   const finishReveal = () => {
     const r = pending;
     setPending(null);
-    setSlow(false);
     if (r) onWordReady(r);
+  };
+
+  // The teacher leaves the waiting card: the picture keeps drawing and a toast says when the word is ready.
+  const goBackground = () => {
+    if (watchId === null) return;
+    sendToBackground(watchId);
+    setWatchId(null);
+    setLoading(false);
+    setText("");
+    reset();
+  };
+
+  const closeFailed = () => {
+    if (watchId !== null) finishJob(watchId);
+    setWatchId(null);
+    setLoading(false);
   };
 
   const handleTranslate = async () => {
@@ -116,12 +149,17 @@ export default function TherapistInput({ character, language = "english", onWord
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "12px 14px", position: "relative" }}>
-      {(slow || pending) && (
+      {(job || pending) && (
         <DrawingOverlay
           language={language}
           buddyName={char.name}
           accent={th.accent}
+          kind="new"
+          startedAt={job?.startedAt}
+          failed={!pending && job?.status === "error"}
           image={pending ? `data:image/png;base64,${pending.image_base64}` : null}
+          onBackground={goBackground}
+          onClose={closeFailed}
           onDone={finishReveal}
         />
       )}

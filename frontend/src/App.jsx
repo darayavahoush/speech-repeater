@@ -26,6 +26,7 @@ import { inputWord, translateWord } from "./utils/api";
 import { t as tr, setEnglishInstructions, setShownLanguage } from "./utils/i18n";
 import { API_BASE } from "./utils/config";
 import WhoIsContinuing from "./components/WhoIsContinuing";
+import DrawToasts from "./components/DrawToasts";
 const CompleteProfile = lazy(() => import("./components/CompleteProfile"));
 import { getAccounts, rememberAccount, forgetAccount, saveSession, getSession, clearSession, setLastActive, getLastActive, clearLastActive } from "./utils/accounts";
 
@@ -660,8 +661,10 @@ function AppInner() {
       {screen === SCREENS.PRACTICE && (
         <PracticeScreen
           onRedraw={async (hint) => {
-            const d = await inputWord({ text: wordData.word, character, language, redraw: true, hint });
-            if (d?.image_base64) setWordData((w) => ({ ...w, image_base64: d.image_base64, images: d.images }));
+            const word = wordData.word;
+            const d = await inputWord({ text: word, character, language, redraw: true, hint });
+            // The picture may arrive after the teacher moved on, so only swap it into the same word.
+            if (d?.image_base64) setWordData((w) => (w && w.word === word ? { ...w, image_base64: d.image_base64, images: d.images } : w));
             return !!d?.image_base64;
           }}
           character={character}
@@ -757,6 +760,7 @@ function AppInner() {
         onOpenPaywall={() => setScreen(SCREENS.PAYWALL)}
         onLogout={handleLogout}
       />
+      <DrawToasts language={language} onPractise={handleWordReady} />
       {showTutorial && <Tutorial language={language} onClose={handleTutorialClose} onSkip={handleTutorialSkip} darkMode={darkMode} />}
       {showSpotlight && SCREEN_HINTS[screen] && (
         <SpotlightHint language={language} steps={SCREEN_HINTS[screen]} onComplete={handleSpotlightComplete} onSkip={handleSpotlightSkip} darkMode={darkMode} />
