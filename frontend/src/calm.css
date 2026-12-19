@@ -26,6 +26,7 @@ html[data-calm] .rs-ph:hover, html[data-calm] .dock-trigger:hover .dock-avatar, 
 html[data-calm] .fx-spot::before { display: none; }
 html[data-calm] .rs-confetti, html[data-calm] .confetti, html[data-calm] .rs-spark, html[data-calm] .rs-glow { display: none; }
 html[data-calm] #root > div::before, html[data-calm] #root > div::after { transform: none; will-change: auto; }
+html[data-calm] .hp-ring, html[data-calm] .hp-wave, html[data-calm] .cast { translate: none; will-change: auto; }
 /* the lilac chaser needs motion to work; in calm mode show a quiet ring instead */
 html[data-calm] .chaser i { opacity: 0.55; }
 

@@ -1,10 +1,22 @@
-/* ── Parallax depth layers ──
-   Every top-level screen gets two fixed layers that sit above its own background
-   but behind its content: a far layer of soft glows and a near layer of rings and dots.
-   They shift with --px / --py (cursor or tilt, -1..1) and --sy-* (scroll), set by utils/parallax.js.
-   Colours follow the chosen character through --mc-a / --mc-b (set by the cursor). */
+/* ── Parallax depth ──
+   Four planes, back to front. Every top-level screen gets the first two as fixed layers that
+   sit above its own background but behind its content; the last two are the hero pieces.
+
+     far    soft glows and bokeh      moves the most, with the cursor
+     near   sparkles, rings, dots,    moves a little, with the cursor
+            tiny sound-wave bars
+     (content stays put: it is the reference plane)
+     mid    hero ring and sound wave  nudges against the cursor
+     front  the character cast        moves most against the cursor
+
+   Layers behind the content slide one way and the characters in front slide the other way,
+   which is what makes it read as depth. --px / --py (cursor or tilt, -1..1) and --sy-* (scroll)
+   are set by utils/parallax.js. Colours follow the chosen character through --mc-a / --mc-b. */
 :root {
   --px: 0; --py: 0; --sy-far: 0px; --sy-near: 0px;
+  /* tile sizes: parallax.js reads these to wrap scrolling, so change them here only */
+  --px-far-tile: 640;
+  --px-near-tile: 600;
   --px-a: var(--mc-a, #F5C04A);
   --px-b: var(--mc-b, #E8825A);
 }
@@ -15,6 +27,7 @@
 #root > div::after {
   content: "";
   position: fixed;
+  /* wide enough to cover one full scroll wrap (a tile) plus the cursor shift */
   top: -700px; right: -700px; bottom: -700px; left: -700px;
   z-index: -1;
   pointer-events: none;
@@ -22,29 +35,50 @@
   background-repeat: repeat;
 }
 
-/* far layer: big soft glows, slow */
+/* far plane: big soft glows and a few out-of-focus discs */
 #root > div::before {
-  background-size: 640px 640px;
+  background-size: calc(var(--px-far-tile) * 1px) calc(var(--px-far-tile) * 1px);
   background-image:
-    radial-gradient(circle at 28% 28%, color-mix(in srgb, var(--px-a) 30%, transparent) 0, transparent 170px),
-    radial-gradient(circle at 72% 70%, color-mix(in srgb, var(--px-b) 26%, transparent) 0, transparent 170px),
-    radial-gradient(circle at 74% 24%, color-mix(in srgb, var(--px-a) 18%, transparent) 0, transparent 120px);
-  transform: translate3d(calc(var(--px) * -22px), calc(var(--py) * -22px + var(--sy-far)), 0);
+    /* every glow must end inside its 640px tile (centre ± radius within 0..640), or it is cut
+       off at the tile edge and shows up as a straight seam */
+    radial-gradient(circle at 26% 26%, color-mix(in srgb, var(--px-a) 40%, transparent) 0, transparent 160px),
+    radial-gradient(circle at 74% 72%, color-mix(in srgb, var(--px-b) 34%, transparent) 0, transparent 160px),
+    radial-gradient(circle at 78% 22%, color-mix(in srgb, var(--px-a) 24%, transparent) 0, transparent 138px),
+    radial-gradient(circle at 18% 78%, color-mix(in srgb, var(--px-b) 20%, transparent) 0, transparent 112px),
+    radial-gradient(circle at 52% 48%, color-mix(in srgb, #fff 9%, transparent) 0, transparent 90px),
+    radial-gradient(circle at 62% 12%, color-mix(in srgb, var(--px-a) 16%, transparent) 0 26px, transparent 46px),
+    radial-gradient(circle at 10% 44%, color-mix(in srgb, var(--px-b) 15%, transparent) 0 20px, transparent 38px),
+    radial-gradient(circle at 90% 56%, color-mix(in srgb, var(--px-a) 14%, transparent) 0 34px, transparent 58px);
+  transform: translate3d(calc(var(--px) * 34px), calc(var(--py) * 34px + var(--sy-far)), 0);
 }
 
-/* near layer: rings and dots, faster, so they appear closer */
+/* near plane: the shapes are a mask, so one tile can carry every shape and still take the
+   character's two colours (a gradient that returns to its first colour, so tiles join cleanly) */
 #root > div::after {
-  background-size: 480px 480px;
-  background-image:
-    radial-gradient(circle at 14% 18%, transparent 0 22px, color-mix(in srgb, var(--px-a) 48%, transparent) 23px 25px, transparent 26px),
-    radial-gradient(circle at 70% 36%, color-mix(in srgb, var(--px-b) 52%, transparent) 0 5px, transparent 6px),
-    radial-gradient(circle at 38% 74%, transparent 0 11px, color-mix(in srgb, var(--px-b) 44%, transparent) 12px 13.5px, transparent 14.5px),
-    radial-gradient(circle at 88% 82%, color-mix(in srgb, var(--px-a) 55%, transparent) 0 4px, transparent 5px),
-    radial-gradient(circle at 54% 8%, color-mix(in srgb, var(--px-a) 42%, transparent) 0 3px, transparent 4px),
-    radial-gradient(circle at 6% 62%, color-mix(in srgb, var(--px-b) 40%, transparent) 0 6px, transparent 7px);
-  transform: translate3d(calc(var(--px) * -58px), calc(var(--py) * -58px + var(--sy-near)), 0);
+  background-size: calc(var(--px-near-tile) * 1px) calc(var(--px-near-tile) * 1px);
+  background-image: linear-gradient(135deg, var(--px-a), var(--px-b) 50%, var(--px-a));
+  -webkit-mask-image: url("./assets/parallax-shapes.svg");
+          mask-image: url("./assets/parallax-shapes.svg");
+  -webkit-mask-size: calc(var(--px-near-tile) * 1px) calc(var(--px-near-tile) * 1px);
+          mask-size: calc(var(--px-near-tile) * 1px) calc(var(--px-near-tile) * 1px);
+  -webkit-mask-repeat: repeat;
+          mask-repeat: repeat;
+  opacity: 0.8;
+  transform: translate3d(calc(var(--px) * 18px), calc(var(--py) * 18px + var(--sy-near)), 0);
+}
+
+/* mid and front planes: the hero pieces that already exist on the landing, sign-in and
+   "who is practising" screens. `translate` is its own property, so it adds to the
+   transforms and bob animations these elements already have instead of replacing them. */
+.hp-ring, .hp-wave {
+  translate: calc(var(--px) * -5px) calc(var(--py) * -4px);
+}
+.hp-stage .cast, .auth-aside .cast, .who-page .cast {
+  translate: calc(var(--px) * -16px) calc(var(--py) * -10px);
+  will-change: translate;
 }
 
 @media (prefers-reduced-motion: reduce) {
   #root > div::before, #root > div::after { transform: none; will-change: auto; }
+  .hp-ring, .hp-wave, .hp-stage .cast, .auth-aside .cast, .who-page .cast { translate: none; will-change: auto; }
 }
